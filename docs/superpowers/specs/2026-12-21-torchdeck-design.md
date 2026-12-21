@@ -89,7 +89,7 @@ Numbers are first guesses, tuned after play. Keep them in one constants file.
 ### Score
 
 - Victory: health left. Death: 0, plus "cards cleared: N/44" shown alongside.
-- Share line, copied to clipboard, always with the seed so a friend can play the same deck: `Torchdeck Daily #42 · Mage · 14 HP · 7K3Q-92XM`, `Torchdeck Free · Knight · fell at 31/44 · 4F0D-ZZ8A`.
+- Share copies an image of the run to the clipboard: a 5:7 card in the current theme with the logo, mode, hero, result, killing card, stats and always the seed, so a friend can play the same deck. If the browser can't copy images, the image is shown to copy by hand. The share line is its alt text, and the text to copy if the image can't be drawn: `Torchdeck Daily #42 · Mage · 14 HP · 7K3Q-92XM`, `Torchdeck Free · Knight · fell at 31/44 · 4F0D-ZZ8A`.
 
 ## Modes
 
@@ -101,7 +101,7 @@ Every run, daily or free, has a **seed**: a code that fully decides the deck ord
 - **Typed text:** anything that is not a valid code (e.g. `pizza`) is accepted too: it is hashed into a code, and the run shows that code. *(Builder's call.)*
 - **Deck:** `shuffle(prng(hash(code)))`. One path for every mode, so a daily's code typed into Free Run gives exactly that daily's deck.
 - **Daily code:** derived from the date key (`code = encode(hash("daily:" + YYYY-MM-DD))`). The hero for the day is derived from the date key too, not from the code.
-- **Visible everywhere it matters:** the dungeon screen header, the end screen (with a Copy seed button) and the share line.
+- **Visible everywhere it matters:** the dungeon screen header, the end screen (with a Copy seed button) and the share image.
 
 ### Modes
 
@@ -114,7 +114,7 @@ Every run, daily or free, has a **seed**: a code that fully decides the deck ord
 1. **Home:** title, Daily card (number, today's hero, your best), Free Run card, greyed "Past Dailies - coming later", How to play, theme switcher (3 dots).
 2. **Hero pick:** 4 hero tiles with ability text. Daily: only the day's hero is active, others greyed. Free: any, plus a seed field ("Seed (optional) - leave blank for random"); an invalid-looking entry is accepted and hashed, never rejected.
 3. **Dungeon:** seed code in the header, health bar with number, cards left, hero and ability charges, 2×2 room grid, equipped weapon with its limit, Flee button (disabled with reason when not allowed).
-4. **End:** victory or death, score, best, seed with Copy seed, Copy share, Play again (same seed), New run, Home.
+4. **End:** victory or death, score, best, seed with Copy seed, Share, Play again (same seed), New run, Home.
 5. **How to play:** rules above in plain words, plus the credit line.
 
 Approved mockups (source HTML next to each image in `docs/mockups/`):

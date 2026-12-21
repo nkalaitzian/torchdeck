@@ -10,6 +10,7 @@ import { cardFace, KIND_CLASS } from './cardface';
 import { h } from './dom';
 import { heroName } from './accent';
 import { resultText } from './home';
+import { runCard } from './sharecard';
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const join = (parts: (string | false)[]) => parts.filter(Boolean).join(' · ');
@@ -74,6 +75,26 @@ export function render(root: HTMLElement): void {
     }
   }
 
+  // The image alone goes on the clipboard: with text beside it, some apps paste only the text.
+  async function share(): Promise<void> {
+    fallback.hidden = true;
+    status.textContent = '';
+    const image = runCard(s!, rows);
+    try {
+      // Safari only allows the write straight from the tap, so it gets the unfinished image.
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': image })]);
+      status.textContent = 'Image copied, ready to paste';
+    } catch {
+      const png = await image.catch(() => null);
+      if (!png) return copy(shareLine(s!));
+      fallback.replaceChildren(
+        h('p', {}, 'Press and hold or right-click the image to copy it'),
+        h('img', { src: URL.createObjectURL(png), alt: shareLine(s!) }));
+      fallback.hidden = false;
+      fallback.scrollIntoView?.({ block: 'nearest' });
+    }
+  }
+
   const playAgain = () => {
     setState(newGame({ mode: s.mode, code: s.code, hero: s.hero, dateKey: s.dateKey ?? undefined }));
     go({ name: 'dungeon' });
@@ -102,7 +123,7 @@ export function render(root: HTMLElement): void {
     ),
     r.won && h('p', { class: 'kofi' }, 'Enjoying Torchdeck? ',
       h('a', { href: 'https://ko-fi.com/pastouris', target: '_blank', rel: 'noopener' }, '☕ Buy me a coffee')),
-    h('button', { class: 'btn', onclick: () => void copy(shareLine(s)) }, 'Copy share'),
+    h('button', { class: 'btn', onclick: () => void share() }, 'Share'),
     status,
     fallback,
     h('button', { class: 'btn primary', onclick: playAgain }, 'Play again'),

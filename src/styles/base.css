@@ -179,6 +179,7 @@ button:disabled { cursor: default; }
   width: 100%; font: inherit; font-size: 15px; padding: 8px; resize: none;
   color: var(--text); background: var(--panel-bg); border: var(--panel-border); border-radius: 8px;
 }
+.copy-fallback img { display: block; width: 100%; aspect-ratio: 5 / 7; border-radius: 12px; }
 .end-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
 /* Coloured text: hero names, health, cards left (--t: 0 at a full deck, 1 at the end) */
