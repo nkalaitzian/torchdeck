@@ -106,7 +106,7 @@ export function solve(start: GameState, budget: number): Move[] | null {
     }
     // Most health first; a win beats everything.
     const score = (r: Node | 'won') => (r === 'won' ? Infinity : r.health);
-    return out.sort((a, b) => score(b[1]) - score(a[1]));
+    return out.toSorted((a, b) => score(b[1]) - score(a[1]));
   }
 
   function search(n: Node): boolean | null {

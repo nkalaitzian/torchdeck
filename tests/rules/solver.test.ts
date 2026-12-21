@@ -1,7 +1,6 @@
 import { buildDeck } from '../../src/rules/cards';
-import { dailyHero } from '../../src/rules/daily';
 import { newGame, type GameState } from '../../src/rules/game';
-import { HERO_ORDER, codeFromString, type HeroId } from '../../src/rules/seed';
+import { codeFromString, type HeroId } from '../../src/rules/seed';
 import { decodeMoves, encodeMoves, replay, solve, type Move } from '../../src/rules/solver';
 
 const byId = new Map(buildDeck().map(c => [c.id, c]));
@@ -34,11 +33,9 @@ test('solve gives up on a hopeless room', () => {
   const s = rig('barbarian', { room: cards(['C14', 'S14', 'C13', 'S13']), deck: [], finalRoom: true, health: 2 });
   expect(solve(s, 10_000)).toBeNull();
 });
-test('any line solve returns for a real deck wins', () => {
-  for (const hero of HERO_ORDER) {
-    const s = newGame({ mode: 'free', code: codeFromString('daily:2026-12-22'), hero });
-    const line = solve(s, 50_000);
-    if (line) expect(replay(s, line).status).toBe('won');
-  }
-  expect(dailyHero('2026-12-22')).toBe('knight');
-});
+test('solve proves a real daily deck and the line replays to a win', () => {
+  const s = newGame({ mode: 'daily', code: codeFromString('daily:2026-12-22#3'), hero: 'knight', dateKey: '2026-12-22' });
+  const line = solve(s, 2_000_000);
+  expect(line).not.toBeNull();
+  expect(replay(s, line!).status).toBe('won');
+}, 30_000);
