@@ -4,6 +4,7 @@ import * as home from './home';
 import * as dungeon from './dungeon';
 import * as end from './end';
 import * as howto from './howto';
+import { installInputLock, lockInput } from './inputlock';
 import * as pick from './pick';
 
 export type Screen = { name: 'home' } | { name: 'howto' } | { name: 'pick'; mode: Mode } | { name: 'dungeon' } | { name: 'end' };
@@ -24,6 +25,7 @@ export function go(screen: Screen): void {
   const root = document.getElementById('app')!;
   root.replaceChildren();
   screens[screen.name](root);
+  lockInput();
   window.scrollTo?.(0, 0);
 }
 
@@ -49,9 +51,16 @@ export function setTheme(t: ThemeId): void {
 
 export function start(): void {
   applyTheme(loadTheme());
+  installInputLock();
   const saved = loadRun();
-  if (saved?.status === 'playing') {
-    state = saved;
-    go({ name: 'dungeon' });
-  } else go({ name: 'home' });
+  try {
+    if (saved?.status === 'playing') {
+      state = saved;
+      go({ name: 'dungeon' });
+    } else go({ name: 'home' });
+  } catch {
+    // A saved run that passed the checks but still can't be drawn: drop it rather than show a blank page.
+    setState(null);
+    go({ name: 'home' });
+  }
 }

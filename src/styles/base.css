@@ -177,3 +177,9 @@ button:disabled { cursor: default; }
   color: var(--text); background: var(--panel-bg); border: var(--panel-border); border-radius: 8px;
 }
 .end-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.leave { align-self: center; font-size: 13px; opacity: 0.75; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}

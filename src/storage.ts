@@ -36,7 +36,7 @@ export function loadRun(): GameState | null {
   if (get('run') === null) return null;
   const s = getJson('run') as Partial<GameState> | null | undefined;
   const ok = typeof s === 'object' && s !== null && s.v === 1 &&
-    typeof s.code === 'string' && typeof s.hero === 'string' && Object.hasOwn(HEROES, s.hero) &&
+    typeof s.code === 'string' && typeof s.hero === 'string' && Object.prototype.hasOwnProperty.call(HEROES, s.hero) &&
     Array.isArray(s.room) && Array.isArray(s.deck) && typeof s.status === 'string';
   if (!ok) { clearRun(); return null; }
   // Runs saved before stats existed: fill the new fields with defaults.

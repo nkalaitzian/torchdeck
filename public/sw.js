@@ -1,5 +1,5 @@
 // Offline support. Bump CACHE to drop old caches after a release.
-const CACHE = 'torchdeck-v2';
+const CACHE = 'torchdeck-v3';
 const STATIC = [
   './', './index.html', './manifest.webmanifest', './favicon.svg', './favicon.ico',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png',
@@ -36,8 +36,11 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       fetch(req)
         .then(res => {
-          const copy = res.clone();
-          caches.open(CACHE).then(c => c.put('./index.html', copy));
+          // Only a real page becomes the offline copy, never a 404 or server error.
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then(c => c.put('./index.html', copy));
+          }
           return res;
         })
         .catch(() => caches.match('./index.html', { ignoreVary: true })),

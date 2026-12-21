@@ -20,7 +20,7 @@ A solo card dungeon crawler for the browser and phones, built as a fun weekend p
 
 | Done | Not started |
 |------|-------------|
-| Design approved; mockups; name chosen (Torchdeck); brand kit (Flame card) built and tested; build plan written; private repo pushed; plan tasks as listed in the progress ledger and `git log` | The remaining plan tasks |
+| All 11 build-plan tasks, the end-screen stats follow-up (`docs/superpowers/specs/2026-12-21-end-screen-stats-design.md`), the final whole-build review and its fixes (2026-12-22). Playable, installable, works offline. | Set `LAUNCH_DATE` to the real first-deploy date; choose a host; the deferred minors listed in the progress ledger |
 
 The owner chose **native execution**: one AI implements every task in its own session with the `superpowers:executing-plans` skill (test-first per task), then one fresh reviewer checks the whole branch at the end.
 

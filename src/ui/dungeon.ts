@@ -4,14 +4,28 @@ import { canFlee, flee, options, resolve, type GameState, type How } from '../ru
 import { HEROES } from '../rules/heroes';
 import { accessibleName, cardName } from '../rules/names';
 import { formatCode } from '../rules/seed';
+import { announce } from './announce';
 import { getState, go, setState } from './app';
 import { cardFace, KIND_CLASS } from './cardface';
 import { h } from './dom';
-
+import { lockInput } from './inputlock';
 
 // Screen-local UI state, reset whenever the dungeon is entered from elsewhere.
 let chooserFor: number | null = null;
 let pulse: 'hurt' | 'heal' | null = null;
+// Where keyboard focus goes after the next redraw, so it never drops to the top of the page.
+let focusTarget: { slot: number } | 'chooser' | null = null;
+
+/** What just happened, in words, for the live region. */
+function describe(s: GameState, next: GameState, c: Card, how: How): string {
+  const lost = s.health - next.health;
+  const what = how === 'fireball' ? `Fireball destroyed the ${cardName(c)}.`
+    : c.kind === 'weapon' ? `Equipped the ${cardName(c)}.`
+    : c.kind === 'potion' ? (lost < 0 ? `Healed ${-lost}.` : `The ${cardName(c)} had no effect.`)
+    : lost > 0 ? `Took ${lost} damage.` : `Beat the ${cardName(c)} with no damage.`;
+  const room = next.status === 'playing' && next.resolvedInRoom === 0 ? ' New room.' : '';
+  return `${what} ${Math.max(0, next.health)} of ${next.maxHealth} health.${room}`;
+}
 
 function weaponText(s: GameState): string {
   if (!s.weapon) return 'No weapon';
@@ -30,20 +44,24 @@ function cardButton(c: Card, i: number, s: GameState, rerender: () => void): HTM
   }, ...cardFace(c));
 }
 
-function act(s: GameState, next: GameState, rerender: () => void): void {
+function act(s: GameState, i: number, how: How, rerender: () => void): void {
+  const next = resolve(s, i, how);
   chooserFor = null;
   pulse = next.health < s.health ? 'hurt' : next.health > s.health ? 'heal' : null;
+  focusTarget = { slot: i };
+  announce(describe(s, next, s.room[i], how));
   setState(next); // an ended run switches to the end screen inside setState
   if (next.status === 'playing') rerender();
 }
 
 function tapCard(s: GameState, i: number, rerender: () => void): void {
   const c = s.room[i];
-  if (c.kind !== 'monster') return act(s, resolve(s, i, 'use'), rerender);
+  if (c.kind !== 'monster') return act(s, i, 'use', rerender);
   const o = options(s, i);
   // Nothing to choose and nothing to explain: fight bare-handed straight away.
-  if (!o.weapon && !o.fireball && !s.weapon) return act(s, resolve(s, i, 'bare'), rerender);
+  if (!o.weapon && !o.fireball && !s.weapon) return act(s, i, 'bare', rerender);
   chooserFor = chooserFor === i ? null : i;
+  focusTarget = chooserFor === null ? { slot: i } : 'chooser';
   pulse = null;
   rerender();
 }
@@ -51,7 +69,7 @@ function tapCard(s: GameState, i: number, rerender: () => void): void {
 function chooser(s: GameState, i: number, rerender: () => void): HTMLElement {
   const c = s.room[i];
   const o = options(s, i);
-  const pick = (how: How) => () => act(s, resolve(s, i, how), rerender);
+  const pick = (how: How) => () => act(s, i, how, rerender);
   return h('div', { class: 'panel chooser', role: 'group', 'aria-label': `Fight ${cardName(c)}` },
     o.weapon && h('button', { class: 'btn primary', onclick: pick('weapon') },
       `Weapon (take ${Math.max(0, c.value - s.weapon!.card.value)})`),
@@ -59,7 +77,7 @@ function chooser(s: GameState, i: number, rerender: () => void): HTMLElement {
     h('button', { class: 'btn', onclick: pick('bare') },
       `Bare hands (take ${c.value})`,
       !o.weapon && s.weapon && o.weaponReason ? h('small', {}, o.weaponReason) : null),
-    h('button', { class: 'link', onclick: () => { chooserFor = null; rerender(); } }, 'Cancel'),
+    h('button', { class: 'link', onclick: () => { chooserFor = null; focusTarget = { slot: i }; rerender(); } }, 'Cancel'),
   );
 }
 
@@ -68,11 +86,29 @@ export function render(root: HTMLElement): void {
   if (!s || s.status !== 'playing') { go({ name: 'home' }); return; }
   chooserFor = null;
   pulse = null;
+  focusTarget = null;
   draw(root, s);
 }
 
+function leave(): void {
+  if (!window.confirm("Leave this run? It won't count toward your bests.")) return;
+  setState(null);
+  go({ name: 'home' });
+}
+
 function draw(root: HTMLElement, s: GameState): void {
-  const rerender = () => { root.replaceChildren(); draw(root, getState()!); };
+  const rerender = () => {
+    root.replaceChildren();
+    draw(root, getState()!);
+    lockInput();
+    const target = focusTarget;
+    focusTarget = null;
+    if (target === 'chooser') root.querySelector<HTMLButtonElement>('.chooser button')?.focus();
+    else if (target) {
+      const slots = root.querySelectorAll<HTMLButtonElement>('.room .card');
+      (slots[Math.min(target.slot, slots.length - 1)] ?? root.querySelector<HTMLButtonElement>('.flee'))?.focus();
+    }
+  };
   const hero = HEROES[s.hero];
   const fleeCheck = canFlee(s);
   const health = Math.max(0, s.health);
@@ -97,9 +133,15 @@ function draw(root: HTMLElement, s: GameState): void {
       h('button', {
         class: 'btn flee', disabled: !fleeCheck.ok,
         'aria-describedby': fleeCheck.ok ? undefined : 'flee-reason',
-        onclick: () => { chooserFor = null; pulse = null; setState(flee(s)); rerender(); },
+        onclick: () => {
+          chooserFor = null; pulse = null; focusTarget = { slot: 0 };
+          setState(flee(s));
+          announce('Fled. New room.');
+          rerender();
+        },
       }, 'Flee'),
     ),
     fleeCheck.ok ? null : h('p', { id: 'flee-reason', class: 'flee-reason' }, fleeCheck.reason!),
+    h('button', { class: 'link leave', onclick: leave }, 'Leave run'),
   ));
 }

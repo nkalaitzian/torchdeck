@@ -44,3 +44,8 @@ test('CONTRACT: pinned outputs never change', () => {
     ]
   `);
 });
+test('typed text seeds ignore case, spaces and dashes', () => {
+  expect(parseSeedInput('PIZZA')).toBe(parseSeedInput('pizza'));
+  expect(parseSeedInput('Pizza')).toBe(parseSeedInput('pi zza'));
+  expect(parseSeedInput('pizza')).not.toBe(parseSeedInput('pasta'));
+});

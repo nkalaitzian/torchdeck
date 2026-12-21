@@ -38,12 +38,14 @@ export function codeFromString(s: string): string {
   return code;
 }
 
-/** null when blank; a valid code (normalised) as itself; any other text hashed into a code. */
+/** null when blank; a valid code (normalised) as itself; any other text hashed, after the same normalising, into a code. */
 export function parseSeedInput(input: string): string | null {
   const trimmed = input.trim();
   if (trimmed === '') return null;
   const norm = trimmed.toUpperCase().replace(/[\s-]/g, '').replace(/[IL]/g, '1').replace(/O/g, '0');
-  return CODE_RE.test(norm) ? norm : codeFromString(trimmed);
+  // Typed text is hashed after the same clean-up, so "pizza", "PIZZA" and "pi-zza" share a deck
+  // (phones auto-capitalise the field, desktops don't).
+  return CODE_RE.test(norm) ? norm : codeFromString(norm);
 }
 
 export function randomCode(): string {
