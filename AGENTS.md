@@ -27,11 +27,13 @@ If the build is under way, `.superpowers/sdd/2026-12-21-torchdeck/progress.md` r
 
 After each plan task, before starting the next one:
 
-1. **Verify:** `npm test` passes, `npm run build` exits 0, and the dev server page loads, and the changed screen looks right at 360x740 (Playwright screenshot). If the owner's dev server is already running (usually :5173; Vite refuses a second one), use it and leave it running; otherwise start `npx vite --port 5179` and stop it afterwards.
+1. **Verify:** `npm run check` passes (lint, type check, tests), `npm run build` exits 0, and the dev server page loads, and the changed screen looks right at 360x740 (Playwright screenshot). If the owner's dev server is already running (usually :5173; Vite refuses a second one), use it and leave it running; otherwise start `npx vite --port 5179` and stop it afterwards.
 2. **Commit** the task on `main` (plan's commit message) and add its line to the progress ledger.
 3. **Push:** `git push origin main`. If it is rejected, stop and ask; never force-push.
 4. **Report** to the owner what now works, then start the next task.
 
 ## Commands
 
-`npm run dev`, `npm test`, `npm run build`.
+`npm run dev`, `npm test`, `npm run lint` (oxlint), `npm run typecheck` (strict, includes tests), `npm run check` (all three), `npm run build`.
+
+GitHub Actions: `CI` runs lint, type check, tests and build on every push and pull request; `Deploy to GitHub Pages` publishes `main` to https://nkalaitzian.github.io/torchdeck/ only after CI passes.

@@ -4,7 +4,7 @@ test('parseSeedInput normalises codes', () => {
   expect(parseSeedInput('  ')).toBeNull();
   expect(parseSeedInput('7k3q-92xm')).toBe('7K3Q92XM');
   expect(parseSeedInput('7K3Q 92XM')).toBe('7K3Q92XM');
-  expect(parseSeedInput('ilo0-1111')).toBe('1100' + '1111');
+  expect(parseSeedInput('ilo0-1111')).toBe('11001111');
 });
 test('any text becomes a valid code and never throws', () => {
   for (const s of ['pizza', '🔥🔥', 'x'.repeat(500), 'UUUU-UUUU']) {
