@@ -35,7 +35,7 @@ test('potion and weapon resolve on tap', () => {
   expect(root().textContent).toContain('Mace 7');
 });
 test('monster with weapon and bare legal opens a chooser with both damage numbers', () => {
-  show({ room: cards(['C9', 'C2', 'C3', 'C4']), weapon: { card: byId.get('D7')!, lastKill: null } });
+  show({ room: cards(['C9', 'C2', 'C3', 'C4']), weapon: { card: byId.get('D7')!, lastKill: null, kills: 0 } });
   cardBtn('C9').click();
   expect(getState()!.room).toHaveLength(4); // nothing resolved yet
   expect(button('Weapon (take 2)')).toBeTruthy();
@@ -48,7 +48,7 @@ test('monster with weapon and bare legal opens a chooser with both damage number
   expect(getState()!.health).toBe(18);
 });
 test('a weapon that cannot hit says why on the bare hands option', () => {
-  show({ room: cards(['C9', 'C2', 'C3', 'C4']), weapon: { card: byId.get('D7')!, lastKill: 8 } });
+  show({ room: cards(['C9', 'C2', 'C3', 'C4']), weapon: { card: byId.get('D7')!, lastKill: 8, kills: 1 } });
   cardBtn('C9').click();
   expect(button('Weapon')).toBeUndefined();
   expect(button('Bare hands (take 9)')!.textContent).toContain('Mace only hits below 8');

@@ -1,5 +1,5 @@
 // The only file that touches localStorage. Every call degrades to "nothing saved" if storage throws.
-import type { GameState } from './rules/game';
+import { emptyStats, type GameState } from './rules/game';
 import { HEROES, type HeroId } from './rules/heroes';
 import { better, resultOf, type RunResult } from './rules/score';
 
@@ -39,7 +39,13 @@ export function loadRun(): GameState | null {
     typeof s.code === 'string' && typeof s.hero === 'string' && Object.hasOwn(HEROES, s.hero) &&
     Array.isArray(s.room) && Array.isArray(s.deck) && typeof s.status === 'string';
   if (!ok) { clearRun(); return null; }
-  return s as GameState;
+  // Runs saved before stats existed: fill the new fields with defaults.
+  return {
+    ...s,
+    stats: { ...emptyStats(), ...s.stats },
+    killedBy: s.killedBy ?? null,
+    weapon: s.weapon ? { ...s.weapon, kills: s.weapon.kills ?? 0 } : null,
+  } as GameState;
 }
 
 function loadBest(key: string): RunResult | null {

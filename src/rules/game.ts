@@ -5,6 +5,30 @@ import { shuffleDeck } from './seed';
 
 export type Mode = 'daily' | 'free';
 
+/** Counted as you play; shown on the end screen. */
+export interface RunStats {
+  damageTaken: number;
+  biggestHit: { card: Card; damage: number } | null;
+  roomsPlayed: number;
+  monstersBeaten: number;
+  strengthBeaten: number;
+  biggestBeaten: Card | null;
+  weaponKills: number;
+  damageBlocked: number;
+  bestWeapon: { card: Card; kills: number } | null;
+  healed: number;
+  potionsWasted: number;
+  fled: number;
+  fireballsUsed: number;
+}
+
+export function emptyStats(): RunStats {
+  return {
+    damageTaken: 0, biggestHit: null, roomsPlayed: 0, monstersBeaten: 0, strengthBeaten: 0, biggestBeaten: null,
+    weaponKills: 0, damageBlocked: 0, bestWeapon: null, healed: 0, potionsWasted: 0, fled: 0, fireballsUsed: 0,
+  };
+}
+
 export interface GameState {
   v: 1;
   mode: Mode;
@@ -19,10 +43,12 @@ export interface GameState {
   potionUsedInRoom: number;
   fledLastRoom: boolean;
   finalRoom: boolean;
-  weapon: { card: Card; lastKill: number | null } | null;
+  weapon: { card: Card; lastKill: number | null; kills: number } | null;
   fireballs: number;
   cleared: number;
   status: 'playing' | 'won' | 'dead';
+  stats: RunStats;
+  killedBy: { card: Card; damage: number } | null;
 }
 
 /** Top the room up to 4 from the deck; when the deck runs dry this is the final room. */
@@ -53,6 +79,8 @@ export function newGame(opts: { mode: Mode; code: string; hero: HeroId; dateKey?
     fireballs: hero.fireballs,
     cleared: 0,
     status: 'playing',
+    stats: emptyStats(),
+    killedBy: null,
   });
 }
 
@@ -68,7 +96,8 @@ export function canFlee(s: GameState): { ok: boolean; reason?: string } {
 export function flee(s: GameState): GameState {
   const check = canFlee(s);
   if (!check.ok) throw new Error(`Cannot flee: ${check.reason}`);
-  return dealRoom({ ...s, deck: [...s.deck, ...s.room], room: [], fledLastRoom: true });
+  const stats = { ...s.stats, fled: s.stats.fled + 1 };
+  return dealRoom({ ...s, deck: [...s.deck, ...s.room], room: [], fledLastRoom: true, stats });
 }
 
 export type How = 'use' | 'bare' | 'weapon' | 'fireball';
@@ -96,32 +125,54 @@ export function resolve(s: GameState, i: number, how: How): GameState {
   if (!card) throw new Error(`No card at ${i}`);
 
   let { health, weapon, fireballs, potionUsedInRoom } = s;
+  const stats = { ...s.stats };
+  if (s.resolvedInRoom === 0) stats.roomsPlayed += 1;
   if (card.kind === 'monster') {
     const opt = options(s, i);
-    if (how === 'bare') health -= card.value;
+    let damage = 0;
+    if (how === 'bare') damage = card.value;
     else if (how === 'weapon' && opt.weapon) {
-      health -= Math.max(0, card.value - weapon!.card.value);
-      weapon = { card: weapon!.card, lastKill: card.value };
-    } else if (how === 'fireball' && opt.fireball) fireballs -= 1;
-    else throw new Error(`Cannot use ${how} on ${card.id}`);
+      damage = Math.max(0, card.value - weapon!.card.value);
+      weapon = { card: weapon!.card, lastKill: card.value, kills: weapon!.kills };
+    } else if (how === 'fireball' && opt.fireball) {
+      fireballs -= 1;
+      stats.fireballsUsed += 1;
+    } else throw new Error(`Cannot use ${how} on ${card.id}`);
+    health -= damage;
+    stats.damageTaken += damage;
+    if (damage > 0 && (!stats.biggestHit || damage > stats.biggestHit.damage)) stats.biggestHit = { card, damage };
+    if (health > 0) {
+      stats.monstersBeaten += 1;
+      stats.strengthBeaten += card.value;
+      if (!stats.biggestBeaten || card.value > stats.biggestBeaten.value) stats.biggestBeaten = card;
+      if (how === 'weapon') {
+        weapon = { ...weapon!, kills: weapon!.kills + 1 };
+        stats.weaponKills += 1;
+        stats.damageBlocked += Math.min(card.value, weapon.card.value);
+        if (!stats.bestWeapon || weapon.kills > stats.bestWeapon.kills) stats.bestWeapon = { card: weapon.card, kills: weapon.kills };
+      }
+    }
   } else {
     if (how !== 'use') throw new Error(`Cannot use ${how} on ${card.id}`);
-    if (card.kind === 'weapon') weapon = { card, lastKill: null };
+    if (card.kind === 'weapon') weapon = { card, lastKill: null, kills: 0 };
     else {
       const heal = potionUsedInRoom === 0 ? card.value
         : potionUsedInRoom === 1 && HEROES[s.hero].secondPotionHalf ? Math.floor(card.value / 2) : 0;
+      const before = health;
       health = Math.min(s.maxHealth, health + heal);
+      stats.healed += health - before;
+      if (health === before) stats.potionsWasted += 1;
       potionUsedInRoom += 1;
     }
   }
 
   const next: GameState = {
-    ...s, health, weapon, fireballs, potionUsedInRoom,
+    ...s, health, weapon, fireballs, potionUsedInRoom, stats,
     room: s.room.filter((_, k) => k !== i),
     cleared: s.cleared + 1,
     resolvedInRoom: s.resolvedInRoom + 1,
   };
-  if (health <= 0) return { ...next, status: 'dead' };
+  if (health <= 0) return { ...next, status: 'dead', killedBy: { card, damage: s.health - health } };
   const roomDone = s.finalRoom ? next.room.length === 0 : next.resolvedInRoom === 3;
   if (!roomDone) return next;
   const cleared = { ...next, fledLastRoom: false };

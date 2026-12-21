@@ -28,7 +28,7 @@ test('weapon reduces damage and degrades', () => {
   let s = withRoom(start('cleric'), ['D7', 'C9', 'S9', 'C8']);
   expect(options(s, at(s, 'C9'))).toMatchObject({ bare: true, weapon: false, weaponReason: 'No weapon' });
   s = play(s, 'D7', 'use');
-  expect(s.weapon).toEqual({ card: byId.get('D7'), lastKill: null });
+  expect(s.weapon).toEqual({ card: byId.get('D7'), lastKill: null, kills: 0 });
   s = play(s, 'C9', 'weapon'); expect(s.health).toBe(18); expect(s.weapon!.lastKill).toBe(9);
   expect(options(s, at(s, 'S9'))).toMatchObject({ weapon: false, weaponReason: 'Mace only hits below 9' });
   expect(() => play(s, 'S9', 'weapon')).toThrow();
@@ -48,7 +48,7 @@ test('a new weapon resets the kill history', () => {
   s = play(s, 'D7', 'use'); s = play(s, 'C9', 'weapon');
   s = withRoom(s, ['D3', 'C12', 'C2', 'C4']);
   s = play(s, 'D3', 'use');
-  expect(s.weapon).toEqual({ card: byId.get('D3'), lastKill: null });
+  expect(s.weapon).toEqual({ card: byId.get('D3'), lastKill: null, kills: 0 });
   expect(options(s, at(s, 'C12')).weapon).toBe(true);
 });
 test('mage fireball', () => {
