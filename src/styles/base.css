@@ -101,7 +101,9 @@ button:disabled { cursor: default; }
 
 /* Dungeon */
 .dungeon .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; }
-.dungeon .code { letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
+.dungeon .code { letter-spacing: 0.06em; }
+/* lining numerals: Georgia's old-style 0 looks like an o in seed codes */
+.code, #seed, .copy-fallback textarea { font-variant-numeric: lining-nums tabular-nums; }
 .hp { height: 12px; border-radius: 6px; overflow: hidden; background: var(--hp-track); }
 .hp i { display: block; height: 100%; background: var(--hp); transition: width 0.35s ease-out; }
 .hp.hurt { animation: hurt 0.4s ease-out; }
@@ -149,3 +151,19 @@ button:disabled { cursor: default; }
   .hp.hurt, .hp.heal { animation: none; }
   .hp i { transition: none; }
 }
+
+/* End */
+.end-head { text-align: center; margin-top: 24px; }
+.end-head .sub { margin: 0; font-size: 13px; opacity: 0.75; }
+.end-head h1 { margin: 6px 0 4px; font-size: 34px; }
+.end-head .score { margin: 0; font-size: 22px; font-weight: 700; }
+.end-head .best { margin: 6px 0 0; font-size: 14px; opacity: 0.8; }
+.seed-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.seed-row .code { letter-spacing: 0.06em; }
+.copy-status { margin: 0; min-height: 1.2em; font-size: 13px; text-align: center; }
+.copy-fallback p { margin: 0 0 4px; font-size: 13px; }
+.copy-fallback textarea {
+  width: 100%; font: inherit; font-size: 15px; padding: 8px; resize: none;
+  color: var(--text); background: var(--panel-bg); border: var(--panel-border); border-radius: 8px;
+}
+.end-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
