@@ -6,7 +6,7 @@ A solo card dungeon crawler for the browser and phones. Name: *Torchdeck*.
 
 A fun weekend build. Someone opens a link (or a home-screen icon) on a phone or desktop, picks a run, and plays a 5-10 minute solo dungeon made of a 44-card deck. The daily mode gives friends the same deck and hero each day so they can compare scores.
 
-The core loop is borrowed from a published tabletop solitaire (rooms of four cards, flee, one potion per room, a weapon that weakens). Mechanics are fair to reuse; the name, theme, classes, daily mode and themes are this game's own. Do not use the original game's name or text anywhere in the product. A one-line credit in "How to play" ("Room rules inspired by the solitaire card game Scoundrel by Zach Gage and Kurt Bieg") is the only mention. *(Builder's call: credit wording.)*
+The core loop is borrowed from a published tabletop solitaire (rooms of four cards, flee, one potion per room, a weapon that weakens). Mechanics are fair to reuse; the name, theme, classes, daily mode and themes are this game's own. Do not use the original game's name or text anywhere in the product. A one-line credit in "How to play" and "About" ("Room rules inspired by the solitaire card game Scoundrel by Zach Gage and Kurt Bieg") is the only mention. *(Builder's call: credit wording.)*
 
 ## Goals
 

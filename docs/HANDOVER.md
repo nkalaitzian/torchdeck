@@ -29,7 +29,7 @@ The owner chose **native execution**: one AI implements every task in its own se
 - After every plan task: verify, commit on `main`, push, then start the next task. No feature branches: one person, linear history. The steps are in `AGENTS.md` under "Per-task routine"; the owner approved them for every task.
 - Ask before anything else hard to undo or outward-facing (publishing, deleting, history rewrites, force pushes).
 - Explain choices plainly with a recommendation; keep answers short and action-first.
-- The game must stay original: never use the name *Scoundrel* (the published solitaire the room rules come from) except the one credit line in How to play. Don't name it *Card Crawl* either (an existing game).
+- The game must stay original: never use the name *Scoundrel* (the published solitaire the room rules come from) except the one credit line, shown in How to play and About (and the README). Don't name it *Card Crawl* either (an existing game).
 
 ## Machine and tools
 

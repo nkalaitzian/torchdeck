@@ -80,6 +80,8 @@ test('About from Home goes back Home and links out in a new tab', () => {
     expect(a.getAttribute('rel')).toBe('noopener');
   }
   expect(root().textContent).toContain('No ads, no accounts, no tracking.');
+  expect(root().querySelector('.credit')!.textContent).toBe('Room rules inspired by the solitaire card game Scoundrel by Zach Gage and Kurt Bieg.');
+  expect(root().textContent!.match(/Scoundrel/g)).toHaveLength(1);
   button('Back')!.click();
   expect(root().querySelector('.home')).toBeTruthy();
 });

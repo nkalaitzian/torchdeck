@@ -17,7 +17,7 @@ If the build is under way, `.superpowers/sdd/2026-12-21-torchdeck/progress.md` r
 - Work directly on `main`: one person, linear history, no feature branches. After **every** plan task, run the per-task routine below; the owner approved its commit and push for every task, so don't ask each time.
 - Ask before anything else hard to undo or outward-facing: publishing, deleting files, history rewrites, force pushes.
 - Follow the build plan task by task, test first; the design doc is the authority when the plan is unclear.
-- Keep the game original: never use the name *Scoundrel* except the one credit line in How to play; don't call it *Card Crawl*.
+- Keep the game original: never use the name *Scoundrel* except the one credit line, shown in How to play and About (and the README); don't call it *Card Crawl*.
 - Never redraw the logo or icons: copy them from `docs/brand/`.
 - Seeds are permanent once Daily #1 ships: don't change the code format, hash, PRNG, date derivations or shuffle.
 - `docs/source/` and `docs/brand/tests/` are local-only and git-ignored; keep them out of commits.

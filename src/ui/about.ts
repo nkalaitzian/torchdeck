@@ -1,5 +1,6 @@
 import { back } from './app';
 import { h } from './dom';
+import { CREDIT } from './howto';
 
 const KOFI = 'https://ko-fi.com/pastouris';
 const REPO = 'https://github.com/nkalaitzian/torchdeck';
@@ -29,6 +30,7 @@ export function render(root: HTMLElement): void {
     h('p', {}, 'Torchdeck is a small solo card game, made for fun. No ads, no accounts, no tracking. It runs in your browser and keeps your scores on your device.'),
     linkCard(KOFI, '☕', 'Support on Ko-fi', 'If you enjoy it, a coffee keeps new dungeons coming.'),
     linkCard(REPO, githubMark(), 'Source on GitHub', 'Read the code, report a bug or suggest an idea.'),
+    h('p', { class: 'credit' }, CREDIT),
     h('div', { class: 'spacer' }),
     h('button', { class: 'btn primary', onclick: back }, 'Back'),
   ));
