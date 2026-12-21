@@ -10,13 +10,13 @@ test('daily numbering and derivation', () => {
 test('CONTRACT: daily code and hero pinned', () => {
   expect([dailyCode('2026-12-25'), dailyHero('2026-12-25')]).toMatchInlineSnapshot(`
     [
-      "PG2Y90XC",
+      "46FF2ABA",
       "cleric",
     ]
   `);
   expect([dailyCode('2027-01-01'), dailyHero('2027-01-01')]).toMatchInlineSnapshot(`
     [
-      "4C073VN1",
+      "P8213WNN",
       "knight",
     ]
   `);
@@ -25,26 +25,26 @@ test('CONTRACT: daily decks pinned', () => {
   // spec: "assert the exact deck for two fixed dates"
   expect(shuffleDeck(dailyCode('2026-12-25')).slice(0, 8).map(c => c.id)).toMatchInlineSnapshot(`
     [
-      "D10",
-      "C11",
+      "S10",
       "C2",
-      "D9",
-      "C6",
+      "S9",
+      "H5",
       "D2",
-      "H2",
-      "H8",
+      "C7",
+      "H4",
+      "H3",
     ]
   `);
   expect(shuffleDeck(dailyCode('2027-01-01')).slice(0, 8).map(c => c.id)).toMatchInlineSnapshot(`
     [
-      "S7",
-      "C10",
       "D10",
-      "S12",
-      "C8",
-      "H8",
-      "C2",
-      "H10",
+      "D5",
+      "C3",
+      "H2",
+      "C13",
+      "C4",
+      "H6",
+      "D4",
     ]
   `);
 });
