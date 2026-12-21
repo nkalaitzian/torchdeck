@@ -2,12 +2,13 @@ import type { GameState, Mode } from '../rules/game';
 import { clearRun, loadRun, loadTheme, recordResult, saveRun, saveTheme, type ThemeId } from '../storage';
 import * as home from './home';
 import * as howto from './howto';
+import * as pick from './pick';
 
 export type Screen = { name: 'home' } | { name: 'howto' } | { name: 'pick'; mode: Mode } | { name: 'dungeon' } | { name: 'end' };
 
 type Render = (root: HTMLElement) => void;
-// shortcut: pick, dungeon and end are registered by Tasks 8-10; until then go() shows Home
-const screens: Partial<Record<Screen['name'], Render>> = { home: home.render, howto: howto.render };
+// shortcut: dungeon and end are registered by Tasks 9-10; until then go() shows Home
+const screens: Partial<Record<Screen['name'], Render>> = { home: home.render, howto: howto.render, pick: pick.render };
 
 let current: Screen = { name: 'home' };
 let state: GameState | null = null;

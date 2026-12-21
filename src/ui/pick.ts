@@ -1,0 +1,52 @@
+import { dailyCode, dailyHero, dailyNumber, localDateKey } from '../rules/daily';
+import { newGame } from '../rules/game';
+import { HEROES, HERO_ORDER, type HeroId } from '../rules/heroes';
+import { parseSeedInput, randomCode } from '../rules/seed';
+import { currentScreen, go, setState } from './app';
+import { h } from './dom';
+
+export function render(root: HTMLElement): void {
+  const screen = currentScreen();
+  const daily = screen.name === 'pick' && screen.mode === 'daily';
+  const key = localDateKey(new Date());
+  let chosen: HeroId = daily ? dailyHero(key) : 'knight';
+
+  const tiles = HERO_ORDER.map(id => {
+    const hero = HEROES[id];
+    return h('button', {
+      class: 'panel hero-tile',
+      'aria-pressed': String(id === chosen),
+      disabled: daily && id !== chosen,
+      onclick: () => {
+        chosen = id;
+        tiles.forEach((t, i) => t.setAttribute('aria-pressed', String(HERO_ORDER[i] === id)));
+      },
+    }, h('b', {}, hero.name), h('span', {}, hero.blurb));
+  });
+
+  const seed = daily ? null : h('input', {
+    id: 'seed', type: 'text', inputmode: 'text', autocapitalize: 'characters', autocomplete: 'off',
+    autocorrect: 'off', spellcheck: 'false', maxlength: 64, placeholder: 'blank = random · e.g. 7K3Q-92XM',
+  });
+
+  const enter = () => {
+    const s = daily
+      ? newGame({ mode: 'daily', code: dailyCode(key), hero: chosen, dateKey: key })
+      : newGame({ mode: 'free', code: parseSeedInput(seed!.value) ?? randomCode(), hero: chosen });
+    setState(s);
+    go({ name: 'dungeon' });
+  };
+
+  root.append(h('main', { class: 'screen pick' },
+    h('header', { class: 'pick-head' },
+      h('h1', {}, daily ? `Daily #${dailyNumber(key)}` : 'Free Run'),
+      h('p', { class: 'sub' }, daily ? `Everyone plays this deck as the ${HEROES[chosen].name} today` : 'Pick your hero'),
+    ),
+    h('div', { class: 'hero-grid' }, ...tiles),
+    h('div', { class: 'spacer' }),
+    seed && h('label', { for: 'seed', class: 'seed-label' }, 'Seed (optional)'),
+    seed,
+    h('button', { class: 'btn primary', onclick: enter }, 'Enter the dungeon'),
+    h('button', { class: 'link back', onclick: () => go({ name: 'home' }) }, 'Back'),
+  ));
+}

@@ -81,3 +81,20 @@ button:disabled { cursor: default; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Hero pick */
+.pick-head { text-align: center; margin-top: 8px; }
+.pick-head h1 { margin: 0; font-size: 22px; }
+.pick-head .sub { margin: 4px 0 0; font-size: 13px; opacity: 0.75; }
+.hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hero-tile { display: flex; flex-direction: column; gap: 4px; font-size: 13px; min-height: 84px; }
+.hero-tile b { font-size: 16px; }
+.hero-tile[aria-pressed='true'] { border: 2px solid var(--accent); box-shadow: var(--accent-glow); padding: 11px; }
+.hero-tile:disabled { opacity: 0.35; }
+.seed-label { font-size: 13px; opacity: 0.8; }
+#seed {
+  min-height: 44px; padding: 10px 12px; font: inherit; font-size: 16px; letter-spacing: 0.08em;
+  color: var(--text); background: var(--panel-bg); border: var(--panel-border); border-radius: 10px;
+}
+#seed::placeholder { color: var(--text); opacity: 0.5; letter-spacing: 0.02em; }
+.back { align-self: center; }
