@@ -1,0 +1,70 @@
+/* Theme tokens. Values from the spec's colour table and docs/mockups/themes.html. */
+:root,
+[data-theme='torchlit'] {
+  --bg: radial-gradient(circle at 50% 30%, #3a2614 0%, #120c08 70%);
+  --bg-solid: #120c08;
+  --text: #f3dcb0;
+  --font: system-ui, sans-serif;
+  --card-bg: linear-gradient(160deg, #2b2119, #1a130e);
+  --card-border: 1px solid #8a6a3c;
+  --card-shadow: 0 0 14px rgba(243, 156, 18, 0.25);
+  --card-radius: 10px;
+  --mon: #d8d0c4; --mon-bg: var(--card-bg);
+  --pot: #ff6b6b; --pot-bg: var(--card-bg);
+  --wep: #f5b041; --wep-bg: var(--card-bg);
+  --hp: linear-gradient(90deg, #c0392b, #f39c12);
+  --hp-track: #2a1c12;
+  --panel-bg: #1a130e;
+  --panel-border: 1px solid #8a6a3c;
+  --btn-bg: #8a6a3c; --btn-text: #120c08;
+  --primary-bg: #f5b041; --primary-text: #120c08;
+  --btn-radius: 12px;
+  --accent: #f5b041;
+  --accent-glow: 0 0 10px rgba(245, 176, 65, 0.4);
+}
+
+[data-theme='parchment'] {
+  --bg: #efe2c4;
+  --bg-solid: #efe2c4;
+  --text: #3b2a17;
+  --font: Georgia, serif;
+  --card-bg: #fbf5e6;
+  --card-border: 2px solid #7a5a32;
+  --card-shadow: 2px 3px 0 #7a5a32;
+  --card-radius: 10px;
+  --mon: #2b2b2b; --mon-bg: var(--card-bg);
+  --pot: #a2342b; --pot-bg: var(--card-bg);
+  --wep: #a2342b; --wep-bg: var(--card-bg);
+  --hp: #a2342b;
+  --hp-track: #cdb88f;
+  --panel-bg: #fbf5e6;
+  --panel-border: 1px dashed #7a5a32;
+  --btn-bg: #7a5a32; --btn-text: #fbf5e6;
+  --primary-bg: #7a5a32; --primary-text: #fbf5e6;
+  --btn-radius: 10px;
+  --accent: #a2342b;
+  --accent-glow: 2px 3px 0 #7a5a32;
+}
+
+[data-theme='flat'] {
+  --bg: #1f2433;
+  --bg-solid: #1f2433;
+  --text: #ffffff;
+  --font: system-ui, sans-serif;
+  --card-bg: #2b3147;
+  --card-border: none;
+  --card-shadow: none;
+  --card-radius: 14px;
+  --mon: #ffffff; --mon-bg: #e04f5f;
+  --pot: #ffffff; --pot-bg: #3b82f6;
+  --wep: #1f2433; --wep-bg: #f2b33d;
+  --hp: #34d399;
+  --hp-track: #39405a;
+  --panel-bg: #2b3147;
+  --panel-border: 1px solid transparent;
+  --btn-bg: #ffffff; --btn-text: #1f2433;
+  --primary-bg: #ffffff; --primary-text: #1f2433;
+  --btn-radius: 999px;
+  --accent: #34d399;
+  --accent-glow: none;
+}

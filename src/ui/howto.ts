@@ -1,0 +1,37 @@
+import { go } from './app';
+import { h } from './dom';
+
+const p = (text: string) => h('p', {}, text);
+const li = (...parts: (string | Node)[]) => h('li', {}, ...parts);
+
+export function render(root: HTMLElement): void {
+  root.append(h('main', { class: 'screen howto' },
+    h('h1', {}, 'How to play'),
+    p('Get through the whole deck alive. The deck has 44 cards: monsters, potions and weapons.'),
+    h('h2', {}, 'Rooms'),
+    h('ul', {},
+      li('Each room shows 4 cards. Tap them one at a time.'),
+      li('After you deal with 3, the fourth stays and the next room fills up around it.'),
+      li('You can flee a room before touching any of its cards: all 4 go to the bottom of the deck. You can\'t flee two rooms in a row.'),
+      li('When the deck can\'t fill a room, the last cards form the final room, and you must deal with all of them.'),
+    ),
+    h('h2', {}, 'Cards'),
+    h('ul', {},
+      li(h('b', {}, '♥ Potions'), ' heal their value, up to your starting health. Only the first potion in a room heals.'),
+      li(h('b', {}, '♦ Weapons'), ' replace your old weapon.'),
+      li(h('b', {}, '♣ ♠ Monsters'), ' (2 to 14) hurt you by their value. With a weapon you take only the difference, but after each kill a weapon can only hit monsters lower than its last kill. You can always choose bare hands.'),
+    ),
+    h('h2', {}, 'Heroes'),
+    h('ul', {},
+      li(h('b', {}, 'Knight'), ': a weapon may also hit a monster equal to its last kill.'),
+      li(h('b', {}, 'Cleric'), ': the second potion in a room heals half its value.'),
+      li(h('b', {}, 'Mage'), ': two Fireballs per run, each destroys a monster of 7 or lower.'),
+      li(h('b', {}, 'Barbarian'), ': starts with 26 health but can never flee.'),
+    ),
+    h('h2', {}, 'Winning'),
+    p('Health 0 means death; your score is the cards you cleared. Clear all 44 and your score is the health you have left.'),
+    p('Daily Dungeon: everyone gets the same deck and hero each day. Free Run: any hero, a random deck, or type a seed to play a friend\'s deck.'),
+    h('p', { class: 'credit' }, 'Room rules inspired by the solitaire card game Scoundrel by Zach Gage and Kurt Bieg.'),
+    h('button', { class: 'btn primary', onclick: () => go({ name: 'home' }) }, 'Back'),
+  ));
+}

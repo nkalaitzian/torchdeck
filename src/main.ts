@@ -1,2 +1,5 @@
-// UI arrives in Task 7.
-document.querySelector<HTMLDivElement>('#app')!.textContent = 'Torchdeck'
+import './styles/themes.css';
+import './styles/base.css';
+import { start } from './ui/app';
+
+start();
