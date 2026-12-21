@@ -1,0 +1,75 @@
+# Torchdeck - handover
+
+Read this first, then the files in "Read in this order". Everything the game must do is in those files; this page holds what they don't: status, how the owner wants work done, machine quirks and open items. Last updated 2026-12-21.
+
+## What it is
+
+A solo card dungeon crawler for the browser and phones, built as a fun weekend project. Rooms of four cards, flee, one potion per room, a weapon that weakens; four heroes (Knight, Cleric, Mage, Barbarian) each bending one rule; a Daily Dungeon (same deck and hero for everyone each day) and a seeded Free Run; three visual themes. TypeScript + Vite, plain DOM and CSS, static site, no server.
+
+- Local: `D:\Development\torchdeck`
+- GitHub (private): https://github.com/nkalaitzian/torchdeck - `main` is the default branch; `feat/v1` is the build branch.
+
+## Read in this order
+
+1. `docs/superpowers/specs/2026-12-21-torchdeck-design.md` - the approved design. Binding authority for every rule and screen.
+2. `docs/superpowers/plans/2026-12-21-torchdeck.md` - the build plan: 11 test-first tasks with exact interfaces. The plan argues from the design; where they disagree, the design wins.
+3. `docs/brand/README.md` - logo files, colours, icon set, usage rules. Never redraw the logo or icons; copy them from `docs/brand/`.
+4. `docs/mockups/themes.png`, `docs/mockups/start-screen.png` - approved screen looks (HTML sources beside them).
+
+## Status
+
+| Done | Not started |
+|------|-------------|
+| Design approved; mockups; name chosen (Torchdeck); brand kit (Flame card) built and tested; build plan written; private repo pushed | All 11 plan tasks. No `package.json`, no source code yet |
+
+The owner chose **native execution**: one AI implements every task in its own session with the `superpowers:executing-plans` skill (test-first per task, commit per task), then one fresh reviewer checks the whole branch at the end. **The owner asked not to start Task 1 until they say so.**
+
+## How the owner wants work done
+
+- Commit and push only when asked. Build on `feat/v1`, never directly on `main`.
+- Ask before anything hard to undo or outward-facing (pushes, publishing, deleting, history rewrites).
+- Explain choices plainly with a recommendation; keep answers short and action-first.
+- The game must stay original: never use the name *Scoundrel* (the published solitaire the room rules come from) except the one credit line in How to play. Don't name it *Card Crawl* either (an existing game).
+
+## Machine and tools
+
+- Windows 11. Shells: Git Bash and Windows PowerShell 5.1. Node 26, npm 11. GitHub CLI `gh` is logged in as `nkalaitzian`.
+- **Python:** use `python3` (scoop install, 3.15). Plain `python` opens the Microsoft Store stub and fails.
+- **Rendering SVG or HTML to PNG** (for checking visuals):
+  `"/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --disable-gpu --hide-scrollbars --window-size=W,H --screenshot="D:/.../out.png" "file:///D:/.../page.html"` (add `--default-background-color=00000000` for transparency).
+- **Logo:** `node docs/brand/gen-logo.js docs/brand/logo` regenerates every logo SVG from one geometry. The logo-design skill's scripts (`svg_audit.py`, `preview_sheet.py`) run with `python3 -I`.
+- **Plan progress ledger:** `.superpowers/sdd/2026-12-21-torchdeck/progress.md` (git-ignored). It doesn't exist yet; `executing-plans` creates it at Task 1.
+
+## Kept local only (git-ignored, at the owner's request)
+
+- `docs/source/rules-reel-transcript.txt` - transcript of the short video the room rules came from. The design doc's Rules section supersedes it.
+- `docs/brand/tests/` - logo test sheets; they embed third-party logos and a local path.
+
+Rewriting git history deletes ignored-but-previously-tracked files from disk; back them up first if history is ever rewritten again.
+
+## Rulings already made (not all spelled out in the plan)
+
+- **Seeds are permanent.** Once Daily #1 ships, the code format, hash, PRNG, date-to-code, date-to-hero and shuffle must never change (Task 2 pins them with snapshot tests). Changing them breaks every past daily and shared seed.
+- **Free Run with a daily's code never counts toward that daily's best.**
+- **`LAUNCH_DATE`** in `src/rules/daily.ts` is a placeholder (`2026-12-21`); set it to the real first-deploy date before shipping.
+- **Paywall later** can only gate the daily *mode* (bests, locked hero, calendar), because Free Run already replays any daily deck by seed. Real enforcement needs a backend.
+
+## Later features (not in this version)
+
+- **Past Dailies calendar:** replay any earlier daily with that day's hero locked; each day shows its code. Bests are already stored by date for it.
+- **Paywall on daily replays** (see Rulings).
+- Unused twist ideas: *Darkness* (one card per room face down) and *The current* (fleeing costs 2 health).
+
+## Open items
+
+- Trademark and app-store search for "Torchdeck" and the logo: not done.
+- Print colours (CMYK) are unproofed; no Pantone match.
+- Logo: optical thinning of the light-on-dark versions not done (minor).
+- `docs/mockups/start-screen.png`: the Home phone still says "Random deck · pick any hero" under Free Run; the design's Screens section is correct.
+- Hosting: any static host; not chosen.
+
+## Starting a new chat
+
+Paste:
+
+> Read `D:\Development\torchdeck\docs\HANDOVER.md` and the files it lists. Then start Task 1 of the build plan with the superpowers:executing-plans skill, on branch `feat/v1`, executing natively. Don't push without asking.
