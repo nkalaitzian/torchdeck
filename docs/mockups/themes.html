@@ -1,0 +1,92 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Torchdeck mockup</title><style>body{margin:0;padding:28px;background:#14161c;color:#e8e8ec;font-family:system-ui,sans-serif}h2{margin:0 0 6px}.subtitle{opacity:.75;margin:0 0 8px;max-width:820px}.lbl p{opacity:.75;font-size:13px;margin:4px 0}.lbl h3{margin:4px 0}.phones{flex-wrap:nowrap!important}.phones>div{width:250px;flex:none}</style></head><body><style>
+  .phones{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+  .ph{width:250px;height:500px;border-radius:30px;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.35);position:relative}
+  .top{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+  .hp{height:10px;border-radius:6px;overflow:hidden}
+  .hp i{display:block;height:100%;width:70%}
+  .room{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;align-content:center}
+  .c{aspect-ratio:5/7;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
+  .c .v{position:absolute;top:5px;left:8px;font-size:15px;font-weight:700}
+  .c .g{font-size:34px;line-height:1}
+  .c .n{font-size:10px;letter-spacing:.04em}
+  .row{display:flex;gap:8px;align-items:center}
+  .wpn{flex:1;font-size:11px;padding:8px;border-radius:8px}
+  .btn{padding:10px 12px;border-radius:10px;font-size:13px;font-weight:700;text-align:center}
+  .meta{font-size:10px;text-align:center;opacity:.75}
+  .lbl{text-align:center;margin-top:10px}
+
+  /* A parchment */
+  .a{background:#efe2c4;color:#3b2a17;font-family:Georgia,serif}
+  .a .hp{background:#cdb88f}.a .hp i{background:#a2342b}
+  .a .c{background:#fbf5e6;border:2px solid #7a5a32;box-shadow:2px 3px 0 #7a5a32}
+  .a .mon{color:#2b2b2b}.a .pot{color:#a2342b}.a .wep{color:#a2342b}
+  .a .wpn{background:#fbf5e6;border:1px dashed #7a5a32}
+  .a .btn{background:#7a5a32;color:#fbf5e6}
+
+  /* B torchlit dark */
+  .b{background:radial-gradient(circle at 50% 35%,#3a2614 0%,#120c08 70%);color:#f3dcb0;font-family:system-ui,sans-serif}
+  .b .hp{background:#2a1c12}.b .hp i{background:linear-gradient(90deg,#c0392b,#f39c12)}
+  .b .c{background:linear-gradient(160deg,#2b2119,#1a130e);border:1px solid #8a6a3c;box-shadow:0 0 14px rgba(243,156,18,.25)}
+  .b .mon{color:#d8d0c4}.b .pot{color:#ff6b6b}.b .wep{color:#f5b041}
+  .b .wpn{background:#1a130e;border:1px solid #8a6a3c}
+  .b .btn{background:#8a6a3c;color:#120c08}
+
+  /* C flat bold */
+  .k{background:#1f2433;color:#fff;font-family:system-ui,sans-serif}
+  .k .hp{background:#39405a}.k .hp i{background:#34d399}
+  .k .c{border-radius:14px}
+  .k .mon{background:#e04f5f}.k .pot{background:#3b82f6}.k .wep{background:#f2b33d;color:#1f2433}
+  .k .wpn{background:#2b3147;border-radius:10px}
+  .k .btn{background:#fff;color:#1f2433;border-radius:999px}
+</style>
+
+<h2>Torchdeck - the three themes</h2>
+<p class="subtitle">Same game screen three ways, on a phone: a Mage, 14/20 health, one room of 4 cards, their current weapon, and the Flee button. All three ship as player-selectable themes; Torchlit is the default.</p>
+
+<div class="phones">
+  <div data-choice="parchment" style="background:none;border:none">
+    <div class="ph a">
+      <div class="top"><b>Mage · Fireball ×2</b><span>Daily #42</span></div>
+      <div class="hp"><i></i></div><div class="meta">14 / 20 health · 31 cards left</div>
+      <div class="room">
+        <div class="c mon"><span class="v">9</span><span class="g">♣</span><span class="n">GOBLIN</span></div>
+        <div class="c pot"><span class="v">6</span><span class="g">♥</span><span class="n">POTION</span></div>
+        <div class="c wep"><span class="v">7</span><span class="g">♦</span><span class="n">MACE</span></div>
+        <div class="c mon"><span class="v">K</span><span class="g">♠</span><span class="n">OGRE · 13</span></div>
+      </div>
+      <div class="row"><div class="wpn">⚔ Sword 5 · hits &lt; 8</div><div class="btn">Flee</div></div>
+    </div>
+    <div class="lbl"><h3>A · Parchment</h3><p>Hand-drawn tabletop feel. Closest to real playing cards.</p></div>
+  </div>
+
+  <div data-choice="torchlit" style="background:none;border:none">
+    <div class="ph b">
+      <div class="top"><b>Mage · Fireball ×2</b><span>Daily #42</span></div>
+      <div class="hp"><i></i></div><div class="meta">14 / 20 health · 31 cards left</div>
+      <div class="room">
+        <div class="c mon"><span class="v">9</span><span class="g">♣</span><span class="n">GOBLIN</span></div>
+        <div class="c pot"><span class="v">6</span><span class="g">♥</span><span class="n">POTION</span></div>
+        <div class="c wep"><span class="v">7</span><span class="g">♦</span><span class="n">MACE</span></div>
+        <div class="c mon"><span class="v">K</span><span class="g">♠</span><span class="n">OGRE · 13</span></div>
+      </div>
+      <div class="row"><div class="wpn">⚔ Sword 5 · hits &lt; 8</div><div class="btn">Flee</div></div>
+    </div>
+    <div class="lbl"><h3>B · Torchlit</h3><p>Dark stone, warm glow. Most "dungeon", easy on the eyes at night.</p></div>
+  </div>
+
+  <div data-choice="flat" style="background:none;border:none">
+    <div class="ph k">
+      <div class="top"><b>Mage · Fireball ×2</b><span>Daily #42</span></div>
+      <div class="hp"><i></i></div><div class="meta">14 / 20 health · 31 cards left</div>
+      <div class="room">
+        <div class="c mon"><span class="v">9</span><span class="g">♣</span><span class="n">GOBLIN</span></div>
+        <div class="c pot"><span class="v">6</span><span class="g">♥</span><span class="n">POTION</span></div>
+        <div class="c wep"><span class="v">7</span><span class="g">♦</span><span class="n">MACE</span></div>
+        <div class="c mon"><span class="v">K</span><span class="g">♠</span><span class="n">OGRE · 13</span></div>
+      </div>
+      <div class="row"><div class="wpn">⚔ Sword 5 · hits &lt; 8</div><div class="btn">Flee</div></div>
+    </div>
+    <div class="lbl"><h3>C · Bold flat</h3><p>Colour tells the card type at a glance: red fight, blue heal, gold weapon.</p></div>
+  </div>
+</div>
+</body></html>
