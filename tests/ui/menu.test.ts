@@ -40,7 +40,7 @@ test('Exit to menu keeps the run and Home offers to continue it', () => {
   show();
   const s = getState()!;
   menuBtn().click();
-  button('Exit to menu')!.click();
+  button('Save & Exit to menu')!.click();
   expect(root().querySelector('.home')).toBeTruthy();
   expect(getState()).toBe(s);
   expect(loadRun()!.code).toBe(s.code);
@@ -115,4 +115,20 @@ test('the Ko-fi line shows after a win only', () => {
   setState({ ...getState()!, status: 'dead', health: 0 });
   go({ name: 'end' });
   expect(root().querySelector('.kofi')).toBeNull();
+});
+test('Abandon run asks first, then drops the run and goes Home', () => {
+  show();
+  const s = getState();
+  menuBtn().click();
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+  button('Abandon run')!.click();
+  expect(confirm).toHaveBeenCalledWith("Abandon this run? It won't count toward your bests.");
+  expect(getState()).toBe(s);
+  expect(root().querySelector('.menu-sheet')).toBeTruthy();
+  confirm.mockReturnValue(true);
+  button('Abandon run')!.click();
+  expect(getState()).toBeNull();
+  expect(loadRun()).toBeNull();
+  expect(root().querySelector('.home')).toBeTruthy();
+  expect(button('Continue run')).toBeUndefined();
 });

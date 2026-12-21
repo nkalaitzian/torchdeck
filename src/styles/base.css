@@ -203,6 +203,7 @@ button:disabled { cursor: default; }
 }
 .menu-links { display: flex; justify-content: center; gap: 16px; padding: 6px 0 2px; font-size: 14px; }
 .menu-note { margin: 0; font-size: 12px; text-align: center; opacity: 0.75; }
+.abandon { align-self: center; font-size: 13px; color: var(--left-end); }
 .home .continue { border-color: var(--accent); box-shadow: var(--accent-glow); }
 
 /* About */

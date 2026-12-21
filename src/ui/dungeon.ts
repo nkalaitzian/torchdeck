@@ -93,6 +93,12 @@ export function render(root: HTMLElement): void {
   draw(root, s);
 }
 
+function abandon(): void {
+  if (!window.confirm("Abandon this run? It won't count toward your bests.")) return;
+  setState(null);
+  go({ name: 'home' });
+}
+
 /** The pause menu: a bottom sheet over the dimmed room. The run is already saved, so leaving loses nothing. */
 function menu(rerender: () => void): HTMLElement {
   const resume = () => { menuOpen = false; focusTarget = 'menu-button'; rerender(); };
@@ -100,12 +106,13 @@ function menu(rerender: () => void): HTMLElement {
     h('div', { class: 'menu-backdrop', onclick: resume }),
     h('div', { class: 'panel menu-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Menu' },
       h('button', { class: 'btn primary', onclick: resume }, 'Resume'),
-      h('button', { class: 'btn', onclick: () => go({ name: 'home' }) }, 'Exit to menu'),
+      h('button', { class: 'btn', onclick: () => go({ name: 'home' }) }, 'Save & Exit to menu'),
       h('div', { class: 'menu-links' },
         h('button', { class: 'link', onclick: () => go({ name: 'howto', from: 'dungeon' }) }, 'How to play'),
         h('button', { class: 'link', onclick: () => go({ name: 'about', from: 'dungeon' }) }, 'About'),
       ),
       h('p', { class: 'menu-note' }, 'Your run is saved. Continue it from Home.'),
+      h('button', { class: 'link abandon', onclick: abandon }, 'Abandon run'),
     ),
   );
 }
