@@ -19,7 +19,7 @@ The core loop is borrowed from a published tabletop solitaire (rooms of four car
 ## Non-goals (this version)
 
 - Past Dailies calendar. Planned next; the design below must not block it.
-- Paywall on daily replays. Planned later; see Constraints.
+- Paywalls or paid features: every feature is free (owner's decision, 2026-12-22). Ko-fi tips are optional.
 - Accounts, servers, online leaderboards, multiplayer.
 - Card illustrations. Cards are CSS + suit glyphs + a name.
 - Sound and music. *(Builder may add a mute-by-default tap sound if time allows.)*
@@ -35,7 +35,6 @@ The core loop is borrowed from a published tabletop solitaire (rooms of four car
 - TypeScript + Vite, plain DOM and CSS. No UI framework, no game engine.
 - Static site only: everything runs in the browser, state in `localStorage`.
 - **The shuffle is a contract.** The code format, the hash, the seeded PRNG, the date-to-code and date-to-hero derivations and the shuffle order must never change once Daily #1 ships, or every past daily, every shared seed and the future calendar change. Pin it with tests that assert the exact deck for two fixed dates and two fixed codes.
-- Paywall later: with no server, any client-side limit is bypassable. That is accepted for now; when the paywall lands it will need a backend or a store wrapper. Keep replay counting in one module so it is one place to change. Note: Free Run with a typed seed already replays any daily's deck at no cost (by design, with any hero), so a future paywall can only gate the daily *mode* (its leaderboard bests, locked-hero challenge, calendar), not access to the deck itself.
 
 ## Approaches considered
 

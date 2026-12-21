@@ -52,12 +52,10 @@ Rewriting git history deletes ignored-but-previously-tracked files from disk; ba
 - **Seeds are permanent.** Once Daily #1 ships, the code format, hash, PRNG, date-to-code, date-to-hero and shuffle must never change (Task 2 pins them with snapshot tests). Changing them breaks every past daily and shared seed.
 - **Free Run with a daily's code never counts toward that daily's best.**
 - **`LAUNCH_DATE`** in `src/rules/daily.ts` is `2026-12-22` (owner's choice): Daily #1 is 22 December 2026. Changing it renumbers every daily.
-- **Paywall later** can only gate the daily *mode* (bests, locked hero, calendar), because Free Run already replays any daily deck by seed. Real enforcement needs a backend.
 
 ## Later features (not in this version)
 
 - **Past Dailies calendar:** replay any earlier daily with that day's hero locked; each day shows its code. Bests are already stored by date for it.
-- **Paywall on daily replays** (see Rulings).
 - Unused twist ideas: *Darkness* (one card per room face down) and *The current* (fleeing costs 2 health).
 
 ## Open items
