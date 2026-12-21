@@ -49,7 +49,8 @@ Rewriting git history deletes ignored-but-previously-tracked files from disk; ba
 
 ## Rulings already made (not all spelled out in the plan)
 
-- **Seeds are permanent.** Once Daily #1 ships, the code format, hash, PRNG, date-to-code, date-to-hero and shuffle must never change (Task 2 pins them with snapshot tests). Changing them breaks every past daily and shared seed.
+- **Seeds are permanent.** The code format, hash, PRNG, date-to-hero and shuffle must never change (snapshot tests pin them); changing them breaks every past daily and shared seed.
+- **Dailies are proven winnable** (`docs/superpowers/specs/2026-12-22-winnable-dailies-design.md`). Codes come from `src/rules/dailies.json`, made by `npm run dailies` (a solver in `src/rules/solver.ts`; winning lines in `tests/fixtures/daily-solutions.json`, replayed by `npm test`). Never edit an entry less than 3 days ahead; after a rules change, `npm run dailies -- --redo-from <date>`. CI fails when fewer than 60 days remain; a date missing from the table falls back to the original derivation.
 - **Free Run with a daily's code never counts toward that daily's best.**
 - **`LAUNCH_DATE`** in `src/rules/daily.ts` is `2026-12-22` (owner's choice): Daily #1 is 22 December 2026. Changing it renumbers every daily.
 - **Paywall later** can only gate the daily *mode* (bests, locked hero, calendar), because Free Run already replays any daily deck by seed. Real enforcement needs a backend.
