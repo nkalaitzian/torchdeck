@@ -11,6 +11,10 @@ const THEMES: { id: ThemeId; label: string; logo: string }[] = [
   { id: 'flat', label: 'Bold flat', logo: 'lockup-stacked-white.svg' },
 ];
 
+/** URL of the logo drawn for the current theme. */
+export const themeLogo = (): string =>
+  `${import.meta.env.BASE_URL}brand/${THEMES.find(t => t.id === loadTheme())!.logo}`;
+
 /** bestText, with a win's health in green. */
 export const resultText = (r: RunResult | null): string | HTMLElement => r?.won ? good(bestText(r)) : bestText(r);
 
@@ -33,11 +37,10 @@ function continueCard(): HTMLElement | null {
 export function render(root: HTMLElement): void {
   const key = localDateKey(new Date());
   const theme = loadTheme();
-  const logo = THEMES.find(t => t.id === theme)!.logo;
 
   root.append(h('main', { class: 'screen home' },
     h('header', { class: 'title' },
-      h('img', { class: 'logo', src: `${import.meta.env.BASE_URL}brand/${logo}`, alt: 'Torchdeck', width: 200, height: 129 }),
+      h('img', { class: 'logo', src: themeLogo(), alt: 'Torchdeck', width: 200, height: 129 }),
       h('p', { class: 'sub' }, 'a solo card dungeon'),
     ),
     continueCard(),
