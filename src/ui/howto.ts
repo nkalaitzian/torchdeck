@@ -1,4 +1,4 @@
-import { go } from './app';
+import { back } from './app';
 import { h } from './dom';
 
 const p = (text: string) => h('p', {}, text);
@@ -32,6 +32,6 @@ export function render(root: HTMLElement): void {
     p('Health 0 means death; your score is the cards you cleared. Clear all 44 and your score is the health you have left.'),
     p('Daily Dungeon: everyone gets the same deck and hero each day. Free Run: any hero, a random deck, or type a seed to play a friend\'s deck.'),
     h('p', { class: 'credit' }, 'Room rules inspired by the solitaire card game Scoundrel by Zach Gage and Kurt Bieg.'),
-    h('button', { class: 'btn primary', onclick: () => go({ name: 'home' }) }, 'Back'),
+    h('button', { class: 'btn primary', onclick: back }, 'Back'),
   ));
 }

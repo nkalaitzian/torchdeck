@@ -100,6 +100,8 @@ export function render(root: HTMLElement): void {
       h('span', {}, 'Seed ', h('b', { class: 'code' }, code)),
       h('button', { class: 'btn', onclick: () => void copy(code) }, 'Copy seed'),
     ),
+    r.won && h('p', { class: 'kofi' }, 'Enjoying Torchdeck? ',
+      h('a', { href: 'https://ko-fi.com/pastouris', target: '_blank', rel: 'noopener' }, '☕ Buy me a coffee')),
     h('button', { class: 'btn', onclick: () => void copy(shareLine(s)) }, 'Copy share'),
     status,
     fallback,

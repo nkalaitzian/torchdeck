@@ -9,7 +9,6 @@ const byId = new Map(buildDeck().map(c => [c.id, c]));
 const cards = (ids: string[]) => ids.map(id => byId.get(id)!);
 const root = () => document.getElementById('app')!;
 const cardBtn = (id: string) => root().querySelector<HTMLButtonElement>(`.card[data-id="${id}"]`)!;
-const button = (text: string) => [...root().querySelectorAll<HTMLButtonElement>('button')].find(b => b.textContent!.startsWith(text));
 function show(over: Partial<GameState> = {}) {
   setState({ ...newGame({ mode: 'free', code: '7K3Q92XM', hero: 'cleric' }), ...over });
   go({ name: 'dungeon' });
@@ -31,17 +30,6 @@ test('a second tap right after a redraw is ignored', () => {
   cardBtn('C9').click();
   expect(getState()!.health).toBe(7);
   uninstall();
-});
-test('a run can be left from the dungeon', () => {
-  show();
-  vi.spyOn(window, 'confirm').mockReturnValue(false);
-  button('Leave')!.click();
-  expect(getState()).not.toBeNull();
-  vi.spyOn(window, 'confirm').mockReturnValue(true);
-  button('Leave')!.click();
-  expect(getState()).toBeNull();
-  expect(loadRun()).toBeNull();
-  expect(root().querySelector('.home')).toBeTruthy();
 });
 test('focus stays in the room and the result is announced', () => {
   show({ room: cards(['C2', 'C3', 'C4', 'H5']) });

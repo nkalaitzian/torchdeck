@@ -14,7 +14,8 @@ import { lockInput } from './inputlock';
 let chooserFor: number | null = null;
 let pulse: 'hurt' | 'heal' | null = null;
 // Where keyboard focus goes after the next redraw, so it never drops to the top of the page.
-let focusTarget: { slot: number } | 'chooser' | null = null;
+let focusTarget: { slot: number } | 'chooser' | 'menu' | 'menu-button' | null = null;
+let menuOpen = false;
 
 /** What just happened, in words, for the live region. */
 function describe(s: GameState, next: GameState, c: Card, how: How): string {
@@ -87,13 +88,25 @@ export function render(root: HTMLElement): void {
   chooserFor = null;
   pulse = null;
   focusTarget = null;
+  menuOpen = false;
   draw(root, s);
 }
 
-function leave(): void {
-  if (!window.confirm("Leave this run? It won't count toward your bests.")) return;
-  setState(null);
-  go({ name: 'home' });
+/** The pause menu: a bottom sheet over the dimmed room. The run is already saved, so leaving loses nothing. */
+function menu(rerender: () => void): HTMLElement {
+  const resume = () => { menuOpen = false; focusTarget = 'menu-button'; rerender(); };
+  return h('div', { class: 'menu-layer', onkeydown: (e: KeyboardEvent) => { if (e.key === 'Escape') resume(); } },
+    h('div', { class: 'menu-backdrop', onclick: resume }),
+    h('div', { class: 'panel menu-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Menu' },
+      h('button', { class: 'btn primary', onclick: resume }, 'Resume'),
+      h('button', { class: 'btn', onclick: () => go({ name: 'home' }) }, 'Exit to menu'),
+      h('div', { class: 'menu-links' },
+        h('button', { class: 'link', onclick: () => go({ name: 'howto', from: 'dungeon' }) }, 'How to play'),
+        h('button', { class: 'link', onclick: () => go({ name: 'about', from: 'dungeon' }) }, 'About'),
+      ),
+      h('p', { class: 'menu-note' }, 'Your run is saved. Continue it from Home.'),
+    ),
+  );
 }
 
 function draw(root: HTMLElement, s: GameState): void {
@@ -104,6 +117,8 @@ function draw(root: HTMLElement, s: GameState): void {
     const target = focusTarget;
     focusTarget = null;
     if (target === 'chooser') root.querySelector<HTMLButtonElement>('.chooser button')?.focus();
+    else if (target === 'menu') root.querySelector<HTMLButtonElement>('.menu-sheet button')?.focus();
+    else if (target === 'menu-button') root.querySelector<HTMLButtonElement>('.menu-btn')?.focus();
     else if (target) {
       const slots = root.querySelectorAll<HTMLButtonElement>('.room .card');
       (slots[Math.min(target.slot, slots.length - 1)] ?? root.querySelector<HTMLButtonElement>('.flee'))?.focus();
@@ -120,6 +135,10 @@ function draw(root: HTMLElement, s: GameState): void {
       h('b', {}, hero.fireballMax > 0 ? `${hero.name} · Fireball ×${s.fireballs}` : hero.name),
       h('span', {}, `${s.mode === 'daily' && s.dateKey ? `Daily #${dailyNumber(s.dateKey)}` : 'Free'} · `,
         h('span', { class: 'code' }, formatCode(s.code))),
+      h('button', {
+        class: 'menu-btn', 'aria-label': 'Menu', 'aria-expanded': String(menuOpen),
+        onclick: () => { menuOpen = true; chooserFor = null; focusTarget = 'menu'; rerender(); },
+      }, '☰'),
     ),
     h('div', {
       class: `hp${pulse ? ' ' + pulse : ''}`, role: 'progressbar', 'aria-label': 'Health',
@@ -142,6 +161,6 @@ function draw(root: HTMLElement, s: GameState): void {
       }, 'Flee'),
     ),
     fleeCheck.ok ? null : h('p', { id: 'flee-reason', class: 'flee-reason' }, fleeCheck.reason!),
-    h('button', { class: 'link leave', onclick: leave }, 'Leave run'),
+    menuOpen ? menu(rerender) : null,
   ));
 }

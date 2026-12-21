@@ -1,0 +1,90 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Where the repo and Ko-fi links go</title>
+<style>
+  body { margin: 0; font-family: var(--font-sans, system-ui, sans-serif); color: var(--foreground, #171717); background: var(--background, #fff); }
+  .phones { display: flex; gap: 18px; flex-wrap: wrap; }
+  .lbl { font-size: 13px; margin: 8px 0 0; color: var(--muted-foreground, #666); max-width: 250px; }
+  .lbl b { color: var(--foreground, #171717); }
+  .ph { width: 250px; height: 514px; box-sizing: border-box; border-radius: 24px; padding: 12px; display: flex; flex-direction: column; gap: 7px; overflow: hidden; position: relative;
+        box-shadow: 0 8px 24px rgba(0,0,0,.3); background: radial-gradient(circle at 50% 30%, #3a2614 0%, #120c08 70%); color: #f3dcb0; font-family: system-ui, sans-serif; }
+  .title { text-align: center; margin-top: 4px; }
+  .mark { width: 26px; height: 36px; margin: 0 auto 4px; border-radius: 4px; background: #f5b041; }
+  .title .word { font-weight: 800; letter-spacing: .12em; font-size: 15px; } .title .sub { font-size: 9.5px; opacity: .7; }
+  .mode { border: 1px solid #8a6a3c; border-radius: 10px; padding: 8px; background: #1a130e; font-size: 9.5px; }
+  .mode b { display: block; font-size: 12px; } .mode span { opacity: .8; display: block; }
+  .mode.dim2 { opacity: .45; border-style: dashed; }
+  .gear { display: flex; justify-content: space-between; align-items: center; font-size: 9.5px; }
+  .gear .links { display: flex; gap: 10px; }
+  .sw { display: flex; gap: 5px; align-items: center; } .sw i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 1px solid #f3dcb0; }
+  .ico { width: 22px; height: 22px; border-radius: 50%; border: 1px solid #8a6a3c; display: grid; place-items: center; font-size: 11px; background: #1a130e; }
+  .grow { flex: 1; }
+  .new { outline: 2px dashed #34d399; outline-offset: 2px; }
+  .btn { padding: 8px 10px; border-radius: 10px; font-weight: 700; font-size: 11px; text-align: center; background: #8a6a3c; color: #120c08; }
+  .btn.pri { background: #f5b041; font-weight: 800; }
+  h2 { margin: 6px 0 0; font-size: 18px; }
+  .p { font-size: 10px; line-height: 1.45; opacity: .9; margin: 0; }
+  .card { border: 1px solid #8a6a3c; border-radius: 10px; padding: 9px; background: #1a130e; display: flex; gap: 9px; align-items: center; font-size: 10px; }
+  .card b { display: block; font-size: 12px; }
+  .card .ic { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-size: 15px; background: #2b2119; flex: none; }
+  .credit { font-size: 8.5px; opacity: .6; }
+  .end-h { text-align: center; } .end-h small { font-size: 9px; opacity: .7; display: block; } .end-h b { font-size: 22px; display: block; } .end-h span { font-size: 13px; font-weight: 700; }
+  .stats { border: 1px solid #8a6a3c; border-radius: 10px; padding: 8px; background: #1a130e; font-size: 9px; line-height: 1.6; }
+  .kofi { border: 1px dashed #8a6a3c; border-radius: 10px; padding: 7px 9px; font-size: 9.5px; display: flex; justify-content: space-between; align-items: center; }
+  .kofi u { color: #f5b041; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+</style></head>
+<body>
+<div class="phones">
+
+  <div>
+    <div class="ph">
+      <div class="title"><div class="mark"></div><div class="word">TORCHDECK</div><div class="sub">a solo card dungeon</div></div>
+      <div class="mode"><b>☀ Daily Dungeon #1</b><span>Today's deck · today's hero: Knight</span><span>Your best today: —</span></div>
+      <div class="mode"><b>🎲 Free Run</b><span>Any hero · random deck or type a seed</span></div>
+      <div class="mode dim2"><b>📅 Past Dailies</b><span>Coming later</span></div>
+      <div class="grow"></div>
+      <div class="gear"><span class="links"><u>How to play</u><u class="new">About</u></span><span class="sw">Theme <i style="background:#efe2c4"></i><i style="background:#3a2614;outline:2px solid #f5b041;outline-offset:1px"></i><i style="background:#1f2433"></i></span></div>
+    </div>
+    <p class="lbl"><b>A1 · Home.</b> One more small link, "About", next to How to play. Nothing else changes.</p>
+  </div>
+
+  <div>
+    <div class="ph">
+      <h2>About</h2>
+      <p class="p">Torchdeck is a small solo card game, made for fun. No ads, no accounts, no tracking. It runs in your browser and keeps your scores on your device.</p>
+      <div class="card"><span class="ic">☕</span><span><b>Support on Ko-fi</b>If you enjoy it, a coffee keeps new dungeons coming.</span></div>
+      <div class="card"><span class="ic">⌥</span><span><b>Source on GitHub</b>Read the code, report a bug or suggest an idea.</span></div>
+      <div class="grow"></div>
+      <p class="credit">Room rules inspired by the solitaire card game Scoundrel by Zach Gage and Kurt Bieg.</p>
+      <div class="btn pri">Back</div>
+    </div>
+    <p class="lbl"><b>A2 · About page (my pick).</b> The links live here, with a line saying why each one matters. People who look for them find them, and nobody else sees them. The rules credit moves here from How to play.</p>
+  </div>
+
+  <div>
+    <div class="ph">
+      <div class="title"><div class="mark"></div><div class="word">TORCHDECK</div><div class="sub">a solo card dungeon</div></div>
+      <div class="mode"><b>☀ Daily Dungeon #1</b><span>Today's deck · today's hero: Knight</span><span>Your best today: —</span></div>
+      <div class="mode"><b>🎲 Free Run</b><span>Any hero · random deck or type a seed</span></div>
+      <div class="mode dim2"><b>📅 Past Dailies</b><span>Coming later</span></div>
+      <div class="grow"></div>
+      <div class="gear"><u>How to play</u><span class="sw"><span class="ico new" title="GitHub">⌥</span><span class="ico new" title="Ko-fi">☕</span><span style="width:4px"></span><i style="background:#efe2c4"></i><i style="background:#3a2614;outline:2px solid #f5b041;outline-offset:1px"></i><i style="background:#1f2433"></i></span></div>
+    </div>
+    <p class="lbl"><b>B · Two small icons on Home only.</b> A GitHub mark and a cup, no text, next to the theme dots. Very quiet, but an icon alone doesn't say what it does.</p>
+  </div>
+
+  <div>
+    <div class="ph">
+      <div class="end-h"><small>Daily #1 · Knight</small><b>Victory</b><span>9 HP left</span></div>
+      <div class="stats">Damage taken · 64 total · biggest 11 (Orc)<br>Monsters beaten · 25 · biggest Dragon 14<br>Weapon · 13 kills · Halberd 6 kills<br>Healing · 37 healed</div>
+      <div class="grow"></div>
+      <div class="kofi new"><span>Enjoying Torchdeck?</span><u>☕ Buy me a coffee</u></div>
+      <div class="btn">Copy share</div>
+      <div class="btn pri">Play again</div>
+      <div class="row2"><div class="btn">New run</div><div class="btn">Home</div></div>
+    </div>
+    <p class="lbl"><b>C · On the end screen after a win.</b> The Ko-fi ask appears at a good moment, and GitHub goes at the bottom of How to play. It's well timed, but it still asks every time you win.</p>
+  </div>
+
+</div>
+</body></html>

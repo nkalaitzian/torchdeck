@@ -1,0 +1,118 @@
+// @vitest-environment jsdom
+import { newGame, type GameState } from '../../src/rules/game';
+import { loadRun } from '../../src/storage';
+import { getState, go, setState } from '../../src/ui/app';
+
+const root = () => document.getElementById('app')!;
+const button = (text: string) => [...root().querySelectorAll<HTMLButtonElement>('button')].find(b => b.textContent!.includes(text));
+const menuBtn = () => root().querySelector<HTMLButtonElement>('button[aria-label="Menu"]')!;
+function show(over: Partial<GameState> = {}) {
+  setState({ ...newGame({ mode: 'free', code: '7K3Q92XM', hero: 'cleric' }), ...over });
+  go({ name: 'dungeon' });
+}
+
+beforeEach(() => { localStorage.clear(); document.body.innerHTML = '<div id="app"></div>'; setState(null); });
+afterEach(() => { vi.restoreAllMocks(); });
+
+test('the dungeon has no Leave run link', () => {
+  show();
+  expect(button('Leave')).toBeUndefined();
+});
+test('the menu opens with Resume focused; Resume and Escape close it', () => {
+  show();
+  const before = getState();
+  menuBtn().click();
+  expect(root().querySelector('.menu-sheet')).toBeTruthy();
+  expect(document.activeElement!.textContent).toBe('Resume');
+  expect(root().textContent).toContain('Your run is saved. Continue it from Home.');
+  button('Resume')!.click();
+  expect(root().querySelector('.menu-sheet')).toBeNull();
+  expect(document.activeElement).toBe(menuBtn());
+  menuBtn().click();
+  root().querySelector('.menu-sheet')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  expect(root().querySelector('.menu-sheet')).toBeNull();
+  menuBtn().click();
+  root().querySelector<HTMLElement>('.menu-backdrop')!.click();
+  expect(root().querySelector('.menu-sheet')).toBeNull();
+  expect(getState()).toBe(before);
+});
+test('Exit to menu keeps the run and Home offers to continue it', () => {
+  show();
+  const s = getState()!;
+  menuBtn().click();
+  button('Exit to menu')!.click();
+  expect(root().querySelector('.home')).toBeTruthy();
+  expect(getState()).toBe(s);
+  expect(loadRun()!.code).toBe(s.code);
+  const cont = button('Continue run')!;
+  expect(cont.textContent).toContain(`Free · Cleric · 20 HP · ${s.deck.length + s.room.length} cards left`);
+  cont.click();
+  expect(root().querySelector('.dungeon')).toBeTruthy();
+});
+test('Home has no Continue run card without a saved run', () => {
+  go({ name: 'home' });
+  expect(button('Continue run')).toBeUndefined();
+  expect(button('About')).toBeTruthy();
+});
+test('How to play and About from the menu go back to the dungeon', () => {
+  show();
+  menuBtn().click();
+  button('How to play')!.click();
+  expect(root().querySelector('.howto')).toBeTruthy();
+  button('Back')!.click();
+  expect(root().querySelector('.dungeon')).toBeTruthy();
+  menuBtn().click();
+  button('About')!.click();
+  expect(root().querySelector('.about')).toBeTruthy();
+  button('Back')!.click();
+  expect(root().querySelector('.dungeon')).toBeTruthy();
+});
+test('About from Home goes back Home and links out in a new tab', () => {
+  go({ name: 'home' });
+  button('About')!.click();
+  const links = [...root().querySelectorAll('a')];
+  const kofi = links.find(a => a.textContent!.includes('Support on Ko-fi'))!;
+  const gh = links.find(a => a.textContent!.includes('Source on GitHub'))!;
+  expect(kofi.getAttribute('href')).toBe('https://ko-fi.com/pastouris');
+  expect(gh.getAttribute('href')).toBe('https://github.com/nkalaitzian/torchdeck');
+  for (const a of [kofi, gh]) {
+    expect(a.getAttribute('target')).toBe('_blank');
+    expect(a.getAttribute('rel')).toBe('noopener');
+  }
+  expect(root().textContent).toContain('No ads, no accounts, no tracking.');
+  button('Back')!.click();
+  expect(root().querySelector('.home')).toBeTruthy();
+});
+test('starting a new run over a saved one asks first', () => {
+  show();
+  const old = getState()!;
+  go({ name: 'pick', mode: 'free' });
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+  button('Enter the dungeon')!.click();
+  expect(confirm).toHaveBeenCalledWith("Replace your saved run? It won't count toward your bests.");
+  expect(getState()).toBe(old);
+  expect(root().querySelector('.pick')).toBeTruthy();
+  confirm.mockReturnValue(true);
+  button('Enter the dungeon')!.click();
+  expect(getState()).not.toBe(old);
+  expect(root().querySelector('.dungeon')).toBeTruthy();
+});
+test('no confirm when there is no saved run', () => {
+  const confirm = vi.spyOn(window, 'confirm');
+  go({ name: 'pick', mode: 'free' });
+  button('Enter the dungeon')!.click();
+  expect(confirm).not.toHaveBeenCalled();
+  expect(root().querySelector('.dungeon')).toBeTruthy();
+});
+test('the Ko-fi line shows after a win only', () => {
+  setState({ ...newGame({ mode: 'free', code: '7K3Q92XM', hero: 'knight' }), status: 'won', health: 7, cleared: 44 });
+  go({ name: 'end' });
+  const a = root().querySelector<HTMLAnchorElement>('.kofi a')!;
+  expect(root().querySelector('.kofi')!.textContent).toContain('Enjoying Torchdeck?');
+  expect(a.textContent).toContain('Buy me a coffee');
+  expect(a.getAttribute('href')).toBe('https://ko-fi.com/pastouris');
+  expect(a.getAttribute('target')).toBe('_blank');
+  setState({ ...getState()!, status: 'dead', health: 0 });
+  go({ name: 'end' });
+  expect(root().querySelector('.kofi')).toBeNull();
+});

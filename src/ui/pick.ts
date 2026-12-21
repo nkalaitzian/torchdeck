@@ -2,7 +2,7 @@ import { dailyCode, dailyHero, dailyNumber, localDateKey } from '../rules/daily'
 import { newGame } from '../rules/game';
 import { HEROES, HERO_ORDER, type HeroId } from '../rules/heroes';
 import { parseSeedInput, randomCode } from '../rules/seed';
-import { currentScreen, go, setState } from './app';
+import { currentScreen, getState, go, setState } from './app';
 import { h } from './dom';
 
 export function render(root: HTMLElement): void {
@@ -30,6 +30,7 @@ export function render(root: HTMLElement): void {
   });
 
   const enter = () => {
+    if (getState()?.status === 'playing' && !window.confirm("Replace your saved run? It won't count toward your bests.")) return;
     const s = daily
       ? newGame({ mode: 'daily', code: dailyCode(key), hero: chosen, dateKey: key })
       : newGame({ mode: 'free', code: parseSeedInput(seed!.value) ?? randomCode(), hero: chosen });

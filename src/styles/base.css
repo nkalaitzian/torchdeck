@@ -178,7 +178,31 @@ button:disabled { cursor: default; }
 }
 .end-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-.leave { align-self: center; font-size: 13px; opacity: 0.75; }
+/* Pause menu */
+.menu-btn {
+  margin-left: auto; align-self: center; min-width: 44px; min-height: 44px; margin-block: -10px;
+  background: none; border: var(--panel-border); border-radius: var(--btn-radius); font-size: 20px; line-height: 1;
+}
+.menu-backdrop { position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, 0.6); }
+.menu-sheet {
+  display: flex; flex-direction: column; gap: 8px;
+  position: fixed; z-index: 21; left: 50%; transform: translateX(-50%);
+  width: min(448px, calc(100% - 32px)); bottom: max(16px, env(safe-area-inset-bottom));
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.45);
+}
+.menu-links { display: flex; justify-content: center; gap: 16px; padding: 6px 0 2px; font-size: 14px; }
+.menu-note { margin: 0; font-size: 12px; text-align: center; opacity: 0.75; }
+.home .continue { border-color: var(--accent); box-shadow: var(--accent-glow); }
+
+/* About */
+.about p { line-height: 1.5; }
+.out { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+.out .ico { flex: none; width: 28px; text-align: center; font-size: 24px; line-height: 1; }
+.out svg { width: 24px; height: 24px; fill: currentColor; vertical-align: middle; }
+.out b { display: block; font-size: 16px; }
+.out small { display: block; font-size: 13px; opacity: 0.8; }
+.kofi { margin: 0; padding: 10px 0; border-top: 1px dashed currentColor; text-align: center; font-size: 14px; }
+.kofi a { color: inherit; font-weight: 700; }
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;

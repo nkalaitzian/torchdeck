@@ -1,5 +1,6 @@
 import type { GameState, Mode } from '../rules/game';
 import { clearRun, loadRun, loadTheme, recordResult, saveRun, saveTheme, type ThemeId } from '../storage';
+import * as about from './about';
 import * as home from './home';
 import * as dungeon from './dungeon';
 import * as end from './end';
@@ -7,11 +8,12 @@ import * as howto from './howto';
 import { installInputLock, lockInput } from './inputlock';
 import * as pick from './pick';
 
-export type Screen = { name: 'home' } | { name: 'howto' } | { name: 'pick'; mode: Mode } | { name: 'dungeon' } | { name: 'end' };
+/** `from: 'dungeon'` sends Back to the paused run instead of Home. */
+export type Screen = { name: 'home' } | { name: 'howto' | 'about'; from?: 'dungeon' } | { name: 'pick'; mode: Mode } | { name: 'dungeon' } | { name: 'end' };
 
 type Render = (root: HTMLElement) => void;
 const screens: Record<Screen['name'], Render> = {
-  home: home.render, howto: howto.render, pick: pick.render, dungeon: dungeon.render, end: end.render,
+  home: home.render, howto: howto.render, about: about.render, pick: pick.render, dungeon: dungeon.render, end: end.render,
 };
 
 let current: Screen = { name: 'home' };
@@ -19,6 +21,8 @@ let state: GameState | null = null;
 
 export const currentScreen = (): Screen => current;
 export const getState = (): GameState | null => state;
+/** Back from How to play or About: to the paused run if that is where they were opened. */
+export const back = (): void => go('from' in current && current.from === 'dungeon' ? { name: 'dungeon' } : { name: 'home' });
 
 export function go(screen: Screen): void {
   current = screen;
