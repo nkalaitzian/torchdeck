@@ -30,7 +30,7 @@ test('weapon reduces damage and degrades', () => {
   s = play(s, 'D7', 'use');
   expect(s.weapon).toEqual({ card: byId.get('D7'), lastKill: null });
   s = play(s, 'C9', 'weapon'); expect(s.health).toBe(18); expect(s.weapon!.lastKill).toBe(9);
-  expect(options(s, at(s, 'S9'))).toMatchObject({ weapon: false, weaponReason: 'Weapon only hits below 9' });
+  expect(options(s, at(s, 'S9'))).toMatchObject({ weapon: false, weaponReason: 'Mace only hits below 9' });
   expect(() => play(s, 'S9', 'weapon')).toThrow();
   expect(options(s, at(s, 'C8')).weapon).toBe(true);
   s = play(s, 'C8', 'weapon'); expect(s.health).toBe(17); expect(s.weapon!.lastKill).toBe(8);
@@ -39,7 +39,7 @@ test('knight may hit an equal monster', () => {
   let s = withRoom(start('knight'), ['D7', 'C9', 'S9', 'S10']);
   s = play(s, 'D7', 'use');
   s = play(s, 'C9', 'weapon');
-  expect(options(s, at(s, 'S10'))).toMatchObject({ weapon: false, weaponReason: 'Weapon only hits 9 or below' });
+  expect(options(s, at(s, 'S10'))).toMatchObject({ weapon: false, weaponReason: 'Mace only hits 9 or below' });
   expect(options(s, at(s, 'S9')).weapon).toBe(true);
   s = play(s, 'S9', 'weapon'); expect(s.health).toBe(16);
 });

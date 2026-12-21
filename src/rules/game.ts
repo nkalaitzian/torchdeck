@@ -1,5 +1,6 @@
 import type { Card } from './cards';
 import { HEROES, type HeroId } from './heroes';
+import { cardName } from './names';
 import { shuffleDeck } from './seed';
 
 export type Mode = 'daily' | 'free';
@@ -83,8 +84,8 @@ export function options(s: GameState, i: number): { bare: boolean; weapon: boole
   if (last === null || card.value < last || (hero.weaponHitsEqual && card.value === last)) {
     return { bare: true, weapon: true, fireball };
   }
-  // shortcut: generic "Weapon" until Task 5's cardName supplies the weapon's name
-  const weaponReason = hero.weaponHitsEqual ? `Weapon only hits ${last} or below` : `Weapon only hits below ${last}`;
+  const name = cardName(s.weapon.card);
+  const weaponReason = hero.weaponHitsEqual ? `${name} only hits ${last} or below` : `${name} only hits below ${last}`;
   return { bare: true, weapon: false, weaponReason, fireball };
 }
 
