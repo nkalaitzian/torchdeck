@@ -121,6 +121,10 @@ Approved mockups (source HTML next to each image in `docs/mockups/`):
 
 ![Home, daily hero pick and free hero pick, Torchlit theme](../../mockups/start-screen.png)
 
+## Brand
+
+Logo: the *Flame card* (a playing card with a flame cut out of it). All logo files, icons, colours and usage rules are in `docs/brand/README.md`; use those files, never redraw them.
+
 ## Themes
 
 Parchment (light, serif, playing-card look), Torchlit (dark, warm glow, **default**), Bold flat (colour by card type: red monster, blue potion, gold weapon). Implemented as CSS custom properties under a `data-theme` attribute; the choice persists.
@@ -180,4 +184,4 @@ The base room rules come from a short video explaining the solitaire. Its transc
 
 ## Left to the builder
 
-Card names and flavour text, animation details, PRNG choice (any small seedable one, e.g. mulberry32), hosting (any static host), the exact share text format within the shape above, icon art.
+Card names and flavour text, animation details, PRNG choice (any small seedable one, e.g. mulberry32), hosting (any static host), the exact share text format within the shape above.
