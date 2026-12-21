@@ -67,7 +67,7 @@ Contrast: Ember on Char 10.3:1, Cream on Char 14.5:1, Char on the Parchment them
 - **SVG audit** (logo skill `svg_audit.py`): every symbol, lockup and icon scores 100/100; the wordmark 99/100 (only the "extra-wide, provide stacked and symbol versions" note, already covered). The R leg was snapped from 46.5° to 45° to pass.
 - **Pixel test:** the full symbol muddies at 16 px (core and diamonds blur), which is why the small-size cut exists; the small cut reads at 16 px.
 - **Squint and one-colour:** the card silhouette and flame survive blur, greyscale, black-only and white-only.
-- **Shelf test** against flame and gaming marks (Firebase, Inferno, Prometheus, SparkPost, Lit, Steam): no look-alike; it is the only upright card shape among round flame marks. Sheet: `tests/preview.html`, shelf: `tests/shelf.png`.
+- **Shelf test** against flame and gaming marks (Firebase, Inferno, Prometheus, SparkPost, Lit, Steam): no look-alike; it is the only upright card shape among round flame marks. Sheets are kept locally in `tests/` (git-ignored: they embed third-party logos).
 - **Rotated 180°:** the upside-down flame reads a little like a map pin. Harmless for a mark that is never shown rotated.
 - **Not done:** the optical thinning of the light-on-dark version (light shapes on dark look slightly heavier). Minor at the sizes the game uses.
 

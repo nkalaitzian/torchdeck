@@ -173,7 +173,7 @@ Twists considered and not picked for this version; each is one rule change:
 
 ## Source
 
-The base room rules come from a short video explaining the solitaire. Its transcript is in `docs/source/rules-reel-transcript.txt`; the Rules section above is the authority, and marks where it goes beyond the source.
+The base room rules come from a short video explaining the solitaire. Its transcript is kept locally in `docs/source/rules-reel-transcript.txt` (git-ignored, not published); the Rules section above is the authority, and marks where it goes beyond the source.
 
 ## Calls made during review
 
