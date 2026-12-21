@@ -14,7 +14,7 @@ If the build is under way, `.superpowers/sdd/2026-12-21-torchdeck/progress.md` r
 
 ## Rules
 
-- Build on `feat/v1`. After **every** plan task, run the per-task routine below; the owner approved its commit, merge and push for every task, so don't ask each time.
+- Work directly on `main`: one person, linear history, no feature branches. After **every** plan task, run the per-task routine below; the owner approved its commit and push for every task, so don't ask each time.
 - Ask before anything else hard to undo or outward-facing: publishing, deleting files, history rewrites, force pushes.
 - Follow the build plan task by task, test first; the design doc is the authority when the plan is unclear.
 - Keep the game original: never use the name *Scoundrel* except the one credit line in How to play; don't call it *Card Crawl*.
@@ -28,10 +28,9 @@ If the build is under way, `.superpowers/sdd/2026-12-21-torchdeck/progress.md` r
 After each plan task, before starting the next one:
 
 1. **Verify:** `npm test` passes, `npm run build` exits 0, and the dev server page loads (`npx vite --port 5179`, then check it, e.g. headless Edge `--dump-dom`; once there are screens, look at the changed one). Stop the dev server afterwards.
-2. **Commit** the task on `feat/v1` (plan's commit message) and add its line to the progress ledger.
-3. **Merge to main:** `git checkout main && git merge --ff-only feat/v1 && git checkout feat/v1`. If it can't fast-forward, stop and ask.
-4. **Push both:** `git push origin main feat/v1`.
-5. **Report** to the owner what now works, then start the next task.
+2. **Commit** the task on `main` (plan's commit message) and add its line to the progress ledger.
+3. **Push:** `git push origin main`. If it is rejected, stop and ask; never force-push.
+4. **Report** to the owner what now works, then start the next task.
 
 ## Commands
 

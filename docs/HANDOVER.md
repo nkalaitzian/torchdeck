@@ -7,7 +7,7 @@ Agents load this via `AGENTS.md` / `CLAUDE.md` at the repo root. Read this first
 A solo card dungeon crawler for the browser and phones, built as a fun weekend project. Rooms of four cards, flee, one potion per room, a weapon that weakens; four heroes (Knight, Cleric, Mage, Barbarian) each bending one rule; a Daily Dungeon (same deck and hero for everyone each day) and a seeded Free Run; three visual themes. TypeScript + Vite, plain DOM and CSS, static site, no server.
 
 - Local: `D:\Development\torchdeck`
-- GitHub (private): https://github.com/nkalaitzian/torchdeck - `main` is the default branch; `feat/v1` is the build branch.
+- GitHub (private): https://github.com/nkalaitzian/torchdeck - all work goes directly on `main` (`feat/v1` is a leftover from Task 1).
 
 ## Read in this order
 
@@ -26,7 +26,7 @@ The owner chose **native execution**: one AI implements every task in its own se
 
 ## How the owner wants work done
 
-- After every plan task: verify, commit on `feat/v1`, fast-forward `main` to it, push both, then start the next task. The steps are in `AGENTS.md` under "Per-task routine"; the owner approved them for every task.
+- After every plan task: verify, commit on `main`, push, then start the next task. No feature branches: one person, linear history. The steps are in `AGENTS.md` under "Per-task routine"; the owner approved them for every task.
 - Ask before anything else hard to undo or outward-facing (publishing, deleting, history rewrites, force pushes).
 - Explain choices plainly with a recommendation; keep answers short and action-first.
 - The game must stay original: never use the name *Scoundrel* (the published solitaire the room rules come from) except the one credit line in How to play. Don't name it *Card Crawl* either (an existing game).
@@ -72,4 +72,4 @@ Rewriting git history deletes ignored-but-previously-tracked files from disk; ba
 
 Paste:
 
-> Read `D:\Development\torchdeck\docs\HANDOVER.md` and the files it lists. Then continue the build plan from the first task not marked complete in the progress ledger, with the superpowers:executing-plans skill, on branch `feat/v1`, executing natively, following the per-task routine in `AGENTS.md`.
+> Read `D:\Development\torchdeck\docs\HANDOVER.md` and the files it lists. Then continue the build plan from the first task not marked complete in the progress ledger, with the superpowers:executing-plans skill, on `main`, executing natively, following the per-task routine in `AGENTS.md`.
