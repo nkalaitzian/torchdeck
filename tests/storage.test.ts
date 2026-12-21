@@ -1,0 +1,66 @@
+// @vitest-environment jsdom
+import { newGame, type GameState } from '../src/rules/game';
+import {
+  bestDaily, bestFree, bestHero, clearRun, loadRun, loadTheme, recordResult, saveRun, saveTheme,
+} from '../src/storage';
+
+beforeEach(() => localStorage.clear());
+afterEach(() => vi.restoreAllMocks());
+
+const free = (over: Partial<GameState> = {}) =>
+  ({ ...newGame({ mode: 'free', code: '7K3Q92XM', hero: 'knight' }), ...over });
+const daily = (over: Partial<GameState> = {}) =>
+  ({ ...newGame({ mode: 'daily', code: '7K3Q92XM', hero: 'mage', dateKey: '2026-12-25' }), ...over });
+
+test('theme defaults to torchlit and round-trips', () => {
+  expect(loadTheme()).toBe('torchlit');
+  saveTheme('parchment');
+  expect(loadTheme()).toBe('parchment');
+  localStorage.setItem('torchdeck:theme', 'neon');
+  expect(loadTheme()).toBe('torchlit');
+});
+test('run round-trips and clears', () => {
+  const s = free();
+  saveRun(s);
+  expect(loadRun()).toEqual(s);
+  clearRun();
+  expect(loadRun()).toBeNull();
+});
+test('corrupt or old saved runs are discarded', () => {
+  const bad = ['{bad', 'null', '42', JSON.stringify({ ...free(), v: 0 }),
+    JSON.stringify({ ...free(), deck: undefined }), JSON.stringify({ ...free(), room: 'x' }),
+    JSON.stringify({ ...free(), hero: 'wizard' })];
+  for (const raw of bad) {
+    localStorage.setItem('torchdeck:run', raw);
+    expect(loadRun()).toBeNull();
+    expect(localStorage.getItem('torchdeck:run')).toBeNull();
+  }
+});
+test('a free result never changes bestDaily', () => {
+  recordResult(free({ status: 'won', health: 12, cleared: 44 }));
+  expect(bestDaily('2026-12-25')).toBeNull();
+  expect(bestFree('7K3Q92XM', 'knight')).toEqual({ won: true, health: 12, cleared: 44 });
+  expect(bestHero('knight')).toEqual({ won: true, health: 12, cleared: 44 });
+  expect(bestHero('mage')).toBeNull();
+});
+test('a worse daily result does not replace a better one', () => {
+  recordResult(daily({ status: 'won', health: 9, cleared: 44 }));
+  recordResult(daily({ status: 'dead', health: -2, cleared: 40 }));
+  recordResult(daily({ status: 'won', health: 4, cleared: 44 }));
+  expect(bestDaily('2026-12-25')).toEqual({ won: true, health: 9, cleared: 44 });
+  recordResult(daily({ status: 'won', health: 15, cleared: 44 }));
+  expect(bestDaily('2026-12-25')).toEqual({ won: true, health: 15, cleared: 44 });
+  expect(bestHero('mage')).toBeNull();
+});
+test('an unfinished run records nothing', () => {
+  recordResult(free());
+  expect(bestFree('7K3Q92XM', 'knight')).toBeNull();
+});
+test('storage failures degrade to nothing saved', () => {
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('QuotaExceeded'); });
+  vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('SecurityError'); });
+  expect(() => { saveTheme('flat'); saveRun(free()); recordResult(free({ status: 'won', health: 3, cleared: 44 })); clearRun(); }).not.toThrow();
+  expect(loadTheme()).toBe('torchlit');
+  expect(loadRun()).toBeNull();
+  expect(bestDaily('2026-12-25')).toBeNull();
+});

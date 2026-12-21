@@ -1,0 +1,68 @@
+// The only file that touches localStorage. Every call degrades to "nothing saved" if storage throws.
+import type { GameState } from './rules/game';
+import { HEROES, type HeroId } from './rules/heroes';
+import { better, resultOf, type RunResult } from './rules/score';
+
+export type ThemeId = 'parchment' | 'torchlit' | 'flat';
+const THEMES: ThemeId[] = ['parchment', 'torchlit', 'flat'];
+const P = 'torchdeck:';
+
+function get(key: string): string | null {
+  try { return localStorage.getItem(P + key); } catch { return null; }
+}
+function set(key: string, value: string): void {
+  try { localStorage.setItem(P + key, value); } catch { /* private mode or quota: not saved */ }
+}
+function remove(key: string): void {
+  try { localStorage.removeItem(P + key); } catch { /* nothing to do */ }
+}
+function getJson(key: string): unknown {
+  const raw = get(key);
+  if (raw === null) return null;
+  try { return JSON.parse(raw); } catch { return undefined; } // undefined = unparseable
+}
+
+export function loadTheme(): ThemeId {
+  const t = get('theme');
+  return THEMES.includes(t as ThemeId) ? (t as ThemeId) : 'torchlit';
+}
+export function saveTheme(t: ThemeId): void { set('theme', t); }
+
+export function saveRun(s: GameState): void { set('run', JSON.stringify(s)); }
+export function clearRun(): void { remove('run'); }
+
+/** The saved run, or null; anything unusable (bad JSON, old version, missing fields) is deleted. */
+export function loadRun(): GameState | null {
+  if (get('run') === null) return null;
+  const s = getJson('run') as Partial<GameState> | null | undefined;
+  const ok = typeof s === 'object' && s !== null && s.v === 1 &&
+    typeof s.code === 'string' && typeof s.hero === 'string' && Object.hasOwn(HEROES, s.hero) &&
+    Array.isArray(s.room) && Array.isArray(s.deck) && typeof s.status === 'string';
+  if (!ok) { clearRun(); return null; }
+  return s as GameState;
+}
+
+function loadBest(key: string): RunResult | null {
+  const r = getJson('best:' + key) as RunResult | null | undefined;
+  return r && typeof r === 'object' && typeof r.won === 'boolean' && typeof r.health === 'number' && typeof r.cleared === 'number'
+    ? r : null;
+}
+function offerBest(key: string, r: RunResult): void {
+  const old = loadBest(key);
+  if (!old || better(r, old)) set('best:' + key, JSON.stringify(r));
+}
+
+/** Store a finished run's result wherever it beats the best. Free runs never touch a daily's best. */
+export function recordResult(s: GameState): void {
+  if (s.status === 'playing') return;
+  const r = resultOf(s);
+  if (s.mode === 'daily' && s.dateKey) offerBest(`daily:${s.dateKey}`, r);
+  else if (s.mode === 'free') {
+    offerBest(`free:${s.code}:${s.hero}`, r);
+    offerBest(`hero:${s.hero}`, r);
+  }
+}
+
+export const bestDaily = (dateKey: string) => loadBest(`daily:${dateKey}`);
+export const bestFree = (code: string, hero: HeroId) => loadBest(`free:${code}:${hero}`);
+export const bestHero = (hero: HeroId) => loadBest(`hero:${hero}`);
