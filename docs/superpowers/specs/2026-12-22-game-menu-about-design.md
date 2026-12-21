@@ -21,7 +21,7 @@ Small change to the approved Torchdeck design (`2026-12-21-torchdeck-design.md`,
 ## Anti-goals
 
 - Losing a run by tapping Exit.
-- Moving the rules credit: it stays the single line in How to play (`AGENTS.md`).
+- Moving the rules credit out of How to play. (Updated 2026-12-22: the same line also shows on About, next to the Ko-fi link.)
 
 ## Approaches
 
@@ -38,6 +38,7 @@ Small change to the approved Torchdeck design (`2026-12-21-torchdeck-design.md`,
 - **About** (new screen): title, the line "Torchdeck is a small solo card game, made for fun. No ads, no accounts, no tracking. It runs in your browser and keeps your scores on your device.", then two link cards opening in a new tab:
   - ☕ **Support on Ko-fi**: "If you enjoy it, a coffee keeps new dungeons coming." → https://ko-fi.com/pastouris
   - GitHub mark **Source on GitHub**: "Read the code, report a bug or suggest an idea." → https://github.com/nkalaitzian/torchdeck
+  - The rules credit, the same line as in How to play.
   - Back.
 - **How to play and About, opened from the menu:** Back returns to the dungeon; opened from Home, Back returns Home.
 - **End screen, wins only:** a dashed line above Copy share: "Enjoying Torchdeck?" and the link "☕ Buy me a coffee" (Ko-fi, new tab).

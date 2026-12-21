@@ -1,6 +1,8 @@
 import { back } from './app';
 import { h } from './dom';
 
+export const CREDIT = 'Room rules inspired by the solitaire card game Scoundrel by Zach Gage and Kurt Bieg.';
+
 const p = (text: string) => h('p', {}, text);
 const li = (...parts: (string | Node)[]) => h('li', {}, ...parts);
 
@@ -43,7 +45,7 @@ export function render(root: HTMLElement): void {
         li('Used potions and monsters beaten bare-handed go to a discard pile.'),
       ),
     ),
-    h('p', { class: 'credit' }, 'Room rules inspired by the solitaire card game Scoundrel by Zach Gage and Kurt Bieg.'),
+    h('p', { class: 'credit' }, CREDIT),
     h('button', { class: 'btn primary', onclick: back }, 'Back'),
   ));
 }

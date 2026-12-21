@@ -79,7 +79,7 @@ button:disabled { cursor: default; }
 .howto .irl { margin-top: 8px; }
 .howto .irl summary { cursor: pointer; font-weight: 700; }
 .howto .irl ul { margin-top: 8px; }
-.howto .credit { font-size: 13px; opacity: 0.75; margin-top: 8px; }
+.howto .credit, .about .credit { font-size: 13px; opacity: 0.75; margin-top: 8px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
