@@ -19,7 +19,7 @@ If the build is under way, `.superpowers/sdd/2026-12-21-torchdeck/progress.md` r
 - Follow the build plan task by task, test first; the design doc is the authority when the plan is unclear.
 - Keep the game original: never use the name *Scoundrel* except the one credit line in How to play; don't call it *Card Crawl*.
 - Never redraw the logo or icons: copy them from `docs/brand/`.
-- Seeds are permanent: don't change the code format, hash, PRNG, date-to-hero or shuffle. Daily codes come from `src/rules/dailies.json` (proven winnable); never edit an entry less than 3 days ahead. Extend it with `npm run dailies` (about 15 minutes for a year); CI fails when fewer than 60 days remain. A date missing from the table falls back to the original derivation.
+- Seeds are permanent: don't change the code format, hash, PRNG, date-to-hero or shuffle. Each daily's code and hero come from `src/rules/dailies.json` (proven winnable); never edit an entry less than 3 days ahead. Extend it with `npm run dailies` (about 15 minutes for a year); CI fails when fewer than 60 days remain. A date missing from the table falls back to the original derivation.
 - `docs/source/` and `docs/brand/tests/` are local-only and git-ignored; keep them out of commits.
 - On Windows here, use `python3`, not `python`.
 - When opening a PR, always put screenshots of the change in its description. Upload them with `gh pr create --attach ./shot.png` (or `gh pr edit --attach`); a `![alt](./shot.png)` in the body is rewritten to the uploaded image. Don't commit them.

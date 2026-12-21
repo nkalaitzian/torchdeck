@@ -18,7 +18,7 @@ The game hasn't been shared yet, so Daily #1 (2026-12-22) is included: its deck 
 
 - Free Run seeds stay unchecked: a random or typed seed can still be unwinnable.
 - Difficulty tuning. "Winnable" means at least one winning line, not easy.
-- Changing the day's hero: `dailyHero(date)` stays as it is.
+- Changing the day's hero: the table stores the original rotation's hero for every day.
 - Showing the winning line to players.
 
 ## Anti-goals
@@ -54,9 +54,9 @@ The first candidate the solver proves winnable with `dailyHero(D)` becomes that 
 
 ### The daily table (shipped)
 
-`src/rules/dailies.json`: an object from date key to code, e.g. `{ "2026-12-22": "7K3Q92XM", ... }`, covering 2026-12-22 to at least 365 days ahead. About 9 KB raw, a few KB gzipped.
+`src/rules/dailies.json`: an object from date key to that day's code and hero, one date per line, e.g. `{ "2026-12-22": {"code":"863FA867","hero":"knight"}, ... }`. Storing the hero (owner's request) freezes each day's hero even if heroes are added or the rotation changes later; new dates still get `derivedHero(D)` (the original `% 4` rotation) unless the generator is told otherwise, covering 2026-12-22 to at least 365 days ahead. About 9 KB raw, a few KB gzipped.
 
-`dailyCode(D)` returns the table's code for `D`.
+`dailyCode(D)` and `dailyHero(D)` return the table's code and hero for `D`.
 
 **Failsafe (owner's request):** for a date with no table entry, the daily is calculated exactly as before this change: code `codeFromString('daily:' + D)` and hero `dailyHero(D)`. It isn't proven winnable, but the daily always exists, even if nobody extends the table in time. The coverage guard below is the reminder that should keep this from happening; a test pins the failsafe so it can't be removed by accident.
 

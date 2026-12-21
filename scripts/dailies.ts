@@ -3,12 +3,13 @@
 // lines in tests/fixtures/daily-solutions.json). Existing entries are never changed, except with
 // `--redo-from YYYY-MM-DD` for dates at least 3 days ahead (after a rules change).
 import { readFileSync, writeFileSync } from 'node:fs';
-import { candidateCode, dailyHero, localDateKey } from '../src/rules/daily';
+import { candidateCode, derivedHero, localDateKey, type Daily } from '../src/rules/daily';
 import { newGame } from '../src/rules/game';
 import { encodeMoves, replay, solve } from '../src/rules/solver';
 
-type Table = Record<string, string>;
-export interface Solved { code: string; line: string }
+type Table = Record<string, Daily>;
+type Lines = Record<string, string>;
+export interface Solved extends Daily { line: string }
 
 const FIRST = '2026-12-22';
 const AHEAD = 365;
@@ -20,26 +21,26 @@ const SOLUTIONS = 'tests/fixtures/daily-solutions.json';
 export const addDays = (key: string, n: number): string =>
   new Date(Date.parse(key + 'T00:00:00Z') + n * 86_400_000).toISOString().slice(0, 10);
 
-const sorted = (t: Table): Table => Object.fromEntries(Object.entries(t).toSorted(([a], [b]) => a.localeCompare(b)));
+const sorted = <T>(t: Record<string, T>): Record<string, T> => Object.fromEntries(Object.entries(t).toSorted(([a], [b]) => a.localeCompare(b)));
 
-/** The first candidate code proven winnable with the day's hero. */
+/** The first candidate code proven winnable with the day's hero (new dates use the original rotation). */
 export function solveDate(date: string): Solved {
-  const hero = dailyHero(date);
+  const hero = derivedHero(date);
   for (let n = 0; n < ATTEMPTS; n++) {
     const code = candidateCode(date, n);
     const start = newGame({ mode: 'daily', code, hero, dateKey: date });
     const line = solve(start, BUDGET);
     if (!line) continue;
     if (replay(start, line).status !== 'won') throw new Error(`Solver line for ${date} #${n} doesn't win in the real engine`);
-    return { code, line: encodeMoves(line) };
+    return { code, hero, line: encodeMoves(line) };
   }
   throw new Error(`No winnable deck found for ${date} in ${ATTEMPTS} attempts; raise ATTEMPTS or BUDGET`);
 }
 
 export function mergeDailies(
-  table: Table, solutions: Table,
+  table: Table, solutions: Lines,
   opts: { from: string; to: string; today: string; redoFrom?: string; solve: (date: string) => Solved; log?: (msg: string) => void },
-): { table: Table; solutions: Table } {
+): { table: Table; solutions: Lines } {
   const t = { ...table };
   const s = { ...solutions };
   if (opts.redoFrom) {
@@ -49,9 +50,9 @@ export function mergeDailies(
   for (let d = opts.from; d <= opts.to; d = addDays(d, 1)) {
     if (t[d]) continue;
     const r = opts.solve(d);
-    t[d] = r.code;
+    t[d] = { code: r.code, hero: r.hero };
     s[d] = r.line;
-    opts.log?.(`${d} ${dailyHero(d)} ${r.code}`);
+    opts.log?.(`${d} ${r.hero} ${r.code}`);
   }
   return { table: sorted(t), solutions: sorted(s) };
 }
@@ -68,11 +69,12 @@ export function redoFromArg(argv: string[]): string | undefined {
 export function main(argv: string[]): void {
   const redoFrom = redoFromArg(argv);
   const today = localDateKey(new Date());
-  const read = (path: string): Table => JSON.parse(readFileSync(path, 'utf8')) as Table;
-  const out = mergeDailies(read(TABLE), read(SOLUTIONS), {
+  const read = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T;
+  const out = mergeDailies(read<Table>(TABLE), read<Lines>(SOLUTIONS), {
     from: FIRST, to: addDays(today, AHEAD), today, redoFrom, solve: solveDate, log: msg => console.log(msg),
   });
-  writeFileSync(TABLE, JSON.stringify(out.table, null, 2) + '\n');
+  // One date per line, so diffs show exactly which days changed.
+  writeFileSync(TABLE, `{\n${Object.entries(out.table).map(([d, e]) => `  ${JSON.stringify(d)}: ${JSON.stringify(e)}`).join(',\n')}\n}\n`);
   writeFileSync(SOLUTIONS, JSON.stringify(out.solutions, null, 2) + '\n');
   console.log(`Dailies cover ${FIRST} to ${Object.keys(out.table).at(-1)}.`);
 }

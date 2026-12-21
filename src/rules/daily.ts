@@ -1,5 +1,6 @@
-// CONTRACT: date-to-hero must never change. Daily codes come from dailies.json (proven winnable by
-// `npm run dailies`); an entry must never be edited once its date may have been played.
+// CONTRACT: each day's code and hero come from dailies.json (proven winnable by `npm run dailies`);
+// an entry must never be edited once its date may have been played. The derivations below are the
+// failsafe for dates missing from the table and must never change either.
 import DAILIES from './dailies.json';
 import { HERO_ORDER, codeFromString, hash32, type HeroId } from './seed';
 
@@ -27,11 +28,20 @@ export function candidateCode(dateKey: string, n: number): string {
   return codeFromString('daily:' + dateKey + (n === 0 ? '' : '#' + n));
 }
 
+export interface Daily { code: string; hero: HeroId }
+const TABLE = DAILIES as Record<string, Daily>;
+
 /** The table's proven code; failsafe for a date the table doesn't have yet: the original derivation. */
-export function dailyCode(dateKey: string, table: Record<string, string> = DAILIES): string {
-  return table[dateKey] ?? candidateCode(dateKey, 0);
+export function dailyCode(dateKey: string, table: Record<string, Daily> = TABLE): string {
+  return table[dateKey]?.code ?? candidateCode(dateKey, 0);
 }
 
-export function dailyHero(dateKey: string): HeroId {
+/** The table's hero for the day; failsafe: the original rotation. */
+export function dailyHero(dateKey: string, table: Record<string, Daily> = TABLE): HeroId {
+  return table[dateKey]?.hero ?? derivedHero(dateKey);
+}
+
+/** The original rotation over the first four heroes (% 4 stays even if heroes are added). */
+export function derivedHero(dateKey: string): HeroId {
   return HERO_ORDER[hash32('hero:' + dateKey) % 4];
 }
