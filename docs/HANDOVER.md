@@ -20,14 +20,14 @@ A solo card dungeon crawler for the browser and phones, built as a fun weekend p
 
 | Done | Not started |
 |------|-------------|
-| Design approved; mockups; name chosen (Torchdeck); brand kit (Flame card) built and tested; build plan written; private repo pushed | All 11 plan tasks. No `package.json`, no source code yet |
+| Design approved; mockups; name chosen (Torchdeck); brand kit (Flame card) built and tested; build plan written; private repo pushed; plan tasks as listed in the progress ledger and `git log` | The remaining plan tasks |
 
-The owner chose **native execution**: one AI implements every task in its own session with the `superpowers:executing-plans` skill (test-first per task, commit per task), then one fresh reviewer checks the whole branch at the end. **The owner asked not to start Task 1 until they say so.**
+The owner chose **native execution**: one AI implements every task in its own session with the `superpowers:executing-plans` skill (test-first per task), then one fresh reviewer checks the whole branch at the end.
 
 ## How the owner wants work done
 
-- Commit and push only when asked. Build on `feat/v1`, never directly on `main`.
-- Ask before anything hard to undo or outward-facing (pushes, publishing, deleting, history rewrites).
+- After every plan task: verify, commit on `feat/v1`, fast-forward `main` to it, push both, then start the next task. The steps are in `AGENTS.md` under "Per-task routine"; the owner approved them for every task.
+- Ask before anything else hard to undo or outward-facing (publishing, deleting, history rewrites, force pushes).
 - Explain choices plainly with a recommendation; keep answers short and action-first.
 - The game must stay original: never use the name *Scoundrel* (the published solitaire the room rules come from) except the one credit line in How to play. Don't name it *Card Crawl* either (an existing game).
 
@@ -72,4 +72,4 @@ Rewriting git history deletes ignored-but-previously-tracked files from disk; ba
 
 Paste:
 
-> Read `D:\Development\torchdeck\docs\HANDOVER.md` and the files it lists. Then start Task 1 of the build plan with the superpowers:executing-plans skill, on branch `feat/v1`, executing natively. Don't push without asking.
+> Read `D:\Development\torchdeck\docs\HANDOVER.md` and the files it lists. Then continue the build plan from the first task not marked complete in the progress ledger, with the superpowers:executing-plans skill, on branch `feat/v1`, executing natively, following the per-task routine in `AGENTS.md`.
