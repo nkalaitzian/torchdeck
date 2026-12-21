@@ -1,6 +1,6 @@
 # Torchdeck - handover
 
-Agents load this via `AGENTS.md` / `CLAUDE.md` at the repo root. Read this first, then the files in "Read in this order". Everything the game must do is in those files; this page holds what they don't: status, how the owner wants work done, machine quirks and open items. Last updated 2026-12-21.
+Agents load this via `AGENTS.md` / `CLAUDE.md` at the repo root. Read this first, then the files in "Read in this order". Everything the game must do is in those files; this page holds what they don't: status, how the owner wants work done, machine quirks and open items. Last updated 2026-12-22.
 
 ## What it is
 
@@ -20,7 +20,7 @@ A solo card dungeon crawler for the browser and phones, built as a fun weekend p
 
 | Done | Not started |
 |------|-------------|
-| All 11 build-plan tasks, the end-screen stats follow-up (`docs/superpowers/specs/2026-12-21-end-screen-stats-design.md`), the final whole-build review and its fixes (2026-12-22). Playable, installable, works offline. | Set `LAUNCH_DATE` to the real first-deploy date; choose a host; the deferred minors listed in the progress ledger |
+| All 11 build-plan tasks, the end-screen stats follow-up (`docs/superpowers/specs/2026-12-21-end-screen-stats-design.md`), the final whole-build review and its fixes (2026-12-22). Playable, installable, works offline. | Choose a host; the deferred minors listed in the progress ledger |
 
 The owner chose **native execution**: one AI implements every task in its own session with the `superpowers:executing-plans` skill (test-first per task), then one fresh reviewer checks the whole branch at the end.
 
@@ -38,7 +38,7 @@ The owner chose **native execution**: one AI implements every task in its own se
 - **Rendering SVG or HTML to PNG** (for checking visuals):
   `"/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --disable-gpu --hide-scrollbars --window-size=W,H --screenshot="D:/.../out.png" "file:///D:/.../page.html"` (add `--default-background-color=00000000` for transparency).
 - **Logo:** `node docs/brand/gen-logo.js docs/brand/logo` regenerates every logo SVG from one geometry. The logo-design skill's scripts (`svg_audit.py`, `preview_sheet.py`) run with `python3 -I`.
-- **Plan progress ledger:** `.superpowers/sdd/2026-12-21-torchdeck/progress.md` (git-ignored). It doesn't exist yet; `executing-plans` creates it at Task 1.
+- **Plan progress ledger:** `.superpowers/sdd/2026-12-21-torchdeck/progress.md` (git-ignored). Kept locally at the owner's request, with every ruling made during the build; the end-screen follow-up has its own in `.superpowers/sdd/2026-12-21-end-screen-stats/`.
 
 ## Kept local only (git-ignored, at the owner's request)
 
@@ -51,7 +51,7 @@ Rewriting git history deletes ignored-but-previously-tracked files from disk; ba
 
 - **Seeds are permanent.** Once Daily #1 ships, the code format, hash, PRNG, date-to-code, date-to-hero and shuffle must never change (Task 2 pins them with snapshot tests). Changing them breaks every past daily and shared seed.
 - **Free Run with a daily's code never counts toward that daily's best.**
-- **`LAUNCH_DATE`** in `src/rules/daily.ts` is a placeholder (`2026-12-21`); set it to the real first-deploy date before shipping.
+- **`LAUNCH_DATE`** in `src/rules/daily.ts` is `2026-12-22` (owner's choice): Daily #1 is 22 December 2026. Changing it renumbers every daily.
 - **Paywall later** can only gate the daily *mode* (bests, locked hero, calendar), because Free Run already replays any daily deck by seed. Real enforcement needs a backend.
 
 ## Later features (not in this version)

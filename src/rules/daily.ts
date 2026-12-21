@@ -1,8 +1,8 @@
 // CONTRACT: date-to-code and date-to-hero must never change once Daily #1 ships.
 import { HERO_ORDER, codeFromString, hash32, type HeroId } from './seed';
 
-/** Daily #1. Placeholder: set to the real first-deploy date before shipping. */
-export const LAUNCH_DATE = '2026-12-21';
+/** Daily #1. Set by the owner on 2026-12-22; changing it renumbers every daily. */
+export const LAUNCH_DATE = '2026-12-22';
 
 /** Local calendar date as YYYY-MM-DD. */
 export function localDateKey(now: Date): string {
