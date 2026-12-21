@@ -20,7 +20,7 @@ A solo card dungeon crawler for the browser and phones, built as a fun weekend p
 
 | Done | Not started |
 |------|-------------|
-| All 11 build-plan tasks, the end-screen stats follow-up (`docs/superpowers/specs/2026-12-21-end-screen-stats-design.md`), the final whole-build review and its fixes (2026-12-22). Playable, installable, works offline. | Choose a host; the deferred minors listed in the progress ledger |
+| All 11 build-plan tasks, the end-screen stats follow-up (`docs/superpowers/specs/2026-12-21-end-screen-stats-design.md`), the final whole-build review and its fixes (2026-12-22). Playable, installable, works offline. | The deferred minors listed in the progress ledger |
 
 The owner chose **native execution**: one AI implements every task in its own session with the `superpowers:executing-plans` skill (test-first per task), then one fresh reviewer checks the whole branch at the end.
 
@@ -66,7 +66,7 @@ Rewriting git history deletes ignored-but-previously-tracked files from disk; ba
 - Print colours (CMYK) are unproofed; no Pantone match.
 - Logo: optical thinning of the light-on-dark versions not done (minor).
 - `docs/mockups/start-screen.png`: the Home phone still says "Random deck · pick any hero" under Free Run; the design's Screens section is correct.
-- Hosting: any static host; not chosen.
+- Hosting: GitHub Pages at https://nkalaitzian.github.io/torchdeck/ (public repo). `Deploy to GitHub Pages` publishes `main` after `CI` passes. Commits use the noreply address `8267313+nkalaitzian@users.noreply.github.com` (history rewritten 2026-12-22).
 
 ## Starting a new chat
 
