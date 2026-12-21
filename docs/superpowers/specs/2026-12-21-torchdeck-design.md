@@ -104,7 +104,7 @@ Every run, daily or free, has a **seed**: a code that fully decides the deck ord
 
 ### Modes
 
-- **Daily Dungeon #N.** Date key = the player's local calendar date `YYYY-MM-DD`. N = days since launch date + 1. The date key gives the day's code (the deck) and the day's hero, so the hero rotates. Unlimited replays; keep only the best score per date. Show "Your best today".
+- **Daily Dungeon #N.** Date key = the player's local calendar date `YYYY-MM-DD`. N = days since launch date + 1. The date key gives the day's code (the deck) and the day's hero, so the hero rotates. Since 2026-12-22 the code comes from a pre-solved table so every daily is winnable; see `2026-12-22-winnable-dailies-design.md`. Unlimited replays; keep only the best score per date. Show "Your best today".
 - **Free Run.** A seed field, blank by default. Blank = a fresh random code; a typed seed = that deck. Any hero. This is also how a player replays any past daily with a hero of their choice: type the daily's code. Results here never count toward a daily's best. Keep the best score per seed and hero, and the best per hero overall.
 - **Past Dailies (later).** A calendar to replay any earlier daily. Will reuse the daily seed function with that date key, so the deck **and the hero stay locked** to what that day had; no free hero pick. (To play an old daily with another hero, use Free Run with its code.) Each calendar day shows its code. Store bests keyed by date key now, so the calendar can read them.
 
