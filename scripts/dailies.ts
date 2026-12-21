@@ -56,9 +56,17 @@ export function mergeDailies(
   return { table: sorted(t), solutions: sorted(s) };
 }
 
-export function main(argv: string[]): void {
+/** The date after --redo-from; throws when the flag is there without a YYYY-MM-DD date. */
+export function redoFromArg(argv: string[]): string | undefined {
   const at = argv.indexOf('--redo-from');
-  const redoFrom = at >= 0 ? argv[at + 1] : undefined;
+  if (at < 0) return undefined;
+  const date = argv[at + 1];
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '')) throw new Error('--redo-from needs a date: --redo-from YYYY-MM-DD');
+  return date;
+}
+
+export function main(argv: string[]): void {
+  const redoFrom = redoFromArg(argv);
   const today = localDateKey(new Date());
   const read = (path: string): Table => JSON.parse(readFileSync(path, 'utf8')) as Table;
   const out = mergeDailies(read(TABLE), read(SOLUTIONS), {

@@ -1,4 +1,4 @@
-import { mergeDailies } from '../../scripts/dailies';
+import { mergeDailies, redoFromArg } from '../../scripts/dailies';
 
 const fake = (d: string) => ({ code: 'NEW' + d.slice(-2), line: 'line' + d.slice(-2) });
 const base = { from: '2026-12-22', to: '2026-12-28', today: '2026-12-22', solve: fake };
@@ -24,4 +24,10 @@ test('redo replaces entries from that date on only', () => {
 });
 test('a date with no proven deck stops the run', () => {
   expect(() => mergeDailies({}, {}, { ...base, solve: () => { throw new Error('no winnable deck for 2026-12-22'); } })).toThrow(/2026-12-22/);
+});
+test('--redo-from needs a date', () => {
+  expect(redoFromArg([])).toBeUndefined();
+  expect(redoFromArg(['--redo-from', '2027-02-01'])).toBe('2027-02-01');
+  expect(() => redoFromArg(['--redo-from'])).toThrow(/YYYY-MM-DD/);
+  expect(() => redoFromArg(['--redo-from', 'feb'])).toThrow(/YYYY-MM-DD/);
 });
