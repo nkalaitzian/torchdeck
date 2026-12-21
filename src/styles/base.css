@@ -153,11 +153,21 @@ button:disabled { cursor: default; }
 }
 
 /* End */
-.end-head { text-align: center; margin-top: 24px; }
+.end-head { text-align: center; margin-top: 8px; }
 .end-head .sub { margin: 0; font-size: 13px; opacity: 0.75; }
-.end-head h1 { margin: 6px 0 4px; font-size: 34px; }
-.end-head .score { margin: 0; font-size: 22px; font-weight: 700; }
-.end-head .best { margin: 6px 0 0; font-size: 14px; opacity: 0.8; }
+.end-head h1 { margin: 2px 0 0; font-size: 32px; line-height: 1.1; }
+.end-head .score { margin: 2px 0 0; font-size: 19px; font-weight: 700; }
+.end-head .best { margin: 4px 0 0; font-size: 13px; opacity: 0.75; }
+.killer { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.card.small { width: 78px; flex: none; border-radius: 8px; }
+.card.small .v { top: 4px; left: 7px; font-size: 15px; }
+.card.small .g { font-size: 30px; }
+.card.small .n { font-size: 9px; }
+.killer .cap { margin: 0; font-size: 15px; line-height: 1.4; }
+.killer .cap b { display: block; font-size: 17px; }
+.stats { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; margin: 0; font-size: 14px; line-height: 1.35; }
+.stats dt { font-weight: 700; white-space: nowrap; }
+.stats dd { margin: 0; opacity: 0.9; }
 .seed-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .seed-row .code { letter-spacing: 0.06em; }
 .copy-status { margin: 0; min-height: 1.2em; font-size: 13px; text-align: center; }

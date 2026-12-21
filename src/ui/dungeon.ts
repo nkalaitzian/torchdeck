@@ -5,11 +5,9 @@ import { HEROES } from '../rules/heroes';
 import { accessibleName, cardName } from '../rules/names';
 import { formatCode } from '../rules/seed';
 import { getState, go, setState } from './app';
+import { cardFace, KIND_CLASS } from './cardface';
 import { h } from './dom';
 
-const GLYPH = { C: '♣', S: '♠', H: '♥', D: '♦' } as const;
-const FACE: Record<number, string> = { 11: 'J', 12: 'Q', 13: 'K', 14: 'A' };
-const KIND_CLASS = { monster: 'mon', potion: 'pot', weapon: 'wep' } as const;
 
 // Screen-local UI state, reset whenever the dungeon is entered from elsewhere.
 let chooserFor: number | null = null;
@@ -23,18 +21,13 @@ function weaponText(s: GameState): string {
 }
 
 function cardButton(c: Card, i: number, s: GameState, rerender: () => void): HTMLButtonElement {
-  const face = FACE[c.value];
   return h('button', {
     class: `card ${KIND_CLASS[c.kind]}`,
     'data-id': c.id,
     'aria-label': accessibleName(c),
     'aria-expanded': c.kind === 'monster' ? String(chooserFor === i) : undefined,
     onclick: () => tapCard(s, i, rerender),
-  },
-    h('span', { class: 'v', 'aria-hidden': 'true' }, face ?? String(c.value)),
-    h('span', { class: 'g', 'aria-hidden': 'true' }, GLYPH[c.suit]),
-    h('span', { class: 'n', 'aria-hidden': 'true' }, face ? `${cardName(c)} · ${c.value}` : cardName(c)),
-  );
+  }, ...cardFace(c));
 }
 
 function act(s: GameState, next: GameState, rerender: () => void): void {

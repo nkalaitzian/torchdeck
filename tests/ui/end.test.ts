@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
-import { newGame, type GameState } from '../../src/rules/game';
+import { buildDeck } from '../../src/rules/cards';
+import { emptyStats, newGame, type GameState } from '../../src/rules/game';
 import { shareLine } from '../../src/rules/share';
 import { getState, go, setState } from '../../src/ui/app';
+import { statRows } from '../../src/ui/end';
+
+const card = (id: string) => buildDeck().find(c => c.id === id)!;
 
 const root = () => document.getElementById('app')!;
 const button = (text: string) => [...root().querySelectorAll<HTMLButtonElement>('button')].find(b => b.textContent === text)!;
@@ -21,7 +25,8 @@ test('a run ending in the dungeon switches to the end screen', () => {
   setState(newGame({ mode: 'free', code: '7K3Q92XM', hero: 'knight' }));
   setState({ ...getState()!, status: 'dead', health: -1, cleared: 12 });
   expect(root().textContent).toContain('You fell');
-  expect(root().textContent).toContain('fell at 12/44');
+  expect(root().textContent).toContain('12 / 44 cards cleared');
+  expect(root().textContent).not.toContain('fell at');
 });
 test('victory shows health score, best and seed', () => {
   finish({ status: 'won', health: 7, cleared: 44 });
@@ -62,4 +67,42 @@ test('a working clipboard gets the share line', async () => {
   expect(writes).toEqual([shareLine(getState()!)]);
   expect(root().querySelector('textarea')).toBeNull();
   expect(root().textContent).toContain('Copied');
+});
+
+test('death shows the killing card with its caption', () => {
+  finish({ status: 'dead', health: -4, cleared: 16, killedBy: { card: card('S13'), damage: 13 } });
+  const killer = root().querySelector('.killer')!;
+  expect(killer.querySelector('.card')!.textContent).toContain('Ogre');
+  expect(killer.textContent).toContain('Slain by the Ogre');
+  expect(killer.textContent).toContain('took 13 with 9 health left');
+});
+test('a win shows no killer card', () => {
+  finish({ status: 'won', health: 7, cleared: 44 });
+  expect(root().querySelector('.card')).toBeNull();
+});
+test('stat rows read like the mockup', () => {
+  const s = { ...newGame({ mode: 'free', code: '7K3Q92XM', hero: 'cleric' }), stats: {
+    ...emptyStats(), damageTaken: 38, biggestHit: { card: card('S13'), damage: 13 }, roomsPlayed: 5, fled: 1,
+    monstersBeaten: 9, strengthBeaten: 61, biggestBeaten: card('S12'),
+    weaponKills: 5, damageBlocked: 23, bestWeapon: { card: card('D7'), kills: 3 },
+    healed: 18, potionsWasted: 1,
+  } };
+  expect(statRows(s)).toEqual([
+    ['Damage taken', '38 total · biggest 13 (Ogre) · 7.6 per room · fled 1'],
+    ['Monsters beaten', '9 · 61 strength · biggest Troll 12'],
+    ['Weapon', '5 kills · 23 blocked · Mace 3 kills'],
+    ['Healing', '18 healed · 1 potion wasted'],
+  ]);
+  const mage = { ...s, stats: { ...emptyStats(), monstersBeaten: 1, strengthBeaten: 7, biggestBeaten: card('S7'),
+    fireballsUsed: 1, weaponKills: 1, damageBlocked: 3, bestWeapon: { card: card('D3'), kills: 1 }, potionsWasted: 2 } };
+  expect(statRows(mage)).toEqual([
+    ['Monsters beaten', '1 · 7 strength · biggest Skeleton 7 · 1 fireball'],
+    ['Weapon', '1 kill · 3 blocked · Club 1 kill'],
+    ['Healing', '2 potions wasted'],
+  ]);
+});
+test('empty stats show no rows', () => {
+  expect(statRows({ ...newGame({ mode: 'free', code: '7K3Q92XM', hero: 'knight' }), stats: emptyStats() })).toEqual([]);
+  finish({ status: 'won', health: 20, cleared: 44, stats: emptyStats() });
+  expect(root().querySelector('.stats')).toBeNull();
 });

@@ -1,13 +1,47 @@
 import { dailyNumber } from '../rules/daily';
-import { newGame } from '../rules/game';
+import { newGame, type GameState } from '../rules/game';
 import { HEROES } from '../rules/heroes';
+import { cardName } from '../rules/names';
 import { resultOf } from '../rules/score';
 import { formatCode } from '../rules/seed';
 import { shareLine } from '../rules/share';
 import { bestDaily, bestFree } from '../storage';
 import { getState, go, setState } from './app';
+import { cardFace, KIND_CLASS } from './cardface';
 import { h } from './dom';
 import { bestText } from './home';
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const join = (parts: (string | false)[]) => parts.filter(Boolean).join(' · ');
+
+/** The end screen's stat rows; a part that is zero is dropped and an empty row is left out. */
+export function statRows(s: GameState): [string, string][] {
+  const t = s.stats;
+  const rows: [string, string][] = [
+    ['Damage taken', join([
+      t.damageTaken > 0 && `${t.damageTaken} total`,
+      !!t.biggestHit && `biggest ${t.biggestHit.damage} (${cardName(t.biggestHit.card)})`,
+      t.damageTaken > 0 && t.roomsPlayed > 0 && `${(t.damageTaken / t.roomsPlayed).toFixed(1)} per room`,
+      t.fled > 0 && `fled ${t.fled}`,
+    ])],
+    ['Monsters beaten', t.monstersBeaten === 0 ? '' : join([
+      String(t.monstersBeaten),
+      `${t.strengthBeaten} strength`,
+      !!t.biggestBeaten && `biggest ${cardName(t.biggestBeaten)} ${t.biggestBeaten.value}`,
+      t.fireballsUsed > 0 && plural(t.fireballsUsed, 'fireball'),
+    ])],
+    ['Weapon', t.weaponKills === 0 ? '' : join([
+      plural(t.weaponKills, 'kill'),
+      `${t.damageBlocked} blocked`,
+      !!t.bestWeapon && `${cardName(t.bestWeapon.card)} ${plural(t.bestWeapon.kills, 'kill')}`,
+    ])],
+    ['Healing', join([
+      t.healed > 0 && `${t.healed} healed`,
+      t.potionsWasted > 0 && `${plural(t.potionsWasted, 'potion')} wasted`,
+    ])],
+  ];
+  return rows.filter(([, text]) => text !== '');
+}
 
 export function render(root: HTMLElement): void {
   const s = getState();
@@ -16,6 +50,8 @@ export function render(root: HTMLElement): void {
   const daily = s.mode === 'daily' && s.dateKey !== null;
   const best = daily ? bestDaily(s.dateKey!) : bestFree(s.code, s.hero);
   const code = formatCode(s.code);
+  const rows = statRows(s);
+  const killer = s.status === 'dead' ? s.killedBy : null;
 
   const status = h('p', { class: 'copy-status', role: 'status' });
   const fallback = h('div', { class: 'copy-fallback', hidden: true });
@@ -50,6 +86,16 @@ export function render(root: HTMLElement): void {
       h('p', { class: 'score' }, bestText(r)),
       h('p', { class: 'best' }, `${daily ? 'Your best today' : 'Best with this seed and hero'}: ${bestText(best)}`),
     ),
+    killer && h('div', { class: 'killer' },
+      h('div', { class: `card small ${KIND_CLASS[killer.card.kind]}`, role: 'img', 'aria-label': `Monster, ${cardName(killer.card)}, ${killer.card.value}` },
+        ...cardFace(killer.card)),
+      h('p', { class: 'cap' },
+        h('b', {}, `Slain by the ${cardName(killer.card)}`),
+        `took ${killer.damage} with ${s.health + killer.damage} health left`),
+    ),
+    rows.length > 0 && h('dl', { class: 'panel stats' },
+      ...rows.flatMap(([label, text]) => [h('dt', {}, label), h('dd', {}, text)])),
+    h('div', { class: 'spacer' }),
     h('div', { class: 'panel seed-row' },
       h('span', {}, 'Seed ', h('b', { class: 'code' }, code)),
       h('button', { class: 'btn', onclick: () => void copy(code) }, 'Copy seed'),
@@ -57,7 +103,6 @@ export function render(root: HTMLElement): void {
     h('button', { class: 'btn', onclick: () => void copy(shareLine(s)) }, 'Copy share'),
     status,
     fallback,
-    h('div', { class: 'spacer' }),
     h('button', { class: 'btn primary', onclick: playAgain }, 'Play again'),
     h('div', { class: 'end-nav' },
       h('button', { class: 'btn', onclick: () => go(daily ? { name: 'home' } : { name: 'pick', mode: 'free' }) }, 'New run'),

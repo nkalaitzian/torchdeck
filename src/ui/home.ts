@@ -13,7 +13,7 @@ const THEMES: { id: ThemeId; label: string; logo: string }[] = [
 
 export function bestText(r: RunResult | null): string {
   if (!r) return '—';
-  return r.won ? `${r.health} HP` : `fell at ${r.cleared}/44`;
+  return r.won ? `${r.health} HP left` : `${r.cleared} / 44 cards cleared`;
 }
 
 export function render(root: HTMLElement): void {
