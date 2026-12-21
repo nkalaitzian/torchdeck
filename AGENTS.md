@@ -22,7 +22,7 @@ If the build is under way, `.superpowers/sdd/2026-12-21-torchdeck/progress.md` r
 - Seeds are permanent once Daily #1 ships: don't change the code format, hash, PRNG, date derivations or shuffle.
 - `docs/source/` and `docs/brand/tests/` are local-only and git-ignored; keep them out of commits.
 - On Windows here, use `python3`, not `python`.
-- When opening a PR, always put screenshots of the change in its description. `gh` can't upload images: push them to the `pr-screenshots` branch (never merged, never deleted) and link them by commit SHA through raw.githubusercontent.com.
+- When opening a PR, always put screenshots of the change in its description. Upload them with `gh pr create --attach ./shot.png` (or `gh pr edit --attach`); a `![alt](./shot.png)` in the body is rewritten to the uploaded image. Don't commit them.
 
 ## Per-task routine (owner's standing instruction, 2026-12-21)
 
