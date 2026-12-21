@@ -1,6 +1,5 @@
 import { dailyNumber } from '../rules/daily';
 import { newGame, type GameState } from '../rules/game';
-import { HEROES } from '../rules/heroes';
 import { cardName } from '../rules/names';
 import { resultOf } from '../rules/score';
 import { formatCode } from '../rules/seed';
@@ -9,7 +8,8 @@ import { bestDaily, bestFree } from '../storage';
 import { getState, go, setState } from './app';
 import { cardFace, KIND_CLASS } from './cardface';
 import { h } from './dom';
-import { bestText } from './home';
+import { heroName } from './accent';
+import { resultText } from './home';
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const join = (parts: (string | false)[]) => parts.filter(Boolean).join(' · ');
@@ -81,10 +81,10 @@ export function render(root: HTMLElement): void {
 
   root.append(h('main', { class: 'screen end' },
     h('header', { class: 'end-head' },
-      h('p', { class: 'sub' }, `${daily ? `Daily #${dailyNumber(s.dateKey!)}` : 'Free Run'} · ${HEROES[s.hero].name}`),
+      h('p', { class: 'sub' }, `${daily ? `Daily #${dailyNumber(s.dateKey!)}` : 'Free Run'} · `, heroName(s.hero)),
       h('h1', {}, r.won ? 'Victory' : 'You fell'),
-      h('p', { class: 'score' }, bestText(r)),
-      h('p', { class: 'best' }, `${daily ? 'Your best today' : 'Best with this seed and hero'}: ${bestText(best)}`),
+      h('p', { class: 'score' }, resultText(r)),
+      h('p', { class: 'best' }, `${daily ? 'Your best today' : 'Best with this seed and hero'}: `, resultText(best)),
     ),
     killer && h('div', { class: 'killer' },
       h('div', { class: `card small ${KIND_CLASS[killer.card.kind]}`, role: 'img', 'aria-label': `Monster, ${cardName(killer.card)}, ${killer.card.value}` },

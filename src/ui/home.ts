@@ -1,8 +1,8 @@
 import { dailyHero, dailyNumber, localDateKey } from '../rules/daily';
-import { HEROES } from '../rules/heroes';
 import type { RunResult } from '../rules/score';
 import { bestDaily, loadTheme, type ThemeId } from '../storage';
 import { getState, go, setTheme } from './app';
+import { cardsLeft, good, heroName } from './accent';
 import { h } from './dom';
 
 const THEMES: { id: ThemeId; label: string; logo: string }[] = [
@@ -10,6 +10,9 @@ const THEMES: { id: ThemeId; label: string; logo: string }[] = [
   { id: 'torchlit', label: 'Torchlit', logo: 'lockup-stacked-ember.svg' },
   { id: 'flat', label: 'Bold flat', logo: 'lockup-stacked-white.svg' },
 ];
+
+/** bestText, with a win's health in green. */
+export const resultText = (r: RunResult | null): string | HTMLElement => r?.won ? good(bestText(r)) : bestText(r);
 
 export function bestText(r: RunResult | null): string {
   if (!r) return '—';
@@ -23,7 +26,7 @@ function continueCard(): HTMLElement | null {
   const where = s.mode === 'daily' && s.dateKey ? `Daily #${dailyNumber(s.dateKey)}` : 'Free';
   return h('button', { class: 'panel mode continue', onclick: () => go({ name: 'dungeon' }) },
     h('b', {}, h('span', { 'aria-hidden': 'true' }, '▶ '), 'Continue run'),
-    h('span', {}, `${where} · ${HEROES[s.hero].name} · ${Math.max(0, s.health)} HP · ${s.deck.length + s.room.length} cards left`),
+    h('span', {}, `${where} · `, heroName(s.hero), ' · ', good(`${Math.max(0, s.health)} HP`), ' · ', cardsLeft(s.deck.length + s.room.length)),
   );
 }
 
@@ -40,8 +43,8 @@ export function render(root: HTMLElement): void {
     continueCard(),
     h('button', { class: 'panel mode', onclick: () => go({ name: 'pick', mode: 'daily' }) },
       h('b', {}, h('span', { 'aria-hidden': 'true' }, '☀ '), `Daily Dungeon #${dailyNumber(key)}`),
-      h('span', {}, `Today's deck · today's hero: ${HEROES[dailyHero(key)].name}`),
-      h('span', {}, `Your best today: ${bestText(bestDaily(key))}`),
+      h('span', {}, "Today's deck · today's hero: ", heroName(dailyHero(key))),
+      h('span', {}, 'Your best today: ', resultText(bestDaily(key))),
     ),
     h('button', { class: 'panel mode', onclick: () => go({ name: 'pick', mode: 'free' }) },
       h('b', {}, h('span', { 'aria-hidden': 'true' }, '🎲 '), 'Free Run'),

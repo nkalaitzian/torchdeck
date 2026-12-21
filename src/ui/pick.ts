@@ -3,6 +3,7 @@ import { newGame } from '../rules/game';
 import { HEROES, HERO_ORDER, type HeroId } from '../rules/heroes';
 import { parseSeedInput, randomCode } from '../rules/seed';
 import { currentScreen, getState, go, setState } from './app';
+import { heroClass } from './accent';
 import { h } from './dom';
 
 export function render(root: HTMLElement): void {
@@ -21,7 +22,7 @@ export function render(root: HTMLElement): void {
         chosen = id;
         tiles.forEach((t, i) => t.setAttribute('aria-pressed', String(HERO_ORDER[i] === id)));
       },
-    }, h('b', {}, hero.name), h('span', {}, hero.blurb));
+    }, h('b', { class: heroClass(id) }, hero.name), h('span', {}, hero.blurb));
   });
 
   const seed = daily ? null : h('input', {

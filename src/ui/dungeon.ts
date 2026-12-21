@@ -4,6 +4,7 @@ import { canFlee, flee, options, resolve, type GameState, type How } from '../ru
 import { HEROES } from '../rules/heroes';
 import { accessibleName, cardName } from '../rules/names';
 import { formatCode } from '../rules/seed';
+import { cardsLeft, good, heroClass } from './accent';
 import { announce } from './announce';
 import { getState, go, setState } from './app';
 import { cardFace, KIND_CLASS } from './cardface';
@@ -132,7 +133,7 @@ function draw(root: HTMLElement, s: GameState): void {
 
   root.append(h('main', { class: 'screen dungeon' },
     h('header', { class: 'top' },
-      h('b', {}, hero.fireballMax > 0 ? `${hero.name} · Fireball ×${s.fireballs}` : hero.name),
+      h('b', { class: heroClass(s.hero) }, hero.fireballMax > 0 ? `${hero.name} · Fireball ×${s.fireballs}` : hero.name),
       h('span', {}, `${s.mode === 'daily' && s.dateKey ? `Daily #${dailyNumber(s.dateKey)}` : 'Free'} · `,
         h('span', { class: 'code' }, formatCode(s.code))),
       h('button', {
@@ -144,7 +145,7 @@ function draw(root: HTMLElement, s: GameState): void {
       class: `hp${pulse ? ' ' + pulse : ''}`, role: 'progressbar', 'aria-label': 'Health',
       'aria-valuemin': 0, 'aria-valuemax': s.maxHealth, 'aria-valuenow': health,
     }, h('i', { style: `width:${pct}%` })),
-    h('p', { class: 'meta' }, `${health} / ${s.maxHealth} health · ${s.deck.length + s.room.length} cards left`),
+    h('p', { class: 'meta' }, good(`${health} / ${s.maxHealth}`), ' health · ', cardsLeft(s.deck.length + s.room.length)),
     h('div', { class: 'room' }, ...s.room.map((c, i) => cardButton(c, i, s, rerender))),
     chooserFor !== null ? chooser(s, chooserFor, rerender) : null,
     h('div', { class: 'row' },

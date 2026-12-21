@@ -54,7 +54,7 @@ button:disabled { cursor: default; }
 .home .sub { margin: 6px 0 4px; font-size: 13px; opacity: 0.7; }
 .home .mode { display: flex; flex-direction: column; gap: 3px; width: 100%; }
 .home .mode b { font-size: 16px; }
-.home .mode span { font-size: 13px; opacity: 0.8; }
+.home .mode > span { font-size: 13px; color: color-mix(in srgb, var(--text) 80%, transparent); }
 .home .mode:disabled { opacity: 0.45; border-style: dashed; }
 .home-foot { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
 .themes { display: flex; gap: 2px; }
@@ -157,10 +157,10 @@ button:disabled { cursor: default; }
 
 /* End */
 .end-head { text-align: center; margin-top: 8px; }
-.end-head .sub { margin: 0; font-size: 13px; opacity: 0.75; }
+.end-head .sub { margin: 0; font-size: 13px; color: color-mix(in srgb, var(--text) 75%, transparent); }
 .end-head h1 { margin: 2px 0 0; font-size: 32px; line-height: 1.1; }
 .end-head .score { margin: 2px 0 0; font-size: 19px; font-weight: 700; }
-.end-head .best { margin: 4px 0 0; font-size: 13px; opacity: 0.75; }
+.end-head .best { margin: 4px 0 0; font-size: 13px; color: color-mix(in srgb, var(--text) 75%, transparent); }
 .killer { display: flex; align-items: center; justify-content: center; gap: 14px; }
 .card.small { width: 78px; flex: none; border-radius: 8px; }
 .card.small .v { top: 4px; left: 7px; font-size: 15px; }
@@ -180,6 +180,14 @@ button:disabled { cursor: default; }
   color: var(--text); background: var(--panel-bg); border: var(--panel-border); border-radius: 8px;
 }
 .end-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* Coloured text: hero names, health, cards left (--t: 0 at a full deck, 1 at the end) */
+.hero-knight { color: var(--knight); }
+.hero-cleric { color: var(--cleric); }
+.hero-mage { color: var(--mage); }
+.hero-barbarian { color: var(--barbarian); }
+.good { color: var(--good); font-weight: 700; }
+.left { font-weight: 700; color: var(--left-start); color: color-mix(in srgb, var(--left-end) calc(var(--t, 0) * 100%), var(--left-start)); }
 
 /* Pause menu */
 .menu-btn {
