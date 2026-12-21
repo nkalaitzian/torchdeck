@@ -1,6 +1,6 @@
 # Torchdeck - handover
 
-Read this first, then the files in "Read in this order". Everything the game must do is in those files; this page holds what they don't: status, how the owner wants work done, machine quirks and open items. Last updated 2026-12-21.
+Agents load this via `AGENTS.md` / `CLAUDE.md` at the repo root. Read this first, then the files in "Read in this order". Everything the game must do is in those files; this page holds what they don't: status, how the owner wants work done, machine quirks and open items. Last updated 2026-12-21.
 
 ## What it is
 
