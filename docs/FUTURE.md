@@ -412,7 +412,7 @@ First set, all visible from the start:
 | Key | Does |
 |-----|------|
 | `1` `2` `3` `4` | Play the card in that place: top left, top right, bottom left, bottom right |
-| `W` / `B` / `M` | When asked how to fight: weapon, bare hands, Fireball (magic) |
+| `W` / `B` / `M` | When asked how to fight: weapon, bare hands, Fireball (magic) or the Barbarian's Rage |
 | `F` / `U` / `D` | Flee, Undo, deck view |
 | `Esc` | Cancel the choice, close a sheet, go back, or open the menu |
 
@@ -504,6 +504,7 @@ First set, all visible from the start:
 
 - The hero's own rule counts toward the maximum: the Paladin starts at 1 armor, and the Rogue already has 2 flees. The Rogue and the Barbarian are therefore never offered Flee.
 - The Mage's Fireballs refill at each shuffle. They still destroy only monsters of 7 or less, counted at their grown strength.
+- **The Barbarian's Rage:** 4 charges, refilled at each shuffle. Each beats any monster, whatever its strength, without damage. In other modes they get 1 per run ([design](superpowers/specs/2026-12-22-barbarian-rage-design.md)). Upgrades never add charges.
 - **Score:** rooms cleared, e.g. `37 rooms`. It has its own bests per hero, and never affects dailies, the streak or Free Run bests.
 - **Milestone:** each time another 44 cards are cleared, about every 15 rooms, the game says so: "2 decks' worth cleared". It changes nothing in the run or the score.
 - **Feat:** it gets one of its own (owner, 2026-12-22), e.g. clearing 2 decks' worth in one run. Of today's [feats](#9-feats) only Giant slayer can be earned here: the others need a win.
@@ -513,6 +514,7 @@ First set, all visible from the start:
 
 - Flee and Armor already exist as hero numbers (`maxFleeStreak`, `firstFightReduction`), but the engine reads them from the hero. In this mode it must read them from the run, which also has to save the pile, rooms cleared and upgrades.
 - The first deck is the seed's normal deck. Each later shuffle needs a fixed order derived from the seed and the shuffle's number. This adds to the seed contract without changing it, and is permanent once shipped: pin it with tests.
+- Rage reaches monsters up to 14 (`fireballMax` in `heroes.ts`): lift that limit here, since monsters grow past it.
 - A monster's strength is no longer fixed by its card: the card face, the fight and the deck view must all show the grown number, which goes past 14.
 - Two players with the same seed start alike, but their decks differ after the first shuffle, because they cleared different cards.
 - The engine treats an empty deck as the last room, so the shuffle must come before the deck runs dry. After 5 rooms 15 cards are out, so there is room to spare.
@@ -524,10 +526,10 @@ First set, all visible from the start:
 - Upgrades last for one run (owner, 2026-12-22), so every score starts equal.
 - Monsters get 1 stronger at each shuffle, and Flee stops at 2 in a row (owner, 2026-12-22, after the simulation below).
 - Shuffle, growth and upgrade share one rhythm: every 5 rooms.
+- The Barbarian gets 4 Rage charges per shuffle (owner, 2026-12-22), because they can't flee.
 
 **Open decisions**
 
-- [ ] How to help the Barbarian, who can't flee: a typical run is 6 rooms, against 29 to 46 for the others (simulated with a flee maximum of 3). No fix has been tried yet.
 - [ ] Fine-tune by playtest: the size of each upgrade, and whether Flee is still the obvious first pick at a maximum of 2.
 
 **Simulation, 2026-12-22**
@@ -544,6 +546,7 @@ Bots on the real rules engine, all eight heroes, 480 runs a row, stopped at 400 
 
 - Without growth a player can dodge bad rooms forever, because fleeing is free and the deck never ends. A lower armor maximum didn't change that.
 - Flee was much the strongest upgrade at a maximum of 3: sloppy runs taking it first reached 45 rooms, against 17 for Health first and 20 for Armor first.
+- The Barbarian without Rage reached a median of 6 rooms (sloppy) and 8 (careful). Doubling the Health upgrade changed nothing, and a full heal at every shuffle gave only 8 and 11. With Rage 4 it was 23 to 28 and 32 to 43, depending on how the bot saves its charges, against 24 to 35 and 38 to 43 for the other heroes. Letting upgrades raise it to 6 gave 34 and 59, too strong.
 - The bots ignore the Rogue's flee after one card and the Ranger's next card. They are no proof of what a clever player can reach.
 
 **Done when**

@@ -4,6 +4,13 @@ export interface Release { version: string; date: string; title: string; items: 
 
 export const RELEASES: Release[] = [
   {
+    version: '1.21', date: '2026-12-22', title: "The Barbarian's Rage",
+    items: [
+      'Once per run, the Barbarian can use Rage to beat any monster without taking damage.',
+      'A Barbarian run you already started finishes without it.',
+    ],
+  },
+  {
     version: '1.20', date: '2026-12-22', title: 'Could I have won?',
     items: [
       'Lost a past daily? Tap Show a winning run to see one way to beat it, move by move.',

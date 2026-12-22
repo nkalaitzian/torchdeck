@@ -1,5 +1,6 @@
 import { dailyCode, dailyHero } from './daily';
 import { flee, newGame, resolve, type GameState } from './game';
+import { HEROES } from './heroes';
 import { cardName } from './names';
 import { decodeMoves, type Move } from './solver';
 
@@ -30,7 +31,7 @@ export function moveText(before: GameState, move: Move, after: GameState): strin
   if (c.kind === 'potion') return `Drink the ${name}: ${healed > 0 ? `+${healed} health` : 'no effect'}`;
   const damage = after.stats.damageTaken - before.stats.damageTaken;
   const drained = healed > 0 ? `, then +${healed}` : '';
-  if (move.how === 'fireball') return `Throw a Fireball at the ${name}${drained}`;
+  if (move.how === 'fireball') return `${HEROES[before.hero].charge === 'Rage' ? 'Use Rage on' : 'Throw a Fireball at'} the ${name}${drained}`;
   const how = move.how === 'weapon' ? `with the ${cardName(before.weapon!.card)}` : 'bare-handed';
   return `Fight the ${name} ${how}: ${damage > 0 ? `−${damage} health` : 'no damage'}${drained}`;
 }

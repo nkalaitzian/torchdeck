@@ -23,6 +23,7 @@ test('each kind of move has its effect', () => {
   expect(heard(state(potion(5), 'knight', { health: 10 }), 'use')).toEqual(['heal']);
   expect(heard(state(potion(5)), 'use')).toEqual(['waste']);
   expect(heard(state(monster(5), 'mage'), 'fireball')).toEqual(['fireball']);
+  expect(heard(state(monster(14), 'barbarian'), 'fireball')).toEqual(['slash']);
   expect(heard(state(monster(5), 'knight', { weapon: sword(6) }), 'weapon')).toEqual(['clean']);
   expect(heard(state(monster(8), 'knight', { weapon: sword(6) }), 'weapon')).toEqual(['slash']);
   expect(heard(state(monster(5)), 'bare')).toEqual(['hurt']);

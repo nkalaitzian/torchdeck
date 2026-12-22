@@ -88,6 +88,15 @@ test('undo survives a reload; a save without one, or with a broken one, still lo
     expect(loadRun()).toEqual({ ...next, undo: null });
   }
 });
+test('a Barbarian saved before Rage finishes without it', async () => {
+  const { buildDeck } = await import('../src/rules/cards');
+  const { options } = await import('../src/rules/game');
+  const run = newGame({ mode: 'free', code: '7K3Q92XM', hero: 'barbarian' });
+  saveRun({ ...run, room: buildDeck().slice(0, 4), fireballs: 0 });
+  const s = loadRun()!;
+  expect(s.fireballs).toBe(0);
+  expect(options(s, 0)).toMatchObject({ bare: true, fireball: false });
+});
 test('sound settings have defaults and round-trip', () => {
   expect(loadSound()).toEqual({ music: 'match', musicVolume: 40, effectsVolume: 70 });
   saveSound({ music: 'lute', musicVolume: 0, effectsVolume: 100 });

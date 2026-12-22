@@ -64,7 +64,7 @@ test('each hero tile shows its difficulty', () => {
   go({ name: 'pick', mode: 'free' });
   const tags = [...root().querySelectorAll('.hero-tile')].map(t => [t.querySelector('b')!.textContent, t.querySelector('.diff')!.textContent]);
   expect(tags).toEqual([
-    ['Knight', 'Easy'], ['Cleric', 'Hard'], ['Mage', 'Medium'], ['Barbarian', 'Medium'],
+    ['Knight', 'Easy'], ['Cleric', 'Hard'], ['Mage', 'Medium'], ['Barbarian', 'Easy'],
     ['Paladin', 'Medium'], ['Rogue', 'Hard'], ['Ranger', 'Hard'], ['Warlock', 'Easy'],
   ]);
   expect(root().querySelector('.hero-tile .diff-hard')).toBeTruthy();

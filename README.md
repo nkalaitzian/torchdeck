@@ -31,7 +31,7 @@ The full rules, including how to play with a real deck of cards, are in the game
 | Knight | Easy | A weapon may also hit a monster equal to its last kill |
 | Cleric | Hard | The second potion in a room heals half its value |
 | Mage | Medium | Two Fireballs per run, each destroys a monster of 7 or lower |
-| Barbarian | Medium | Starts with 26 health instead of 20, but can never flee |
+| Barbarian | Easy | Starts with 26 health instead of 20 and can never flee, but Rage beats any one monster per run |
 | Paladin | Medium | The first monster fought in each room deals 1 less damage |
 | Rogue | Hard | May flee after playing one card of a room, and two rooms in a row |
 | Ranger | Hard | Always sees the next card of the deck |

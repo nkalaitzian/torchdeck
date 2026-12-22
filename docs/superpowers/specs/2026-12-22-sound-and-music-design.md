@@ -53,6 +53,7 @@ The 14 effects from the listening page. Only Take damage changed: it is a little
 | Weapon equipped | Equip |
 | Potion raises health / does nothing | Heal / Wasted |
 | Fireball | Fireball |
+| The Barbarian's Rage | Weapon kill |
 | Monster beaten with no damage (weapon or shield) | Clean kill |
 | Monster beaten with the weapon, some damage | Weapon kill |
 | Monster beaten bare-handed, some damage | Take damage |

@@ -66,6 +66,22 @@ test('mage gets a fireball option', () => {
   expect(getState()!.health).toBe(20);
   expect(root().textContent).toContain('Fireball ×1');
 });
+test('the Barbarian is offered Rage while the charge lasts, then fights on tap', () => {
+  show({ room: cards(['C14', 'C9', 'C3', 'C4']) }, 'barbarian');
+  expect(root().textContent).toContain('Barbarian · Rage ×1');
+  cardBtn('C14').click();
+  expect(button('Fireball')).toBeUndefined();
+  button('Rage')!.click();
+  expect(document.getElementById('announce')!.textContent).toContain('Rage destroyed the Dragon. 26 of 26 health.');
+  expect(root().textContent).toContain('Barbarian · Rage ×0');
+  cardBtn('C9').click();
+  expect(getState()!.health).toBe(17);
+});
+test('a Barbarian saved before Rage fights on tap', () => {
+  show({ room: cards(['C9', 'C2', 'C3', 'C4']), fireballs: 0 }, 'barbarian');
+  cardBtn('C9').click();
+  expect(getState()!.health).toBe(17);
+});
 const notices = () => [...root().querySelectorAll('.flee-notice')].map(n => n.textContent);
 test('after fleeing, a notice says why Flee is locked, then goes away; each blocked tap shows it again', () => {
   vi.useFakeTimers();

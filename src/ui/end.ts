@@ -1,6 +1,7 @@
 import { dailyCode, dailyNumber, localDateKey } from '../rules/daily';
 import { FEATS } from '../rules/feats';
 import type { GameState } from '../rules/game';
+import { HEROES } from '../rules/heroes';
 import { challengeHash } from '../rules/link';
 import { cardName } from '../rules/names';
 import { resultOf } from '../rules/score';
@@ -35,7 +36,7 @@ export function statRows(s: GameState): [string, string][] {
       String(t.monstersBeaten),
       `${t.strengthBeaten} strength`,
       !!t.biggestBeaten && `biggest ${cardName(t.biggestBeaten)} ${t.biggestBeaten.value}`,
-      t.fireballsUsed > 0 && plural(t.fireballsUsed, 'fireball'),
+      t.fireballsUsed > 0 && (HEROES[s.hero].charge === 'Rage' ? 'Rage used' : plural(t.fireballsUsed, 'fireball')),
     ])],
     ['Weapon', t.weaponKills === 0 ? '' : join([
       plural(t.weaponKills, 'kill'),

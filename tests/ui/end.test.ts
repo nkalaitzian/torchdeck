@@ -124,6 +124,7 @@ test('stat rows read like the mockup', () => {
     ['Weapon', '1 kill · 3 blocked · Club 1 kill'],
     ['Healing', '2 potions wasted'],
   ]);
+  expect(statRows({ ...mage, hero: 'barbarian' })[0]).toEqual(['Monsters beaten', '1 · 7 strength · biggest Skeleton 7 · Rage used']);
 });
 test('empty stats show no rows', () => {
   expect(statRows({ ...newGame({ mode: 'free', code: '7K3Q92XM', hero: 'knight' }), stats: emptyStats() })).toEqual([]);

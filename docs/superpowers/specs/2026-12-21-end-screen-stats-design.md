@@ -53,7 +53,7 @@ The current end screen repeats itself ("You fell" over "fell at 16/44") and leav
 | `healed` | health actually restored (after the cap) |
 | `potionsWasted` | potions that restored nothing (second/third in a room, or at full health) |
 | `fled` | rooms fled |
-| `fireballsUsed` | Mage fireballs cast |
+| `fireballsUsed` | Mage fireballs cast, or the Barbarian's Rage |
 
 A monster that kills you is not "beaten". Fireball kills count as beaten, not as weapon kills.
 
@@ -68,7 +68,7 @@ Old saved runs without `stats` or `killedBy` load with zeroed stats and `killedB
   - **Monsters beaten:** `9 · 61 strength · biggest Troll 12`
   - **Weapon:** `5 kills · 23 blocked · Mace 3 kills`
   - **Healing:** `18 healed · 1 potion wasted`
-  - Mage only: fireballs used is appended to Monsters beaten; flees go on Damage taken (`· fled 2`).
+  - Mage only: fireballs used (the Barbarian: "Rage used") is appended to Monsters beaten; flees go on Damage taken (`· fled 2`).
 - Seed row and Copy share stay; Play again, New run, Home stay at the bottom.
 
 ```
