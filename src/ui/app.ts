@@ -5,7 +5,7 @@ import type { FeatId } from '../rules/feats';
 import type { HeroId } from '../rules/heroes';
 import { readChallenge } from '../rules/link';
 import type { Twist } from '../rules/twists';
-import { clearRun, hideTutorial, loadRun, loadTheme, recordResult, saveRun, saveTheme, type ThemeId } from '../storage';
+import { clearRun, hideTutorial, keepEndlessScore, loadRun, loadTheme, recordResult, saveRun, saveTheme, type ThemeId } from '../storage';
 import * as about from './about';
 import { announce } from './announce';
 import { installControls } from './controls';
@@ -70,6 +70,7 @@ export function setState(s: GameState | null): void {
 /** Deals the current run again from the start: same mode, deck, hero, date and twists. */
 export function restartRun(): void {
   const s = state!;
+  keepEndlessScore(s);
   setState(newGame({ mode: s.mode, code: s.code, hero: s.hero, dateKey: s.dateKey ?? undefined, onTime: s.dateKey === localDateKey(new Date()), twists: s.twists }));
   playEffect('deal');
   go({ name: 'dungeon' });

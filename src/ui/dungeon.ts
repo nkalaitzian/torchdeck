@@ -1,6 +1,7 @@
 import { playEffect, type EffectId } from '../audio';
 import type { Card } from '../rules/cards';
 import { dailyNumber } from '../rules/daily';
+import { keptText } from '../rules/endless';
 import { canFlee, flee, isDark, options, resolve, type GameState, type How } from '../rules/game';
 import { HEROES } from '../rules/heroes';
 import { accessibleName, cardName } from '../rules/names';
@@ -16,6 +17,7 @@ import { h, icon } from './dom';
 import { lockInput } from './inputlock';
 import { openSettings } from './settings';
 import { ask } from './sheet';
+import { keepEndlessScore } from '../storage';
 import { markStep, stepFor, tutorialDeck, type TutorialStep } from './tutorial';
 
 // Screen-local UI state, reset whenever the dungeon is entered from elsewhere.
@@ -216,11 +218,14 @@ export function render(root: HTMLElement): void {
 }
 
 function restart(e: Event): void {
-  ask(e.currentTarget as HTMLElement, "Restart this run from the first room? This attempt won't count toward your bests.", 'Restart run', restartRun);
+  const s = getState()!;
+  ask(e.currentTarget as HTMLElement, `Restart this run from the first room?${s.mode === 'endless' ? keptText(s.rooms) : " This attempt won't count toward your bests."}`, 'Restart run', restartRun);
 }
 
 function abandon(e: Event): void {
-  ask(e.currentTarget as HTMLElement, "Abandon this run? It won't count toward your bests.", 'Abandon run', () => {
+  const s = getState()!;
+  ask(e.currentTarget as HTMLElement, `Abandon this run?${s.mode === 'endless' ? keptText(s.rooms) : " It won't count toward your bests."}`, 'Abandon run', () => {
+    keepEndlessScore(s);
     setState(null);
     go({ name: 'home' });
   });

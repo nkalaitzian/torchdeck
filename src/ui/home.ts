@@ -1,6 +1,8 @@
 import { dailyHero, dailyNumber, localDateKey } from '../rules/daily';
+import { roomsText } from '../rules/endless';
+import { HERO_ORDER } from '../rules/heroes';
 import type { RunResult } from '../rules/score';
-import { bestDaily, dailyRecord, dailyStreak, hideTutorial, loadTheme, offerTutorial, type ThemeId } from '../storage';
+import { bestDaily, bestEndless, dailyRecord, dailyStreak, hideTutorial, loadTheme, offerTutorial, type ThemeId } from '../storage';
 import { twistText } from '../rules/twists';
 import { currentScreen, getState, go, setTheme, startTutorial } from './app';
 import { announce } from './announce';
@@ -47,11 +49,18 @@ function recordLine(): HTMLElement | null {
 function continueCard(): HTMLElement | null {
   const s = getState();
   if (s?.status !== 'playing') return null;
-  const where = s.mode === 'daily' && s.dateKey ? `Daily #${dailyNumber(s.dateKey)}` : 'Free';
+  const endless = s.mode === 'endless';
+  const where = s.mode === 'daily' && s.dateKey ? `Daily #${dailyNumber(s.dateKey)}` : endless ? 'Endless' : 'Free';
   return h('button', { class: 'panel mode continue', onclick: () => go({ name: 'dungeon' }) },
     h('b', {}, h('span', { 'aria-hidden': 'true' }, '▶ '), 'Continue run'),
-    h('span', {}, `${where} · `, heroName(s.hero), `${twistText(s.twists)} · `, good(`${Math.max(0, s.health)} HP`), ' · ', cardsLeft(s.deck.length + s.room.length)),
+    h('span', {}, `${where} · `, heroName(s.hero), `${twistText(s.twists)} · `, endless && `Room ${s.rooms + 1} · `, good(`${Math.max(0, s.health)} HP`), !endless && ' · ', !endless && cardsLeft(s.deck.length + s.room.length)),
   );
+}
+
+/** The most rooms any hero has cleared. */
+function endlessLine(): string {
+  const bests = HERO_ORDER.flatMap(id => bestEndless(id)?.cleared ?? []);
+  return bests.length > 0 ? `Best: ${roomsText(Math.max(...bests) / 3)}` : 'How far can you get?';
 }
 
 /** The tutorial, with an x of its own on top: a button can't hold another button. */
@@ -99,9 +108,15 @@ export function render(root: HTMLElement): void {
       h('span', {}, 'Your best today: ', resultText(bestDaily(key))),
       recordLine(),
     ),
-    h('button', { class: 'panel mode', onclick: () => go({ name: 'pick', mode: 'free' }) },
-      h('b', {}, h('span', { 'aria-hidden': 'true' }, '🎲 '), 'Free Run'),
-      h('span', {}, 'Any hero · random deck or type a seed'),
+    h('div', { class: 'mode-pair' },
+      h('button', { class: 'panel mode', onclick: () => go({ name: 'pick', mode: 'free' }) },
+        h('b', {}, h('span', { 'aria-hidden': 'true' }, '🎲 '), 'Free Run'),
+        h('span', {}, 'Any hero, any deck'),
+      ),
+      h('button', { class: 'panel mode', onclick: () => go({ name: 'pick', mode: 'endless' }) },
+        h('b', {}, h('span', { 'aria-hidden': 'true' }, '♾ '), 'Endless'),
+        h('span', {}, endlessLine()),
+      ),
     ),
     h('div', { class: 'mode-pair' },
       h('button', { class: 'panel mode', disabled: !hasPast, onclick: () => go({ name: 'past' }) },

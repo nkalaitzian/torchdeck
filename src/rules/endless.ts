@@ -8,6 +8,9 @@ export const SHUFFLE_EVERY = 5;
 /** "1 room", "37 rooms": Endless's score. */
 export const roomsText = (n: number): string => `${n} room${n === 1 ? '' : 's'}`;
 
+/** What leaving an Endless run says about its rooms; nothing before the first one. */
+export const keptText = (n: number): string => n === 0 ? '' : ` The ${roomsText(n)} you cleared still count${n === 1 ? 's' : ''}.`;
+
 export type Upgrade = 'health' | 'flee' | 'armor';
 /** What the upgrades have added so far. */
 export interface Upgrades { health: number; flee: number; armor: number }
