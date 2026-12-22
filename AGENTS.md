@@ -15,6 +15,7 @@ The original build and every plan so far are done. Open only the row you need; p
 | Music, effects, sound settings | [sound and music](docs/superpowers/specs/2026-12-22-sound-and-music-design.md), [audio.ts](src/audio.ts), [settings.ts](src/ui/settings.ts) |
 | Saved runs and bests | [storage.ts](src/storage.ts) |
 | Offline and install | [sw.js](public/sw.js), [its cache version](scripts/stamp-sw.ts), [its test](tests/sw.test.ts) |
+| Pick what to build next | [future designs](docs/FUTURE.md): checklist and intended behaviour; tick it off there when it ships |
 | Add a feature | [design](docs/superpowers/specs/2026-12-21-torchdeck-design.md), then a new spec in [specs](docs/superpowers/specs/) and a plan in [plans](docs/superpowers/plans/) |
 | Status, open items, past rulings, machine quirks | [handover](docs/HANDOVER.md) |
 

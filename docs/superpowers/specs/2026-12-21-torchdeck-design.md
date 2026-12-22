@@ -180,7 +180,7 @@ Approved colours, taken from `docs/mockups/themes.html` (that file is the source
 
 ## Ideas for later updates
 
-None open. Darkness and The current shipped on 2026-12-22 as Free Run twists; see `2026-12-22-twists-design.md`.
+See [future designs](../../FUTURE.md). Darkness and The current shipped on 2026-12-22 as Free Run twists; see `2026-12-22-twists-design.md`.
 
 ## Source
 
