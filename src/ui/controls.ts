@@ -30,7 +30,7 @@ function onKey(e: KeyboardEvent): void {
   const at = e.target as Element;
   if (at.matches?.('textarea, input:not([type=radio], [type=checkbox], [type=range])')) return;
   if (e.repeat) {
-    if (e.key === 'Enter' && $('.dungeon')) e.preventDefault(); // a held Enter would play card after card
+    if (e.key === 'Enter' && $('.dungeon, .watch')) e.preventDefault(); // a held Enter would play card after card
     return;
   }
   const sheet = topSheet();

@@ -19,15 +19,17 @@ import { installInputLock, lockInput } from './inputlock';
 import * as past from './past';
 import * as pick from './pick';
 import { newTutorial, renderReady } from './tutorial';
+import * as watch from './watch';
 import * as whatsnew from './whatsnew';
 
 /** `from: 'dungeon'` sends Back to the paused run instead of Home. A pick's `dateKey` is a past daily; its
- * `seed`, `hero` and `twists` come from a challenge link. `month` is YYYY-MM. */
-export type Screen = { name: 'home'; message?: string } | { name: 'whatsnew' | 'gallery' | 'feats' } | { name: 'howto' | 'about'; from?: 'dungeon' } | { name: 'pick'; mode: Mode; dateKey?: string; seed?: string; hero?: HeroId; twists?: Twist[] } | { name: 'past'; month?: string } | { name: 'dungeon' | 'tutorial' | 'ready' } | { name: 'end'; feats?: FeatId[] };
+ * `seed`, `hero` and `twists` come from a challenge link. `month` is YYYY-MM.
+ * `watch` shows a past daily's winning run; closing it goes back to `from`. */
+export type Screen = { name: 'home'; message?: string } | { name: 'whatsnew' | 'gallery' | 'feats' } | { name: 'howto' | 'about'; from?: 'dungeon' } | { name: 'pick'; mode: Mode; dateKey?: string; seed?: string; hero?: HeroId; twists?: Twist[] } | { name: 'past'; month?: string } | { name: 'watch'; dateKey: string; from: Screen } | { name: 'dungeon' | 'tutorial' | 'ready' } | { name: 'end'; feats?: FeatId[] };
 
 type Render = (root: HTMLElement) => void;
 const screens: Record<Screen['name'], Render> = {
-  home: home.render, howto: howto.render, about: about.render, gallery: gallery.render, feats: feats.render, whatsnew: whatsnew.render, pick: pick.render, past: past.render, dungeon: dungeon.render, end: end.render, tutorial: dungeon.render, ready: renderReady,
+  home: home.render, howto: howto.render, about: about.render, gallery: gallery.render, feats: feats.render, whatsnew: whatsnew.render, pick: pick.render, past: past.render, watch: watch.render, dungeon: dungeon.render, end: end.render, tutorial: dungeon.render, ready: renderReady,
 };
 
 let current: Screen = { name: 'home' };
