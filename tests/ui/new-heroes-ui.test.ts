@@ -46,3 +46,12 @@ test('How to play lists all eight heroes', () => {
   const text = root().textContent!;
   for (const name of ['Knight', 'Cleric', 'Mage', 'Barbarian', 'Paladin', 'Rogue', 'Ranger', 'Warlock']) expect(text).toContain(name);
 });
+test('each hero tile shows its difficulty', () => {
+  go({ name: 'pick', mode: 'free' });
+  const tags = [...root().querySelectorAll('.hero-tile')].map(t => [t.querySelector('b')!.textContent, t.querySelector('.diff')!.textContent]);
+  expect(tags).toEqual([
+    ['Knight', 'Easy'], ['Cleric', 'Hard'], ['Mage', 'Medium'], ['Barbarian', 'Medium'],
+    ['Paladin', 'Medium'], ['Rogue', 'Hard'], ['Ranger', 'Hard'], ['Warlock', 'Easy'],
+  ]);
+  expect(root().querySelector('.hero-tile .diff-hard')).toBeTruthy();
+});
