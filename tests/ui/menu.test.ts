@@ -85,25 +85,28 @@ test('About from Home goes back Home and links out in a new tab', () => {
   button('Back')!.click();
   expect(root().querySelector('.home')).toBeTruthy();
 });
+/** What the sheet asks; answering no leaves it. */
+const asked = () => root().querySelector('.ask p')?.textContent;
+const yes = () => root().querySelector<HTMLButtonElement>('.ask .yes')!.click();
 test('starting a new run over a saved one asks first', () => {
   show();
   const old = getState()!;
   go({ name: 'pick', mode: 'free' });
-  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
   button('Enter the dungeon')!.click();
-  expect(confirm).toHaveBeenCalledWith("Replace your saved run? It won't count toward your bests.");
+  expect(asked()).toBe("Replace your saved run? It won't count toward your bests.");
+  button('Cancel')!.click();
+  expect(asked()).toBeUndefined();
   expect(getState()).toBe(old);
   expect(root().querySelector('.pick')).toBeTruthy();
-  confirm.mockReturnValue(true);
   button('Enter the dungeon')!.click();
+  yes();
   expect(getState()).not.toBe(old);
   expect(root().querySelector('.dungeon')).toBeTruthy();
 });
 test('no confirm when there is no saved run', () => {
-  const confirm = vi.spyOn(window, 'confirm');
   go({ name: 'pick', mode: 'free' });
   button('Enter the dungeon')!.click();
-  expect(confirm).not.toHaveBeenCalled();
+  expect(asked()).toBeUndefined();
   expect(root().querySelector('.dungeon')).toBeTruthy();
 });
 test('the Ko-fi line shows after a win only', () => {
@@ -126,13 +129,14 @@ test.each([
   show({ ...fresh, health: 3 });
   const s = getState();
   menuBtn().click();
-  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
   button('Restart run')!.click();
-  expect(confirm).toHaveBeenCalledWith("Restart this run from the first room? This attempt won't count toward your bests.");
+  expect(asked()).toBe("Restart this run from the first room? This attempt won't count toward your bests.");
+  button('Cancel')!.click();
+  expect(asked()).toBeUndefined();
   expect(getState()).toBe(s);
   expect(root().querySelector('.menu-sheet')).toBeTruthy();
-  confirm.mockReturnValue(true);
   button('Restart run')!.click();
+  yes();
   expect(getState()).toEqual(fresh);
   expect(loadRun()).toEqual(fresh);
   expect(root().querySelector('.dungeon')).toBeTruthy();
@@ -143,13 +147,14 @@ test('Abandon run asks first, then drops the run and goes Home', () => {
   show();
   const s = getState();
   menuBtn().click();
-  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
   button('Abandon run')!.click();
-  expect(confirm).toHaveBeenCalledWith("Abandon this run? It won't count toward your bests.");
+  expect(asked()).toBe("Abandon this run? It won't count toward your bests.");
+  button('Cancel')!.click();
+  expect(asked()).toBeUndefined();
   expect(getState()).toBe(s);
   expect(root().querySelector('.menu-sheet')).toBeTruthy();
-  confirm.mockReturnValue(true);
   button('Abandon run')!.click();
+  yes();
   expect(getState()).toBeNull();
   expect(loadRun()).toBeNull();
   expect(root().querySelector('.home')).toBeTruthy();

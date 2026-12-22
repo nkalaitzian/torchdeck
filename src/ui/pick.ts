@@ -9,6 +9,7 @@ import { currentScreen, getState, go, setState } from './app';
 import { good, heroClass } from './accent';
 import { h } from './dom';
 import { resultText } from './home';
+import { ask } from './sheet';
 
 export function render(root: HTMLElement): void {
   const screen = currentScreen();
@@ -66,8 +67,11 @@ export function render(root: HTMLElement): void {
     autocorrect: 'off', value: sent?.seed && formatCode(sent.seed), spellcheck: 'false', maxlength: 64, placeholder: 'Seed (optional) · e.g. 7K3Q-92XM',
   });
 
-  const enter = () => {
-    if (getState()?.status === 'playing' && !window.confirm("Replace your saved run? It won't count toward your bests.")) return;
+  const enter = (e: Event) => {
+    if (getState()?.status !== 'playing') return begin();
+    ask(e.currentTarget as HTMLElement, "Replace your saved run? It won't count toward your bests.", 'Replace it', begin);
+  };
+  const begin = () => {
     const s = daily
       ? newGame({ mode: 'daily', code: dailyCode(key), hero: chosen, dateKey: key, onTime: key === localDateKey(new Date()) })
       : newGame({ mode: 'free', code: parseSeedInput(seed!.value) ?? randomCode(), hero: chosen,

@@ -18,6 +18,7 @@ A solo card dungeon crawler for the browser and phones. Each room deals four car
 - **Twists:** make a Free Run stranger with Darkness (one card per room is face down) or The current (flee room after room, for 2 health each).
 - **Forgiving runs:** undo the first card of a room, restart the run, or leave and continue later.
 - **End screen:** run stats, your best score, and a Share button that copies the run as an image.
+- **Keyboard and controller:** play a whole run without a mouse; the buttons are listed in How to play.
 - **Three themes:** Parchment, Torchlit and Bold flat, each with its own music. Volumes and track are in Settings.
 
 The full rules, including how to play with a real deck of cards, are in the game under How to play.

@@ -15,6 +15,7 @@ import { openDeckView } from './deckview';
 import { h, icon } from './dom';
 import { lockInput } from './inputlock';
 import { openSettings } from './settings';
+import { ask } from './sheet';
 import { markStep, stepFor, tutorialDeck, type TutorialStep } from './tutorial';
 
 // Screen-local UI state, reset whenever the dungeon is entered from elsewhere.
@@ -192,10 +193,10 @@ function chooser(s: GameState, i: number, rerender: () => void): HTMLElement {
     return `(take ${damage}${damage < unshielded ? `, shield −${unshielded - damage}` : ''})`;
   };
   return h('div', { class: 'panel chooser', role: 'group', 'aria-label': `Fight ${cardName(c)}` },
-    o.weapon && h('button', { class: 'btn primary', onclick: pick('weapon') },
+    o.weapon && h('button', { class: 'btn primary', 'data-how': 'weapon', onclick: pick('weapon') },
       `Weapon ${take('weapon', Math.max(0, c.value - s.weapon!.card.value))}`),
-    o.fireball && h('button', { class: 'btn primary', onclick: pick('fireball') }, 'Fireball'),
-    h('button', { class: 'btn', onclick: pick('bare') },
+    o.fireball && h('button', { class: 'btn primary', 'data-how': 'fireball', onclick: pick('fireball') }, 'Fireball'),
+    h('button', { class: 'btn', 'data-how': 'bare', onclick: pick('bare') },
       `Bare hands ${take('bare', c.value)}`,
       !o.weapon && s.weapon && o.weaponReason ? h('small', {}, o.weaponReason) : null),
     h('button', { class: 'link', onclick: () => { chooserFor = null; focusTarget = { slot: s.slots[i] }; rerender(); } }, 'Cancel'),
@@ -214,14 +215,15 @@ export function render(root: HTMLElement): void {
   if (inTutorial()) announce(spokenStep(s).trim());
 }
 
-function restart(): void {
-  if (window.confirm("Restart this run from the first room? This attempt won't count toward your bests.")) restartRun();
+function restart(e: Event): void {
+  ask(e.currentTarget as HTMLElement, "Restart this run from the first room? This attempt won't count toward your bests.", 'Restart run', restartRun);
 }
 
-function abandon(): void {
-  if (!window.confirm("Abandon this run? It won't count toward your bests.")) return;
-  setState(null);
-  go({ name: 'home' });
+function abandon(e: Event): void {
+  ask(e.currentTarget as HTMLElement, "Abandon this run? It won't count toward your bests.", 'Abandon run', () => {
+    setState(null);
+    go({ name: 'home' });
+  });
 }
 
 /** The pause menu: a bottom sheet over the dimmed room. The run is already saved, so leaving loses nothing. */

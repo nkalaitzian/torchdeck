@@ -1,6 +1,14 @@
 import { h } from './dom';
 import { inputLocked, lockInput } from './inputlock';
 
+/** Asks before something that can't be taken back. Our own sheet, not window.confirm: a controller can't answer that. */
+export function ask(opener: HTMLElement, question: string, yes: string, onYes: () => void): void {
+  openSheet(opener, { name: 'Are you sure?', className: 'ask', closeLabel: 'Cancel' }, [
+    h('p', {}, question),
+    h('button', { class: 'btn yes', onclick: onYes }, yes),
+  ]);
+}
+
 /** A bottom sheet over the current screen, with a title and a button that closes it. Escape and a tap outside
  * close it too, and focus returns to `opener`. Focus starts on `first`, or on the closing button. */
 export function openSheet(

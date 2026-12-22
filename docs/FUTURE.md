@@ -16,7 +16,7 @@ In suggested build order. Each feature keeps its number, so references stay vali
 - [x] [4. Guided first room](#4-guided-first-room) (shipped 2026-12-22, v1.14; replaced by the tutorial of v1.15, hints removed in v1.17)
 - [x] [12. Bold flat colours](#12-bold-flat-colours) (shipped 2026-12-22)
 - [x] [13. Card gallery](#13-card-gallery) (shipped 2026-12-22, v1.16)
-- [ ] [11. Keyboard play](#11-keyboard-play)
+- [x] [11. Keyboard and controller play](#11-keyboard-and-controller-play) (shipped 2026-12-22, v1.18; real controller check open)
 - [ ] [9. Feats](#9-feats)
 - [ ] [5. Could I have won?](#5-could-i-have-won)
 - [ ] [10. Gauntlet](#10-gauntlet)
@@ -393,36 +393,51 @@ First set, all visible from the start:
 
 ---
 
-## 11. Keyboard play
+## 11. Keyboard and controller play
 
-**Why:** faster play on a computer. Tab and Enter already work, but take many presses.
+**Shipped 2026-12-22 (v1.18).** This section is its spec. Controller support was added by the owner on the same day.
 
-**What the player sees:** nothing on phones. On a computer, the keys are listed in How to play.
+**Why:** faster play on a computer, and play from the sofa.
 
-**Behaviour** *(proposal)*
+**Keyboard**
 
 | Key | Does |
 |-----|------|
 | `1` `2` `3` `4` | Play the card in that place: top left, top right, bottom left, bottom right |
 | `W` / `B` / `M` | When asked how to fight: weapon, bare hands, Fireball (magic) |
-| `F` | Flee |
-| `U` | Undo |
-| `D` | Deck view, once feature 8 ships |
-| `Esc` | Cancel the choice, close a sheet, or open the menu |
+| `F` / `U` / `D` | Flee, Undo, deck view |
+| `Esc` | Cancel the choice, close a sheet, go back, or open the menu |
 
-- A key does exactly what a tap would, including sounds, spoken messages and the reason when a move is blocked. An empty place does nothing.
-- Keys are ignored while a sheet is open (except `Esc`), while typing, and when Ctrl, Alt or Cmd is held, so browser shortcuts keep working.
+- Keys are ignored while a sheet is open (except `Esc`), while typing, and when Ctrl, Alt or Cmd is held.
 - Holding a key down plays one card, not several.
+- On a layout without Latin letters, such as Greek, the place of the key counts.
+- Settings has an on/off switch for the letters and numbers, saved and exported with the other settings.
 
-**Data and constraints**
+**Controller** (standard layout, Xbox names)
 
-- Reuse the existing tap handlers and the input lock that guards against double taps.
-- Single-key shortcuts can clash with screen readers and voice control, so Settings needs an on/off switch, saved and exported with the other settings.
+| Button | Does |
+|--------|------|
+| D-pad, left stick | Move to the nearest item in that direction; changes a focused slider |
+| Right stick | Scroll |
+| A / B | Select / cancel, close or go back |
+| X / Y / RB | Undo / deck view / flee |
+| Menu | Open or close the menu |
+
+- It works on every screen. The first press only shows where you are.
+- Ignored while the window is in the background, and when the browser doesn't know the controller's layout.
+
+**Both**
+
+- They press the buttons on the screen, so sounds, spoken messages, blocked moves, the tutorial and the double-tap lock work as for a tap.
+- The questions before restarting, abandoning or replacing a run are the game's own sheets, because a controller can't answer a browser dialog. Importing progress still uses one: it needs the browser's file picker anyway.
+- The help and the switch are hidden on touch screens until a controller is used.
+- A seed can't be typed with a controller.
 
 **Done when**
 
-- [ ] A whole run can be played with these keys alone.
-- [ ] Tests cover: blocked moves, empty places, open sheets, held keys, the off switch.
+- [x] A whole run can be played with these keys alone.
+- [x] Tests cover: blocked moves, empty places, open sheets, held keys, the off switch.
+- [ ] Tried with a real controller.
 
 ---
 

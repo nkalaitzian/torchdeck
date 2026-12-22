@@ -43,6 +43,10 @@ export function isNewPlayer(): boolean {
 export const offerTutorial = (): boolean => get('tutorial') === null;
 export function hideTutorial(): void { set('tutorial', 'done'); }
 
+/** Single-key shortcuts: on unless switched off, as they can get in the way of voice control. */
+export const loadKeys = (): boolean => get('keys') !== 'off';
+export function saveKeys(on: boolean): void { set('keys', on ? 'on' : 'off'); }
+
 export type TrackId = 'torch' | 'lute' | 'deep';
 export type MusicChoice = 'match' | TrackId | 'off';
 /** Volumes run from 0 to 100. */
@@ -153,7 +157,7 @@ export function dailyRecord(): { won: number; played: number } {
 export const bestFree = (code: string, hero: HeroId, twists: Twist[] = []) => loadBest(`free:${code}:${hero}${twistKey(twists)}`);
 export const bestHero = (hero: HeroId, twists: Twist[] = []) => loadBest(`hero:${hero}${twistKey(twists)}`);
 
-// Export and import: bests, days on time, theme and sound. The run in progress stays out.
+// Export and import: bests, days on time, theme, sound and the keyboard switch. The run in progress stays out.
 const APP = 'torchdeck';
 const VERSION = 1;
 const MAX_HEALTH = Math.max(...HERO_ORDER.map(id => HEROES[id].startHealth));
@@ -163,6 +167,7 @@ const FREE_KEY = new RegExp(`^(?:hero|free:[0-9A-HJKMNP-TV-Z]{8}):${HERO_KEY}$`)
 export interface Progress {
   theme: ThemeId | null;
   sound: Sound | null;
+  keys: boolean | null;
   bests: [string, RunResult][];
   onTime: string[];
   /** How many daily and Free Run results it holds, and how many bad entries were left out. */
@@ -176,7 +181,7 @@ export function exportProgress(): string {
   let keys: string[] = [];
   try { keys = Object.keys(localStorage).filter(k => k.startsWith(start)).map(k => k.slice(start.length)); } catch { /* nothing saved */ }
   const bests = Object.fromEntries(keys.toSorted().flatMap(k => { const r = loadBest(k); return r ? [[k, r]] : []; }));
-  return JSON.stringify({ app: APP, version: VERSION, theme: loadTheme(), sound: loadSound(), bests, onTime: onTimeDates() }, null, 2);
+  return JSON.stringify({ app: APP, version: VERSION, theme: loadTheme(), sound: loadSound(), keys: loadKeys(), bests, onTime: onTimeDates() }, null, 2);
 }
 
 function isDailyKey(key: string, today: string): boolean {
@@ -209,6 +214,7 @@ export function readProgress(text: string, today: string): Progress | string {
   return {
     theme: isTheme(f.theme) ? f.theme : null,
     sound: typeof f.sound === 'object' && f.sound !== null ? soundFrom(f.sound) : null,
+    keys: typeof f.keys === 'boolean' ? f.keys : null,
     bests,
     onTime: Array.isArray(f.onTime) ? f.onTime.filter(d => bests.some(([key]) => key === `daily:${d}`)) : [],
     daily: count('daily:'),
@@ -222,6 +228,7 @@ export function importProgress(p: Progress): { added: number; better: number } |
   const writes: [string, string][] = [['ontime', JSON.stringify([...new Set([...onTimeDates(), ...p.onTime])])]];
   if (p.theme) writes.push(['theme', p.theme]);
   if (p.sound) writes.push(['sound', JSON.stringify(p.sound)]);
+  if (p.keys !== null) writes.push(['keys', p.keys ? 'on' : 'off']);
   let added = 0;
   let improved = 0;
   for (const [key, r] of p.bests) {
