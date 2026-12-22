@@ -31,6 +31,14 @@ export function loadTheme(): ThemeId {
 const isTheme = (t: unknown): t is ThemeId => THEMES.includes(t as ThemeId);
 export function saveTheme(t: ThemeId): void { set('theme', t); }
 
+/** The newest release the player has seen on the What's new page. */
+export const seenVersion = (): string | null => get('seen');
+export function saveSeen(version: string): void { set('seen', version); }
+/** Nothing saved yet, or nothing can be. */
+export function isNewPlayer(): boolean {
+  try { return !Object.keys(localStorage).some(k => k.startsWith(P)); } catch { return true; }
+}
+
 export type TrackId = 'torch' | 'lute' | 'deep';
 export type MusicChoice = 'match' | TrackId | 'off';
 /** Volumes run from 0 to 100. */

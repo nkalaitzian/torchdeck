@@ -2,6 +2,7 @@ name: CI
 
 on:
   push:
+    branches: ['**'] # not tags: their commit was already checked
   pull_request:
 
 permissions:

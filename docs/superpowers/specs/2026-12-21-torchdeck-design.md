@@ -123,7 +123,7 @@ Every run, daily or free, has a **seed**: a code that fully decides the deck ord
 
 ## Screens
 
-1. **Home:** title, Daily card (number, today's hero, your best, daily streak and win record), Free Run card, Past Dailies card (greyed "Opens tomorrow" on launch day), How to play, theme switcher (3 dots).
+1. **Home:** title, Daily card (number, today's hero, your best, daily streak and win record), Free Run card, Past Dailies card (greyed "Opens tomorrow" on launch day), How to play, About, What's new (highlighted with a number while there is something unread, see [its design](2026-12-22-whats-new-design.md)), theme switcher (3 dots).
 2. **Hero pick:** 8 hero tiles, each with its ability and an Easy, Medium or Hard label. Daily: only the day's hero is active, others greyed. Free: any, with your best for each hero (following the twist switches), plus two twist switches and a seed field ("Seed (optional)", blank for random); an invalid-looking entry is accepted and hashed, never rejected.
 3. **Dungeon:** seed code in the header (tap to copy), health bar with number, cards left, hero and ability charges, 2×2 room grid, equipped weapon with its limit, Undo button (shown only after the first card of a room), Flee button (greyed when not allowed; the reason floats above it for a moment after a flee and on every blocked tap). Cards keep their place in the grid: a played card leaves a gap, and new cards fill the gaps around the leftover. New cards drop in when a room is cleared and rush in from the side after a flee.
 4. **End:** victory or death, score, best, seed with Copy seed, Share, Play again (same seed), New run, Home.
