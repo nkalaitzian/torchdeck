@@ -56,6 +56,17 @@ interface Node {
 export function solve(start: GameState, budget: number): Move[] | null {
   if (start.status !== 'playing') return null;
   const hero = HEROES[start.hero];
+  // Extra flee options explode the search. Any line that flees by the normal rules is legal for the Rogue
+  // too, so look for one of those first, then search with the full rules.
+  if (hero.fleeAfterOne || hero.maxFleeStreak > 1) {
+    const plain = search(start, budget, { fleeAfterOne: false, maxFleeStreak: 1 });
+    if (plain) return plain;
+  }
+  return search(start, budget, hero);
+}
+
+function search(start: GameState, budget: number, fleeRules: { fleeAfterOne: boolean; maxFleeStreak: number }): Move[] | null {
+  const hero = HEROES[start.hero];
   const max = start.maxHealth;
   // Same state with this much health or less is already known to lose.
   const deadAt = new Map<string, number>();
@@ -107,7 +118,7 @@ export function solve(start: GameState, budget: number): Move[] | null {
       if (n.weapon > 0 && (c.value < n.lastKill || (hero.weaponHitsEqual && c.value === n.lastKill))) add(i, 'weapon');
       add(i, 'bare');
     });
-    if (hero.canFlee && !n.finalRoom && n.fleeStreak < hero.maxFleeStreak && n.resolved <= (hero.fleeAfterOne ? 1 : 0)) {
+    if (hero.canFlee && !n.finalRoom && n.fleeStreak < fleeRules.maxFleeStreak && n.resolved <= (fleeRules.fleeAfterOne ? 1 : 0)) {
       out.push([{ flee: true }, deal({ ...n, deck: [...n.deck, ...n.room], room: [], fleeStreak: n.fleeStreak + 1 })]);
     }
     // Most health first; a win beats everything.
@@ -115,7 +126,7 @@ export function solve(start: GameState, budget: number): Move[] | null {
     return out.toSorted((a, b) => score(b[1]) - score(a[1]));
   }
 
-  function search(n: Node): boolean | null {
+  function dfs(n: Node): boolean | null {
     if (++steps > budget) return null;
     const k = key(n);
     if ((deadAt.get(k) ?? 0) >= n.health) return false;
@@ -123,7 +134,7 @@ export function solve(start: GameState, budget: number): Move[] | null {
     for (const [m, r] of moves(n)) {
       path.push(m);
       if (r === 'won') return true;
-      const found = search(r);
+      const found = dfs(r);
       if (found) return true;
       if (found === null) unknown = true;
       path.pop();
@@ -139,5 +150,5 @@ export function solve(start: GameState, budget: number): Move[] | null {
     fireballs: start.fireballs, potionUsed: start.potionUsedInRoom, resolved: start.resolvedInRoom,
     fleeStreak: start.fleeStreak, fought: start.foughtInRoom, finalRoom: start.finalRoom, room: start.room, deck: start.deck,
   };
-  return search(root) ? path : null;
+  return dfs(root) ? path : null;
 }
