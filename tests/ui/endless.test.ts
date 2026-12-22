@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { newGame, type GameState } from '../../src/rules/game';
 import { parseSeedInput } from '../../src/rules/seed';
-import { bestEndless } from '../../src/storage';
+import { bestEndless, saveRun } from '../../src/storage';
 import { getState, go, restartRun, setState } from '../../src/ui/app';
 
 const root = () => document.getElementById('app')!;
@@ -93,4 +93,28 @@ test('Play again after a death does not count the dead run twice or lose it', ()
   setState(endless({ status: 'dead', rooms: 3 }));
   restartRun();
   expect(getState()!.mode).toBe('endless');
+});
+
+test('the armor upgrade is called armor in the fight choice', () => {
+  show({ upgrades: { health: 0, flee: 0, armor: 1 }, room: [{ id: 'C9', suit: 'C', rank: 9, value: 9, kind: 'monster' }], slots: [0],
+    weapon: { card: { id: 'D5', suit: 'D', rank: 5, value: 5, kind: 'weapon' }, lastKill: null, kills: 0 } });
+  vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 1000);
+  root().querySelector<HTMLButtonElement>('[data-id=C9]')!.click();
+  expect(root().querySelector('.chooser [data-how=bare]')!.textContent).toContain('armor −1');
+  expect(root().querySelector('.chooser')!.textContent).not.toContain('shield');
+});
+test('a tab with no run of its own still asks, and keeps the rooms another tab saved', () => {
+  go({ name: 'pick', mode: 'free' });
+  saveRun(endless({ rooms: 12 })); // the other tab
+  vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 1000);
+  button('Enter the dungeon').click();
+  expect(asked()).toContain("You're in room 13.");
+  yes();
+  expect(bestEndless('knight')!.cleared).toBe(36);
+});
+test('Restart in a stale tab keeps the rooms of the newer saved run', () => {
+  show({ rooms: 2 });
+  saveRun(endless({ rooms: 9 }));
+  restartRun();
+  expect(bestEndless('knight')!.cleared).toBe(27);
 });

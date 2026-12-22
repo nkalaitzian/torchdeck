@@ -23,3 +23,9 @@ test('How to play explains Endless', () => {
   expect([...root.querySelectorAll('h2')].map(h => h.textContent)).toContain('Endless');
   expect(root.textContent).toContain('your score is the rooms you cleared');
 });
+test('Endless: the upgrade is named before the shuffle, as it happens', () => {
+  const root = document.getElementById('app')!;
+  render(root);
+  expect(root.textContent!.indexOf('pick an upgrade')).toBeGreaterThan(-1);
+  expect(root.textContent!.indexOf('pick an upgrade')).toBeLessThan(root.textContent!.indexOf('deck is shuffled again'));
+});

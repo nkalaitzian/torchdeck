@@ -202,7 +202,7 @@ function chooser(s: GameState, i: number, rerender: () => void): HTMLElement {
   // The engine's own number, so the label always matches the hit.
   const take = (how: How, unshielded: number) => {
     const damage = resolve(s, i, how).stats.damageTaken - s.stats.damageTaken;
-    return `(take ${damage}${damage < unshielded ? `, shield −${unshielded - damage}` : ''})`;
+    return `(take ${damage}${damage < unshielded ? `, ${s.mode === 'endless' ? 'armor' : 'shield'} −${unshielded - damage}` : ''})`;
   };
   return h('div', { class: 'panel chooser', role: 'group', 'aria-label': `Fight ${cardName(c)}` },
     o.weapon && h('button', { class: 'btn primary', 'data-how': 'weapon', onclick: pick('weapon') },

@@ -159,9 +159,12 @@ export function recordResult(s: GameState): FeatId[] {
   return FEATS.map(f => f.id).filter(id => earned.has(id) && !before.includes(id));
 }
 
-/** Keeps the rooms of an Endless run that is being left (restarted, abandoned or replaced). No feats: those need it to end. */
+/** Keeps the rooms of an Endless run that is being left (restarted, abandoned or replaced). No feats: those need it to end.
+ * Also the saved run's: in a second tab it may be another run than `s`, and it is about to be overwritten. */
 export function keepEndlessScore(s: GameState | null): void {
-  if (s?.mode === 'endless' && s.status === 'playing' && s.rooms > 0) offerBest(`endless:${s.hero}`, resultOf(s));
+  for (const run of [s, loadRun()]) {
+    if (run?.mode === 'endless' && run.status === 'playing' && run.rooms > 0) offerBest(`endless:${run.hero}`, resultOf(run));
+  }
 }
 
 export const bestEndless = (hero: HeroId) => loadBest(`endless:${hero}`);

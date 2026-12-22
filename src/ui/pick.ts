@@ -5,7 +5,7 @@ import { newGame } from '../rules/game';
 import { HEROES, HERO_ORDER, type HeroId } from '../rules/heroes';
 import { formatCode, parseSeedInput, randomCode } from '../rules/seed';
 import { TWISTS, TWIST_ORDER } from '../rules/twists';
-import { bestDaily, bestEndless, bestHero, keepEndlessScore } from '../storage';
+import { bestDaily, bestEndless, bestHero, keepEndlessScore, loadRun } from '../storage';
 import { currentScreen, getState, go, setState } from './app';
 import { good, heroClass } from './accent';
 import { h } from './dom';
@@ -81,7 +81,7 @@ export function render(root: HTMLElement): void {
   });
 
   const enter = (e: Event) => {
-    const old = getState();
+    const old = loadRun() ?? getState(); // the saved one first: another tab may have started it
     if (old?.status !== 'playing') return begin();
     ask(e.currentTarget as HTMLElement, old.mode === 'endless' ? `Replace your Endless run? You're in room ${old.rooms + 1}.${keptText(old.rooms)}`
       : "Replace your saved run? It won't count toward your bests.", 'Replace it', begin);
