@@ -7,7 +7,7 @@ import { go, setState, setTheme } from '../../src/ui/app';
 const root = () => document.getElementById('app')!;
 const sheet = () => root().querySelector<HTMLElement>('.settings');
 const button = (text: string) => [...root().querySelectorAll<HTMLButtonElement>('button')].find(b => b.textContent === text)!;
-const gear = () => root().querySelector<HTMLButtonElement>('button[aria-label="Settings"]')!;
+const entry = () => [...root().querySelectorAll<HTMLButtonElement>('.home .mode')].find(b => b.textContent!.includes('Settings'))!;
 const radio = (value: string) => sheet()!.querySelector<HTMLInputElement>(`input[value="${value}"]`)!;
 const slider = (i: number) => sheet()!.querySelectorAll<HTMLInputElement>('input[type="range"]')[i];
 const escape = () => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
@@ -22,8 +22,9 @@ beforeEach(() => {
 });
 afterEach(() => { vi.restoreAllMocks(); });
 
-test('the gear on Home opens Settings on the current choice', () => {
-  gear().click();
+test('Settings comes right after Past Dailies on Home and opens on the current choice', () => {
+  expect(entry().previousElementSibling!.textContent).toContain('Past Dailies');
+  entry().click();
   expect(sheet()!.getAttribute('role')).toBe('dialog');
   expect(document.activeElement).toBe(radio('match'));
   expect(radio('match').checked).toBe(true);
@@ -34,12 +35,12 @@ test('the gear on Home opens Settings on the current choice', () => {
 });
 test("the match row names the current theme's track", () => {
   setTheme('parchment');
-  gear().click();
+  entry().click();
   expect(sheet()!.textContent).toContain('Match theme · Old lute');
 });
 test('changes are saved at once, and releasing the effects slider plays a sample', () => {
   const play = vi.spyOn(audio, 'playEffect');
-  gear().click();
+  entry().click();
   radio('deep').click();
   expect(loadSound().music).toBe('deep');
   slider(0).value = '15';
@@ -55,11 +56,11 @@ test('changes are saved at once, and releasing the effects slider plays a sample
 test('Done, Escape and a tap outside close it and return focus', () => {
   const ways = [() => button('Done').click(), escape, () => root().querySelector<HTMLElement>('.menu-backdrop')!.click()];
   for (const close of ways) {
-    gear().click();
+    entry().click();
     expect(sheet()).toBeTruthy();
     close();
     expect(sheet()).toBeNull();
-    expect(document.activeElement).toBe(gear());
+    expect(document.activeElement).toBe(entry());
     expect(root().querySelector('.home')!.hasAttribute('inert')).toBe(false);
   }
 });
@@ -81,7 +82,7 @@ test('the second press of a double tap cannot move a slider or take the focus', 
     return e.defaultPrevented;
   };
   vi.useFakeTimers();
-  gear().click();
+  entry().click();
   for (const el of [slider(0), root().querySelector('.menu-backdrop')!]) {
     expect(press(el, 'mousedown')).toBe(true);
     expect(press(el, 'touchstart')).toBe(true);

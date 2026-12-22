@@ -3,10 +3,8 @@ import type { RunResult } from '../rules/score';
 import { bestDaily, loadTheme, type ThemeId } from '../storage';
 import { getState, go, setTheme } from './app';
 import { cardsLeft, good, heroName } from './accent';
-import { h, icon } from './dom';
+import { h } from './dom';
 import { openSettings } from './settings';
-
-const GEAR_PATH = 'M19.14 12.94a7.07 7.07 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.47.41l-.36 2.54a7.2 7.2 0 0 0-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58a7.5 7.5 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54a7 7 0 0 0 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.61zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z';
 
 const THEMES: { id: ThemeId; label: string; logo: string }[] = [
   { id: 'parchment', label: 'Parchment', logo: 'lockup-stacked-char.svg' },
@@ -42,10 +40,12 @@ export function render(root: HTMLElement): void {
   const theme = loadTheme();
   const hasPast = dailyNumber(key) > 1;
 
-  const gear = h('button', { class: 'menu-btn gear', 'aria-label': 'Settings', onclick: () => openSettings(gear) }, icon(GEAR_PATH));
+  const settings = h('button', { class: 'panel mode', onclick: () => openSettings(settings) },
+    h('b', {}, h('span', { 'aria-hidden': 'true' }, '⚙ '), 'Settings'),
+    h('span', {}, 'Music and sound effects'),
+  );
 
   root.append(h('main', { class: 'screen home' },
-    gear,
     h('header', { class: 'title' },
       h('img', { class: 'logo', src: themeLogo(), alt: 'Torchdeck', width: 200, height: 129 }),
       h('p', { class: 'sub' }, 'a solo card dungeon'),
@@ -64,6 +64,7 @@ export function render(root: HTMLElement): void {
       h('b', {}, h('span', { 'aria-hidden': 'true' }, '📅 '), 'Past Dailies'),
       h('span', {}, hasPast ? 'Replay any earlier day' : 'Opens tomorrow: replay any earlier day'),
     ),
+    settings,
     h('div', { class: 'spacer' }),
     h('footer', { class: 'home-foot' },
       h('span', {},

@@ -122,7 +122,7 @@ Every run, daily or free, has a **seed**: a code that fully decides the deck ord
 4. **End:** victory or death, score, best, seed with Copy seed, Share, Play again (same seed), New run, Home.
 5. **How to play:** rules above in plain words, plus the credit line.
 6. **Past Dailies:** one month at a time, weeks starting on Monday, with previous and next buttons that stop at the launch month and yesterday's month. A played day shows its best: health left after a win, cards cleared (`31/44`) after a fall. Days that can't be replayed are greyed. Tapping a day opens the hero pick with that day's number, date, code, best and locked hero (an 8-character code doesn't fit a 45 px calendar cell). Back, and New run on the end screen, return to that day's month.
-7. **Settings:** a sheet over Home (gear, top right) or the pause menu: music choice and two volumes. See the [sound and music design](2026-12-22-sound-and-music-design.md).
+7. **Settings:** a sheet over Home (the row under Past Dailies) or the pause menu: music choice and two volumes. See the [sound and music design](2026-12-22-sound-and-music-design.md).
 
 Approved mockups (source HTML next to each image in `docs/mockups/`):
 
