@@ -17,6 +17,10 @@ let pulse: 'hurt' | 'heal' | null = null;
 // Where keyboard focus goes after the next redraw, so it never drops to the top of the page.
 let focusTarget: { slot: number } | 'chooser' | 'menu' | 'menu-button' | null = null;
 let menuOpen = false;
+// How the room just changed: plays that entrance on the next redraw only.
+let entrance: 'dealt' | 'fled' | null = null;
+const NOTICE_MS = 2500;
+let noticeTimer = 0;
 
 /** What just happened, in words, for the live region. */
 function describe(s: GameState, next: GameState, c: Card, how: How): string {
@@ -36,6 +40,15 @@ function weaponText(s: GameState): string {
   return `⚔ ${cardName(card)} ${card.value} · ${limit}`;
 }
 
+/** Floats the reason above the Flee button for a moment; a repeat tap starts it over. */
+function fleeNotice(root: HTMLElement, reason: string): void {
+  clearTimeout(noticeTimer);
+  root.querySelector('.flee-notice')?.remove();
+  const el = h('div', { class: 'flee-notice', 'aria-hidden': 'true' }, reason); // spoken through announce()
+  root.querySelector('.dungeon .row')!.append(el);
+  noticeTimer = window.setTimeout(() => el.remove(), NOTICE_MS);
+}
+
 function cardButton(c: Card, i: number, s: GameState, rerender: () => void): HTMLButtonElement {
   return h('button', {
     class: `card ${KIND_CLASS[c.kind]}`,
@@ -50,6 +63,7 @@ function act(s: GameState, i: number, how: How, rerender: () => void): void {
   const next = resolve(s, i, how);
   chooserFor = null;
   pulse = next.health < s.health ? 'hurt' : next.health > s.health ? 'heal' : null;
+  if (next.resolvedInRoom === 0) entrance = 'dealt';
   focusTarget = { slot: i };
   announce(describe(s, next, s.room[i], how));
   setState(next); // an ended run switches to the end screen inside setState
@@ -90,6 +104,7 @@ export function render(root: HTMLElement): void {
   pulse = null;
   focusTarget = null;
   menuOpen = false;
+  entrance = null;
   draw(root, s);
 }
 
@@ -132,6 +147,8 @@ function draw(root: HTMLElement, s: GameState): void {
       (slots[Math.min(target.slot, slots.length - 1)] ?? root.querySelector<HTMLButtonElement>('.flee'))?.focus();
     }
   };
+  const enter = entrance;
+  entrance = null;
   const hero = HEROES[s.hero];
   const fleeCheck = canFlee(s);
   const health = Math.max(0, s.health);
@@ -153,22 +170,31 @@ function draw(root: HTMLElement, s: GameState): void {
       'aria-valuemin': 0, 'aria-valuemax': s.maxHealth, 'aria-valuenow': health,
     }, h('i', { style: `width:${pct}%` })),
     h('p', { class: 'meta' }, good(`${health} / ${s.maxHealth}`), ' health · ', cardsLeft(s.deck.length + s.room.length)),
-    h('div', { class: 'room' }, ...s.room.map((c, i) => cardButton(c, i, s, rerender))),
+    h('div', { class: enter ? `room ${enter}` : 'room' }, ...s.room.map((c, i) => cardButton(c, i, s, rerender))),
     chooserFor !== null ? chooser(s, chooserFor, rerender) : null,
     h('div', { class: 'row' },
       h('div', { class: 'wpn' }, weaponText(s)),
       h('button', {
-        class: 'btn flee', disabled: !fleeCheck.ok,
+        // Not `disabled`: a blocked tap must still land, to say why.
+        class: 'btn flee', 'aria-disabled': fleeCheck.ok ? undefined : 'true',
         'aria-describedby': fleeCheck.ok ? undefined : 'flee-reason',
         onclick: () => {
-          chooserFor = null; pulse = null; focusTarget = { slot: 0 };
-          setState(flee(s));
-          announce('Fled. New room.');
+          if (!fleeCheck.ok) {
+            announce(fleeCheck.reason!);
+            fleeNotice(root, fleeCheck.reason!);
+            return;
+          }
+          chooserFor = null; pulse = null; focusTarget = { slot: 0 }; entrance = 'fled';
+          const next = flee(s);
+          const { reason } = canFlee(next);
+          setState(next);
+          announce(`Fled. New room.${reason ? ` ${reason}.` : ''}`);
           rerender();
+          if (reason) fleeNotice(root, reason);
         },
       }, 'Flee'),
     ),
-    fleeCheck.ok ? null : h('p', { id: 'flee-reason', class: 'flee-reason' }, fleeCheck.reason!),
+    fleeCheck.ok ? null : h('p', { id: 'flee-reason', class: 'sr-only' }, fleeCheck.reason!),
     menuOpen ? menu(rerender) : null,
   ));
 }

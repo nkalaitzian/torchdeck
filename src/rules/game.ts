@@ -87,7 +87,7 @@ export function newGame(opts: { mode: Mode; code: string; hero: HeroId; dateKey?
 export function canFlee(s: GameState): { ok: boolean; reason?: string } {
   if (!HEROES[s.hero].canFlee) return { ok: false, reason: 'Barbarians never flee' };
   if (s.finalRoom) return { ok: false, reason: 'Last room' };
-  if (s.fledLastRoom) return { ok: false, reason: 'Already fled last room' };
+  if (s.fledLastRoom) return { ok: false, reason: 'You fled! Clear this room to flee again' };
   if (s.resolvedInRoom > 0) return { ok: false, reason: 'Room already started' };
   return { ok: true };
 }
