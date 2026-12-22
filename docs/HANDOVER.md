@@ -33,6 +33,7 @@ The owner chose **native execution** for plans: one AI implements every task in 
 
 - **Seeds are permanent and dailies are proven winnable.** The rule is in [AGENTS.md](../AGENTS.md), the reasons in the [winnable-dailies design](superpowers/specs/2026-12-22-winnable-dailies-design.md). Snapshot tests pin the seed contract; the winning lines are in `tests/fixtures/daily-solutions.json`, replayed by `npm test`.
 - **Free Run with a daily's code never counts toward that daily's best.**
+- **Offline cache:** the build names it after a hash of the shipped files (`scripts/stamp-sw.ts`), so never bump `CACHE` by hand. Opening the page waits 3 seconds for the network, then uses the saved copy. Only the install step saves the page, always with its own JS and CSS.
 - **`LAUNCH_DATE`** in `src/rules/daily.ts` is `2026-12-22` (owner's choice): Daily #1 is 22 December 2026.
 
 ## Later features (not in this version)
@@ -45,8 +46,6 @@ The owner chose **native execution** for plans: one AI implements every task in 
 ### Deferred fixes (from the final reviews; checked against the code 2026-12-22)
 
 Players could notice:
-- Offline: opening the page waits on the network with no timeout on a bad connection (`public/sw.js`).
-- Offline: old JS/CSS and logos stay cached until `CACHE` is bumped by hand (`public/sw.js`).
 - Copying the seed twice in the dungeon may not be announced again to screen readers (`src/ui/announce.ts` sets the same text).
 
 Code upkeep:
