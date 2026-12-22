@@ -38,6 +38,7 @@ This reverses a non-goal of the [winnable dailies design](2026-12-22-winnable-da
 ## Loading
 
 - The winning lines move from the test fixtures to `src/rules/daily-solutions.json` and ship as a separate file (119 KB, 23 KB compressed), fetched when the screen opens. The service worker already keeps any fetched file, so it then works offline until the next release.
+- **Close** also works while it loads, so a stalled connection never traps the player.
 - If it can't be loaded: "Couldn't load the winning run. Check your connection and try again.", with **Try again**.
 - The line is replayed through the real rules first. If there is none for the day, or a rules change broke it: "No winning run is available for this day."
 - Future answers become readable to anyone who opens the file. Accepted: they are already public on GitHub.
