@@ -15,6 +15,7 @@ export function render(root: HTMLElement): void {
       li('Each room shows 4 cards. Tap them one at a time.'),
       li('After you deal with 3, the fourth stays and the next room fills up around it.'),
       li('You can flee a room before touching any of its cards: all 4 go to the bottom of the deck. You can\'t flee two rooms in a row.'),
+      li('Undo takes back the first card you play in a room, so you can pick another or flee instead. It is gone once you play a second card.'),
       li('When the deck can\'t fill a room, the last cards form the final room, and you must deal with all of them.'),
     ),
     h('h2', {}, 'Cards'),

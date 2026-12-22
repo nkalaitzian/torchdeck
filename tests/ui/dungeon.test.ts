@@ -116,3 +116,18 @@ test('resolving the third card renders a new room of 4', () => {
   expect(cardButtons()).toHaveLength(4);
   expect(cardBtn('H5')).toBeTruthy();
 });
+test('Undo appears after the first card of a room only, and gives Flee back', () => {
+  show({ room: cards(['C9', 'H6', 'C3', 'C4']) });
+  expect(button('Undo')).toBeUndefined();
+  cardBtn('C9').click();
+  expect(getState()!.health).toBe(11);
+  expect(button('Flee')!.getAttribute('aria-disabled')).toBe('true');
+  button('Undo')!.click();
+  expect(getState()!.health).toBe(20);
+  expect(cardButtons().map(b => b.dataset.id)).toEqual(['C9', 'H6', 'C3', 'C4']);
+  expect(button('Undo')).toBeUndefined();
+  expect(button('Flee')!.hasAttribute('aria-disabled')).toBe(false);
+  cardBtn('C3').click();
+  cardBtn('C4').click();
+  expect(button('Undo')).toBeUndefined();
+});

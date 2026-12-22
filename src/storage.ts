@@ -31,14 +31,18 @@ export function saveTheme(t: ThemeId): void { set('theme', t); }
 export function saveRun(s: GameState): void { set('run', JSON.stringify(s)); }
 export function clearRun(): void { remove('run'); }
 
+function isRun(x: unknown): x is GameState {
+  const s = x as Partial<GameState> | null | undefined;
+  return typeof s === 'object' && s !== null && s.v === 1 &&
+    typeof s.code === 'string' && typeof s.hero === 'string' && Object.prototype.hasOwnProperty.call(HEROES, s.hero) &&
+    Array.isArray(s.room) && Array.isArray(s.deck) && typeof s.status === 'string';
+}
+
 /** The saved run, or null; anything unusable (bad JSON, old version, missing fields) is deleted. */
 export function loadRun(): GameState | null {
   if (get('run') === null) return null;
-  const s = getJson('run') as Partial<GameState> | null | undefined;
-  const ok = typeof s === 'object' && s !== null && s.v === 1 &&
-    typeof s.code === 'string' && typeof s.hero === 'string' && Object.prototype.hasOwnProperty.call(HEROES, s.hero) &&
-    Array.isArray(s.room) && Array.isArray(s.deck) && typeof s.status === 'string';
-  if (!ok) { clearRun(); return null; }
+  const s = getJson('run');
+  if (!isRun(s)) { clearRun(); return null; }
   // Runs saved before stats existed: fill the new fields with defaults.
   return {
     ...s,
@@ -48,7 +52,8 @@ export function loadRun(): GameState | null {
     fleeStreak: s.fleeStreak ?? ((s as { fledLastRoom?: boolean }).fledLastRoom ? 1 : 0),
     foughtInRoom: s.foughtInRoom ?? false,
     weapon: s.weapon ? { ...s.weapon, kills: s.weapon.kills ?? 0 } : null,
-  } as GameState;
+    undo: isRun(s.undo) ? s.undo : null,
+  };
 }
 
 function loadBest(key: string): RunResult | null {

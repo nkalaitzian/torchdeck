@@ -144,7 +144,7 @@ button:disabled { cursor: default; }
 .chooser small { font-weight: 400; font-size: 12px; opacity: 0.85; }
 .chooser .link { align-self: center; }
 
-.dungeon .row { position: relative; display: flex; gap: 8px; align-items: stretch; }
+.dungeon .row { position: relative; display: flex; gap: 8px; align-items: stretch; min-height: 56px; } /* fits two lines of weapon text, so Undo appearing never shifts the cards */
 .wpn {
   flex: 1; display: flex; align-items: center; padding: 8px 12px; font-size: 14px;
   background: var(--panel-bg); border: var(--panel-border); border-radius: 10px;
