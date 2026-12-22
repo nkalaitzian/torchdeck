@@ -1,6 +1,6 @@
 # Endless - design
 
-A third mode beside the Daily Dungeon and Free Run. Status: waiting for the owner's approval.
+A third mode beside the Daily Dungeon and Free Run. Status: approved by the owner on 2026-12-22, the feat included.
 
 ## Intent
 
@@ -113,7 +113,7 @@ Room 23 · shuffle after 3 rooms · Armor 2
 
 ## Feat
 
-**Bottomless** *(name proposed, the owner approves it)*: `Clear 30 rooms in one Endless run`. That is two decks' worth, as the owner suggested. In the simulation somewhat under half of the sloppy runs got that far. Of the others only Giant slayer can be earned here, and it must mean a real Ace, not a weaker monster grown to 14.
+**Bottomless** *(approved)*: `Clear 30 rooms in one Endless run`. That is two decks' worth, as the owner suggested. In the simulation somewhat under half of the sloppy runs got that far. Of the others only Giant slayer can be earned here, and it must mean a real Ace, not a weaker monster grown to 14.
 
 ## For the builder
 
