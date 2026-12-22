@@ -4,6 +4,10 @@ export interface Release { version: string; date: string; title: string; items: 
 
 export const RELEASES: Release[] = [
   {
+    version: '1.25', date: '2026-12-23', title: 'Link previews',
+    items: ['A shared link to the game now shows a title, a description and a picture.'],
+  },
+  {
     version: '1.24', date: '2026-12-23', title: 'Share where to play',
     items: ["The image you share after a run now shows the game's address at the bottom."],
   },
