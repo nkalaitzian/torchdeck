@@ -116,3 +116,5 @@ Measured on 150 random decks each (share the solver proved winnable, budget 1M):
 ## Difficulty labels (owner's request, 2026-12-22)
 
 Each pick-screen tile shows Easy, Medium or Hard, from the balance shares above: Easy 40% and up (Knight, Warlock), Medium 25–40% (Barbarian, Paladin, Mage), Hard below 25% (Rogue, Ranger, Cleric). Rogue and Ranger are measured as a plain hero by the solver (it sees every card and rarely needs the extra flees), so their label may overstate them for people.
+
+The Barbarian is Easy since [Rage](2026-12-22-barbarian-rage-design.md): 63% of decks winnable, measured with a smaller solver budget (250,000 steps) than the shares above.

@@ -1,5 +1,7 @@
 # Barbarian's Rage - implementation plan
 
+**Status: done.** History only: do not execute it. The code and specs win where they differ.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (the owner's standing choice is native execution, see the handover). Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Once per run, in every mode, the Barbarian can beat any monster without damage.

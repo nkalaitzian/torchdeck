@@ -512,6 +512,7 @@ First set, all visible from the start:
 
 - Flee and Armor already exist as hero numbers (`maxFleeStreak`, `firstFightReduction`), but the engine reads them from the hero. In this mode it must read them from the run, which also has to save the pile, rooms cleared and upgrades.
 - The first deck is the seed's normal deck. Each later shuffle needs a fixed order derived from the seed and the shuffle's number. This adds to the seed contract without changing it, and is permanent once shipped: pin it with tests.
+- Rage reaches monsters up to 14 (`fireballMax` in `heroes.ts`): lift that limit here, since monsters grow past it.
 - A monster's strength is no longer fixed by its card: the card face, the fight and the deck view must all show the grown number, which goes past 14.
 - Two players with the same seed start alike, but their decks differ after the first shuffle, because they cleared different cards.
 - The engine treats an empty deck as the last room, so the shuffle must come before the deck runs dry. After 5 rooms 15 cards are out, so there is room to spare.

@@ -81,7 +81,7 @@ Each card shows its value, suit glyph and a themed name (e.g. ♣9 "Goblin", ♦
 | Knight | 20 | **Steadfast:** a weapon may also hit a monster *equal* to its last kill |
 | Cleric | 20 | **Blessing:** the second potion in a room heals half its value, rounded down. A third does nothing |
 | Mage | 20 | **Fireball, 2 per run:** destroy one monster of value 7 or lower, no damage. Counts as resolving that card; does not touch the weapon |
-| Barbarian | 26 | **Unbowed:** can never flee |
+| Barbarian | 26 | **Unbowed:** can never flee. **Rage, 1 per run:** beat any monster, no damage. Does not touch the weapon |
 | Paladin | 20 | **Aegis:** the first monster fought in each room deals 1 less damage |
 | Rogue | 20 | **Slippery:** may flee after playing one card of a room, and two rooms in a row (not three) |
 | Ranger | 20 | **Scout:** always sees the next card of the deck |
