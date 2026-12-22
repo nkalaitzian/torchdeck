@@ -484,6 +484,8 @@ First set, all visible from the start:
 
 ## 14. Endless
 
+**In design since 2026-12-22:** see the [Endless design](superpowers/specs/2026-12-22-endless-design.md), which wins where the two differ.
+
 **Why:** one run that lasts as long as you do, and grows stronger along the way.
 
 **What the player sees:** a new mode, chosen over the [Gauntlet](#10-gauntlet). The deck never runs out: cards you clear go back into it. The point is to get through as many rooms as possible. Every few rooms you pick an upgrade.
