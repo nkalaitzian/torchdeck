@@ -15,22 +15,25 @@ import * as howto from './howto';
 import { installInputLock, lockInput } from './inputlock';
 import * as past from './past';
 import * as pick from './pick';
+import { completeTutorial, newTutorial, renderReady } from './tutorial';
 import * as whatsnew from './whatsnew';
 
 /** `from: 'dungeon'` sends Back to the paused run instead of Home. A pick's `dateKey` is a past daily; its
  * `seed`, `hero` and `twists` come from a challenge link. `month` is YYYY-MM. */
-export type Screen = { name: 'home'; message?: string } | { name: 'whatsnew' } | { name: 'howto' | 'about'; from?: 'dungeon' } | { name: 'pick'; mode: Mode; dateKey?: string; seed?: string; hero?: HeroId; twists?: Twist[] } | { name: 'past'; month?: string } | { name: 'dungeon' } | { name: 'end' };
+export type Screen = { name: 'home'; message?: string } | { name: 'whatsnew' } | { name: 'howto' | 'about'; from?: 'dungeon' } | { name: 'pick'; mode: Mode; dateKey?: string; seed?: string; hero?: HeroId; twists?: Twist[] } | { name: 'past'; month?: string } | { name: 'dungeon' | 'end' | 'tutorial' | 'ready' };
 
 type Render = (root: HTMLElement) => void;
 const screens: Record<Screen['name'], Render> = {
-  home: home.render, howto: howto.render, about: about.render, whatsnew: whatsnew.render, pick: pick.render, past: past.render, dungeon: dungeon.render, end: end.render,
+  home: home.render, howto: howto.render, about: about.render, whatsnew: whatsnew.render, pick: pick.render, past: past.render, dungeon: dungeon.render, end: end.render, tutorial: dungeon.render, ready: renderReady,
 };
 
 let current: Screen = { name: 'home' };
 let state: GameState | null = null;
+/** The tutorial's own run, never saved, so the player's run and bests stay as they are. */
+let lesson: GameState | null = null;
 
 export const currentScreen = (): Screen => current;
-export const getState = (): GameState | null => state;
+export const getState = (): GameState | null => current.name === 'tutorial' ? lesson : state;
 /** Back from How to play or About: to the paused run if that is where they were opened. */
 export const back = (): void => go('from' in current && current.from === 'dungeon' ? { name: 'dungeon' } : { name: 'home' });
 
@@ -45,6 +48,11 @@ export function go(screen: Screen): void {
 
 /** Every state change is saved; a run that just ended records its result and shows the end screen. */
 export function setState(s: GameState | null): void {
+  if (current.name === 'tutorial') {
+    lesson = s;
+    if (s?.status === 'won') { completeTutorial(); go({ name: 'ready' }); }
+    return;
+  }
   const wasPlaying = state?.status === 'playing';
   state = s;
   if (!s) { clearRun(); return; }
@@ -61,6 +69,12 @@ export function restartRun(): void {
   setState(newGame({ mode: s.mode, code: s.code, hero: s.hero, dateKey: s.dateKey ?? undefined, onTime: s.dateKey === localDateKey(new Date()), twists: s.twists }));
   playEffect('deal');
   go({ name: 'dungeon' });
+}
+
+export function startTutorial(): void {
+  lesson = newTutorial();
+  playEffect('deal');
+  go({ name: 'tutorial' });
 }
 
 export function applyTheme(t: ThemeId): void {

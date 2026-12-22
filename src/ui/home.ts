@@ -1,8 +1,8 @@
 import { dailyHero, dailyNumber, localDateKey } from '../rules/daily';
 import type { RunResult } from '../rules/score';
-import { bestDaily, dailyRecord, dailyStreak, loadTheme, type ThemeId } from '../storage';
+import { bestDaily, dailyRecord, dailyStreak, loadTheme, offerTutorial, type ThemeId } from '../storage';
 import { twistText } from '../rules/twists';
-import { currentScreen, getState, go, setTheme } from './app';
+import { currentScreen, getState, go, setTheme, startTutorial } from './app';
 import { cardsLeft, good, heroName } from './accent';
 import { h } from './dom';
 import { openSettings } from './settings';
@@ -72,6 +72,10 @@ export function render(root: HTMLElement): void {
     ),
     message ? h('p', { class: 'panel notice' }, message) : null, // spoken through announce()
     continueCard(),
+    offerTutorial() && h('button', { class: 'panel mode learn', onclick: startTutorial },
+      h('b', {}, h('span', { 'aria-hidden': 'true' }, '🎓 '), 'Learn to play'),
+      h('span', {}, 'A guided mini dungeon · 11 cards'),
+    ),
     h('button', { class: 'panel mode', onclick: () => go({ name: 'pick', mode: 'daily' }) },
       h('b', {}, h('span', { 'aria-hidden': 'true' }, '☀ '), `Daily Dungeon #${dailyNumber(key)}`),
       h('span', {}, "Today's deck · today's hero: ", heroName(dailyHero(key))),
