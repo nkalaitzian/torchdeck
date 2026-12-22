@@ -7,7 +7,7 @@ Agents load this via `AGENTS.md` / `CLAUDE.md` at the repo root. Read this first
 A solo card dungeon crawler for the browser and phones, built as a fun weekend project. Rooms of four cards, flee, one potion per room, a weapon that weakens; eight heroes (Knight, Cleric, Mage, Barbarian, Paladin, Rogue, Ranger, Warlock) each bending one rule; a Daily Dungeon (same deck and hero for everyone each day) and a seeded Free Run; three visual themes. TypeScript + Vite, plain DOM and CSS, static site, no server.
 
 - Local: `D:\Development\torchdeck`
-- GitHub (private): https://github.com/nkalaitzian/torchdeck - all work goes directly on `main`.
+- GitHub (public): https://github.com/nkalaitzian/torchdeck - all work goes directly on `main`.
 
 ## Read in this order
 
