@@ -1,6 +1,7 @@
 /* Theme tokens. Values from the spec's colour table and docs/mockups/themes.html. */
 :root,
 [data-theme='torchlit'] {
+  --scheme: dark;
   --bg: radial-gradient(circle at 50% 30%, #3a2614 0%, #120c08 70%);
   --bg-solid: #120c08;
   --text: #f3dcb0;
@@ -27,6 +28,7 @@
 }
 
 [data-theme='parchment'] {
+  --scheme: light;
   --bg: #efe2c4;
   --bg-solid: #efe2c4;
   --text: #3b2a17;
@@ -53,6 +55,7 @@
 }
 
 [data-theme='flat'] {
+  --scheme: dark;
   --bg: #1f2433;
   --bg-solid: #1f2433;
   --text: #ffffff;

@@ -16,7 +16,7 @@ Small change to the approved Torchdeck design (`2026-12-21-torchdeck-design.md`,
 ## Non-goals
 
 - An always-on footer (rejected by the owner as too on the nose).
-- Settings in the menu (theme stays on Home).
+- Theme in the menu (it stays on Home). (Updated 2026-12-22: the menu has a Settings link, for sound only.)
 
 ## Anti-goals
 

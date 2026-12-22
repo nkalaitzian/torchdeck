@@ -12,6 +12,7 @@ The original build and every plan so far are done. Open only the row you need; p
 | Seeds or daily decks | [winnable dailies](docs/superpowers/specs/2026-12-22-winnable-dailies-design.md), [seed.ts](src/rules/seed.ts), [daily.ts](src/rules/daily.ts), [the generator](scripts/dailies.ts) |
 | Change a screen | [design](docs/superpowers/specs/2026-12-21-torchdeck-design.md) (Screens), its file in [src/ui](src/ui/); also [end screen](docs/superpowers/specs/2026-12-21-end-screen-stats-design.md) or [menu and About](docs/superpowers/specs/2026-12-22-game-menu-about-design.md) |
 | Themes, logo, icons | [brand kit](docs/brand/README.md), [themes.css](src/styles/themes.css), [mockups](docs/mockups/) |
+| Music, effects, sound settings | [sound and music](docs/superpowers/specs/2026-12-22-sound-and-music-design.md), [audio.ts](src/audio.ts), [settings.ts](src/ui/settings.ts) |
 | Saved runs and bests | [storage.ts](src/storage.ts) |
 | Offline and install | [sw.js](public/sw.js), [its cache version](scripts/stamp-sw.ts), [its test](tests/sw.test.ts) |
 | Add a feature | [design](docs/superpowers/specs/2026-12-21-torchdeck-design.md), then a new spec in [specs](docs/superpowers/specs/) and a plan in [plans](docs/superpowers/plans/) |
