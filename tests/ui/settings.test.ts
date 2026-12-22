@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import * as audio from '../../src/audio';
 import { newGame } from '../../src/rules/game';
-import { loadSound } from '../../src/storage';
+import { bestDaily, loadSound, loadTheme } from '../../src/storage';
 import { go, setState, setTheme } from '../../src/ui/app';
 
 const root = () => document.getElementById('app')!;
@@ -91,4 +91,66 @@ test('the second press of a double tap cannot move a slider or take the focus', 
   expect(press(slider(0), 'mousedown')).toBe(false);
   expect(press(slider(0), 'touchstart')).toBe(false);
   vi.useRealTimers();
+});
+
+describe('your progress', () => {
+  const status = () => sheet()!.querySelector('.copy-status')!.textContent;
+  const daily = JSON.stringify({ won: true, health: 5, cleared: 44 });
+  const pick = async (text: string) => {
+    const input = sheet()!.querySelector<HTMLInputElement>('input[type="file"]')!;
+    Object.defineProperty(input, 'files', { value: [{ text: () => Promise.resolve(text) }], configurable: true });
+    input.dispatchEvent(new Event('change'));
+    await new Promise(r => setTimeout(r, 0));
+  };
+  const text = `{"app":"torchdeck","version":1,"theme":"parchment","sound":{"music":"deep","musicVolume":15,"effectsVolume":90},"bests":{"daily:2026-12-22":${daily}},"onTime":["2026-12-22"]}`;
+
+  test('is only there when Settings is opened from Home', () => {
+    entry().click();
+    expect(button('Export')).toBeTruthy();
+    expect(button('Import')).toBeTruthy();
+    setState(newGame({ mode: 'free', code: '7K3Q92XM', hero: 'cleric' }));
+    go({ name: 'dungeon' });
+    root().querySelector<HTMLButtonElement>('button[aria-label="Menu"]')!.click();
+    button('Settings').click();
+    expect(button('Export')).toBeUndefined();
+  });
+  test('Export downloads a dated file', async () => {
+    let blob: Blob | undefined;
+    URL.createObjectURL = b => { blob = b as Blob; return 'blob:progress'; };
+    URL.revokeObjectURL = () => {};
+    let name = '';
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { name = this.download; });
+    entry().click();
+    button('Export').click();
+    expect(name).toMatch(/^torchdeck-progress-\d{4}-\d\d-\d\d\.json$/);
+    expect(blob!.type).toBe('application/json');
+    expect(blob!.size).toBeGreaterThan(50);
+  });
+  test('Import asks first; refusing changes nothing', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    entry().click();
+    await pick(text);
+    expect(confirm).toHaveBeenCalledWith('Add 1 daily and 0 Free Run results and replace your settings? Better results you already have are kept.');
+    expect(bestDaily('2026-12-22')).toBeNull();
+    expect(loadTheme()).toBe('torchlit');
+  });
+  test('Import applies the settings at once and says what happened', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    entry().click();
+    await pick(text);
+    expect(document.documentElement.dataset.theme).toBe('parchment');
+    expect(audio.getSound()).toEqual({ music: 'deep', musicVolume: 15, effectsVolume: 90 });
+    expect(radio('deep').checked).toBe(true);
+    expect(status()).toBe('Imported: 1 new result, 0 better than yours.');
+    button('Done').click();
+    expect(root().querySelector('.home')!.textContent).toMatch(/won 1 of 1/i);
+    expect(document.activeElement).toBe(entry());
+  });
+  test('a bad file is refused without asking', async () => {
+    const confirm = vi.spyOn(window, 'confirm');
+    entry().click();
+    await pick('{bad');
+    expect(confirm).not.toHaveBeenCalled();
+    expect(status()).toBe("This isn't a Torchdeck progress file, or it is damaged.");
+  });
 });
