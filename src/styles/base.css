@@ -104,6 +104,20 @@ button:disabled { cursor: default; }
 #seed::placeholder { color: var(--text); opacity: 0.5; letter-spacing: 0.02em; }
 .back { align-self: center; }
 
+/* Past Dailies: seven 44px columns only just fit at 360px, so the grid has no padding */
+.month-nav { display: flex; justify-content: space-between; align-items: center; }
+.month-nav h2 { margin: 0; font-size: 17px; }
+.month-nav .btn { min-width: 44px; padding: 0; font-size: 22px; line-height: 1; }
+.month-nav .btn:disabled { opacity: 0.35; }
+.month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.weekday { font-size: 12px; text-align: center; opacity: 0.75; }
+.day {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; padding: 0;
+  background: var(--panel-bg); border: var(--panel-border); border-radius: 8px;
+}
+.day small { font-size: 11px; line-height: 1.2; }
+.day:disabled { background: none; border-color: transparent; opacity: 0.4; }
+
 /* Dungeon */
 .dungeon .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; }
 .dungeon .code { letter-spacing: 0.06em; }
@@ -116,7 +130,7 @@ button:disabled { cursor: default; }
 .seed-copy:hover svg, .seed-copy.copied svg { opacity: 1; }
 .seed-copy.copied svg { fill: var(--good); }
 /* lining numerals: Georgia's old-style 0 looks like an o in seed codes */
-.code, #seed, .copy-fallback textarea { font-variant-numeric: lining-nums tabular-nums; }
+.code, #seed, .day, .copy-fallback textarea { font-variant-numeric: lining-nums tabular-nums; }
 .hp { height: 12px; border-radius: 6px; overflow: hidden; background: var(--hp-track); }
 .hp i { display: block; height: 100%; background: var(--hp); transition: width 0.35s ease-out; }
 .hp.hurt { animation: hurt 0.4s ease-out; }

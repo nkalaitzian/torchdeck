@@ -1,4 +1,4 @@
-import { dailyNumber } from '../rules/daily';
+import { dailyNumber, localDateKey } from '../rules/daily';
 import type { GameState } from '../rules/game';
 import { cardName } from '../rules/names';
 import { resultOf } from '../rules/score';
@@ -50,6 +50,7 @@ export function render(root: HTMLElement): void {
   if (!s || s.status === 'playing') { go({ name: 'home' }); return; }
   const r = resultOf(s);
   const daily = s.mode === 'daily' && s.dateKey !== null;
+  const past = daily && s.dateKey !== localDateKey(new Date());
   const best = daily ? bestDaily(s.dateKey!) : bestFree(s.code, s.hero);
   const code = formatCode(s.code);
   const rows = statRows(s);
@@ -88,7 +89,7 @@ export function render(root: HTMLElement): void {
       h('p', { class: 'sub' }, `${daily ? `Daily #${dailyNumber(s.dateKey!)}` : 'Free Run'} · `, heroName(s.hero)),
       h('h1', {}, r.won ? 'Victory' : 'You fell'),
       h('p', { class: 'score' }, resultText(r)),
-      h('p', { class: 'best' }, `${daily ? 'Your best today' : 'Best with this seed and hero'}: `, resultText(best)),
+      h('p', { class: 'best' }, `${past ? 'Your best for this day' : daily ? 'Your best today' : 'Best with this seed and hero'}: `, resultText(best)),
     ),
     killer && h('div', { class: 'killer' },
       h('div', { class: `card small ${KIND_CLASS[killer.card.kind]}`, role: 'img', 'aria-label': `Monster, ${cardName(killer.card)}, ${killer.card.value}` },
@@ -111,7 +112,7 @@ export function render(root: HTMLElement): void {
     fallback,
     h('button', { class: 'btn primary', onclick: restartRun }, 'Play again'),
     h('div', { class: 'end-nav' },
-      h('button', { class: 'btn', onclick: () => go(daily ? { name: 'home' } : { name: 'pick', mode: 'free' }) }, 'New run'),
+      h('button', { class: 'btn', onclick: () => go(past ? { name: 'past', month: s.dateKey!.slice(0, 7) } : daily ? { name: 'home' } : { name: 'pick', mode: 'free' }) }, 'New run'),
       h('button', { class: 'btn', onclick: () => go({ name: 'home' }) }, 'Home'),
     ),
   ));

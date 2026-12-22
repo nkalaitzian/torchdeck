@@ -13,6 +13,7 @@ A solo card dungeon crawler for the browser and phones. Each room deals four car
 ## Features
 
 - **Daily Dungeon:** the same deck and hero for everyone each day, checked by a solver so it can always be won.
+- **Past Dailies:** a calendar to replay any earlier day.
 - **Free Run:** any hero, with a random deck or a seed a friend sent you.
 - **Forgiving runs:** undo the first card of a room, restart the run, or leave and continue later.
 - **End screen:** run stats, your best score, and a Share button that copies the run as an image.
