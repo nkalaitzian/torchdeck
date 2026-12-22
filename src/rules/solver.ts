@@ -19,10 +19,8 @@ export function decodeMoves(text: string): Move[] {
   if (text.trim() === '') return [];
   return text.trim().split(/\s+/).map(t => {
     if (t === 'F') return { flee: true } as const;
-    const how = CODE_HOW[t.slice(-1)];
-    const i = Number(t.slice(0, -1));
-    if (!how || !Number.isInteger(i)) throw new Error(`Bad move "${t}"`);
-    return { i, how };
+    if (!/^[0-3][ubwf]$/.test(t)) throw new Error(`Bad move "${t}"`);
+    return { i: Number(t[0]), how: CODE_HOW[t[1]] };
   });
 }
 
@@ -56,21 +54,21 @@ interface Node {
 export function solve(start: GameState, budget: number): Move[] | null {
   if (start.status !== 'playing') return null;
   const hero = HEROES[start.hero];
+  const left = { steps: budget }; // shared by both searches
   // Extra flee options explode the search. Any line that flees by the normal rules is legal for the Rogue
   // too, so look for one of those first, then search with the full rules.
   if (hero.fleeAfterOne || hero.maxFleeStreak > 1) {
-    const plain = search(start, budget, { fleeAfterOne: false, maxFleeStreak: 1 });
+    const plain = search(start, left, { fleeAfterOne: false, maxFleeStreak: 1 });
     if (plain) return plain;
   }
-  return search(start, budget, hero);
+  return search(start, left, hero);
 }
 
-function search(start: GameState, budget: number, fleeRules: { fleeAfterOne: boolean; maxFleeStreak: number }): Move[] | null {
+function search(start: GameState, left: { steps: number }, fleeRules: { fleeAfterOne: boolean; maxFleeStreak: number }): Move[] | null {
   const hero = HEROES[start.hero];
   const max = start.maxHealth;
   // Same state with this much health or less is already known to lose.
   const deadAt = new Map<string, number>();
-  let steps = 0;
   const path: Move[] = [];
 
   const key = (n: Node) => `${n.weapon}.${n.lastKill}.${n.fireballs}.${n.potionUsed}.${n.resolved}.${n.fleeStreak}.${+n.fought}|${n.room.map(c => c.id).join(',')}|${n.deck.map(c => c.id).join(',')}`;
@@ -128,7 +126,7 @@ function search(start: GameState, budget: number, fleeRules: { fleeAfterOne: boo
   }
 
   function dfs(n: Node): boolean | null {
-    if (++steps > budget) return null;
+    if (--left.steps < 0) return null;
     const k = key(n);
     if ((deadAt.get(k) ?? 0) >= n.health) return false;
     let unknown = false;

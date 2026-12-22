@@ -43,13 +43,14 @@ export function loadRun(): GameState | null {
   if (get('run') === null) return null;
   const s = getJson('run');
   if (!isRun(s)) { clearRun(); return null; }
+  // Runs saved before the new heroes have one flee flag, which became a streak.
+  const { fledLastRoom, ...run } = s as GameState & { fledLastRoom?: boolean };
   // Runs saved before stats existed: fill the new fields with defaults.
   return {
-    ...s,
+    ...run,
     stats: { ...emptyStats(), ...s.stats },
     killedBy: s.killedBy ?? null,
-    // Runs saved before the new heroes: one flee flag became a streak.
-    fleeStreak: s.fleeStreak ?? ((s as { fledLastRoom?: boolean }).fledLastRoom ? 1 : 0),
+    fleeStreak: s.fleeStreak ?? (fledLastRoom ? 1 : 0),
     foughtInRoom: s.foughtInRoom ?? false,
     // Runs saved before cards kept their place in the grid.
     slots: s.slots ?? s.room!.map((_, i) => i),

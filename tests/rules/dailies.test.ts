@@ -4,10 +4,8 @@ import { newGame } from '../../src/rules/game';
 import { HERO_ORDER, codeFromString, hash32 } from '../../src/rules/seed';
 import { decodeMoves, replay } from '../../src/rules/solver';
 import solutions from '../fixtures/daily-solutions.json';
-import { HEROES_INSERTED_FROM, HEROES_INSERTED_UNTIL } from '../../scripts/dailies';
+import { HEROES_INSERTED_FROM, HEROES_INSERTED_UNTIL, addDays } from '../../scripts/dailies';
 
-const DAY = 86_400_000;
-const addDays = (key: string, n: number) => new Date(Date.parse(key + 'T00:00:00Z') + n * DAY).toISOString().slice(0, 10);
 const today = localDateKey(new Date());
 const entries = table as Record<string, Daily>;
 const lines = solutions as Record<string, string>;
@@ -21,6 +19,9 @@ test('failsafe: a date missing from the table uses the old derivation', () => {
   expect(dailyCode('2099-01-01', {})).toBe(codeFromString('daily:2099-01-01'));
   expect(dailyHero('2099-01-01')).toBe(HERO_ORDER[hash32('hero:2099-01-01') % 4]);
   expect(dailyHero('2099-01-01', {})).toBe(derivedHero('2099-01-01'));
+  for (const odd of ['toString', 'constructor', '__proto__']) { // names every object inherits
+    expect([dailyCode(odd), dailyHero(odd)]).toEqual([candidateCode(odd, 0), derivedHero(odd)]);
+  }
 });
 test('the table wins when it has the date', () => {
   const t: Record<string, Daily> = { '2026-12-25': { code: '7K3Q92XM', hero: 'barbarian' } };

@@ -10,7 +10,7 @@
     "test": "vitest run",
     "lint": "oxlint --deny-warnings src tests public scripts",
     "dailies": "node scripts/run-dailies.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src",
     "check": "npm run lint && npm run typecheck && npm test"
   },
   "devDependencies": {

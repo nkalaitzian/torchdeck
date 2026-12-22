@@ -25,6 +25,13 @@ test('Paladin: only the first monster fought in a room deals 1 less', () => {
   s = play(s, 'C5', 'bare');
   expect(s.health).toBe(7);
 });
+test('Paladin: a bare first fight spends the shield before a weapon hit', () => {
+  let s = room('paladin', ['C9', 'C5', 'S3', 'H4'], { weapon: { card: byId.get('D3')!, lastKill: null, kills: 0 } });
+  s = play(s, 'C9', 'bare');
+  expect(s.health).toBe(12); // 9 − 1
+  s = play(s, 'C5', 'weapon');
+  expect(s.health).toBe(10); // 5 − 3, no shield
+});
 test('Paladin: the shield also works with a weapon and comes back each room', () => {
   let s = room('paladin', ['C9', 'C2', 'S3', 'H4'], { weapon: { card: byId.get('D5')!, lastKill: null, kills: 0 } });
   s = play(s, 'C9', 'weapon');
@@ -100,5 +107,6 @@ test('a run saved before the new fields loads with the same flee rights', () => 
   localStorage.setItem('torchdeck:run', JSON.stringify(old));
   const s = loadRun()!;
   expect([s.fleeStreak, s.foughtInRoom]).toEqual([1, false]);
+  expect(s).not.toHaveProperty('fledLastRoom');
   expect(canFlee(s).reason).toBe('You fled! Clear this room to flee again');
 });

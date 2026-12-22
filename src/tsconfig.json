@@ -1,0 +1,6 @@
+{
+  // The app runs in a browser: checked again on its own, without the Node types that scripts and tests bring in.
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "types": ["vite/client"] },
+  "include": ["."]
+}

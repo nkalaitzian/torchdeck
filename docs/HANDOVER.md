@@ -43,24 +43,6 @@ The owner chose **native execution** for plans: one AI implements every task in 
 
 ## Open items
 
-### Deferred fixes (from the final reviews; checked against the code 2026-12-22)
-
-Code upkeep:
-- Hero blurbs and abilities repeat numbers from the fields beside them and can drift when tuned (`src/rules/heroes.ts`).
-- Old saved runs keep a stale `fledLastRoom` key (`src/storage.ts`).
-- `scripts/run-dailies.mjs` breaks on paths with spaces; `fileURLToPath` would fix it.
-- The Node types reference in `scripts/dailies.ts` leaks Node globals into `src` type checking.
-- Daily table lookups use `?.` instead of `Object.hasOwn` (`src/rules/daily.ts`; keys are always dates today).
-- `decodeMoves` accepts odd tokens like `u` or `-1u` (`src/rules/solver.ts`; replay still throws on illegal moves).
-- The Rogue's solve may use twice its budget (`src/rules/solver.ts`; generator only).
-
-Tests:
-- No Paladin test for a bare hit followed by a weapon hit.
-- The solver agreement test starts from fresh rooms only.
-- `addDays` is duplicated in `tests/rules/dailies.test.ts`.
-
-### Everything else
-
 - Trademark and app-store search for "Torchdeck" and the logo: not done.
 - Print colours (CMYK) are unproofed; no Pantone match.
 - Logo: optical thinning of the light-on-dark versions not done (minor).

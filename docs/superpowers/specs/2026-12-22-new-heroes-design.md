@@ -52,7 +52,7 @@ There is one sensible way, so this is the design rather than a choice:
 
 - `HeroId` and `HERO_ORDER` gain `'paladin' | 'rogue' | 'ranger' | 'warlock'`, appended after the current four in that order (so `derivedHero`'s `% 4` and the existing table are untouched).
 - `Hero` gains fields, defaulting off in `base`: `firstFightReduction: number` (Paladin 1), `fleeAfterOne: boolean` and `maxFleeStreak: number` (Rogue true, 2; everyone else false, 1), `seesNext: boolean` (Ranger), `firstKillHeal: number` (Warlock 1, with `startHealth: 16`).
-- Each hero's `ability` text and `blurb` as in the table above (the builder may polish wording; the blurb must fit a tile).
+- Each hero's `blurb` from the table above (the unused `ability` text was removed on 2026-12-22) (the builder may polish wording; the blurb must fit a tile).
 
 ### Engine rules (`game.ts`)
 
