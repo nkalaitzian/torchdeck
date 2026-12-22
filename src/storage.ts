@@ -1,5 +1,6 @@
 // The only file that touches localStorage. Every call degrades to "nothing saved" if storage throws.
-import { isDate, LAUNCH_DATE, streak } from './rules/daily';
+import { dailyHero, isDate, LAUNCH_DATE, streak } from './rules/daily';
+import { FEATS, type FeatId } from './rules/feats';
 import { emptyStats, type GameState } from './rules/game';
 import { HEROES, HERO_ORDER, type HeroId } from './rules/heroes';
 import { better, resultOf, type RunResult } from './rules/score';
@@ -99,7 +100,7 @@ export function loadRun(): GameState | null {
     // Runs saved before cards kept their place in the grid.
     slots: s.slots ?? s.room!.map((_, i) => i),
     weapon: s.weapon ? { ...s.weapon, kills: s.weapon.kills ?? 0 } : null,
-    undo: isRun(s.undo) ? { ...s.undo, twists, onTime } : null,
+    undo: isRun(s.undo) ? { ...s.undo, twists, onTime, stats: { ...emptyStats(), ...s.undo.stats } } : null,
   };
 }
 
@@ -133,9 +134,11 @@ function onTimeDates(): string[] {
 /** Twisted runs have their own bests; a run without twists keeps the plain key. */
 const twistKey = (twists: Twist[]) => twists.length > 0 ? `:${twists.join('+')}` : '';
 
-/** Store a finished run's result wherever it beats the best. Free runs never touch a daily's best. */
-export function recordResult(s: GameState): void {
-  if (s.status === 'playing') return;
+/** Store a finished run's result wherever it beats the best, and its feats. Free runs never touch a daily's best.
+ * Returns the feats that are new. */
+export function recordResult(s: GameState): FeatId[] {
+  if (s.status === 'playing') return [];
+  const before = earnedFeats();
   const r = resultOf(s);
   if (s.mode === 'daily' && s.dateKey) {
     const dates = onTimeDates(); // before saving the best, or a first late play would count as on time
@@ -145,6 +148,9 @@ export function recordResult(s: GameState): void {
     offerBest(`free:${s.code}:${s.hero}${twistKey(s.twists)}`, r);
     offerBest(`hero:${s.hero}${twistKey(s.twists)}`, r);
   }
+  const earned = new Set([...earnedFeats(), ...FEATS.filter(f => f.earnedBy?.(s)).map(f => f.id)]);
+  set('feats', JSON.stringify([...earned]));
+  return FEATS.map(f => f.id).filter(id => earned.has(id) && !before.includes(id));
 }
 
 export const bestDaily = (dateKey: string) => loadBest(`daily:${dateKey}`);
@@ -157,7 +163,28 @@ export function dailyRecord(): { won: number; played: number } {
 export const bestFree = (code: string, hero: HeroId, twists: Twist[] = []) => loadBest(`free:${code}:${hero}${twistKey(twists)}`);
 export const bestHero = (hero: HeroId, twists: Twist[] = []) => loadBest(`hero:${hero}${twistKey(twists)}`);
 
-// Export and import: bests, days on time, theme, sound and the keyboard switch. The run in progress stays out.
+const featsFrom = (x: unknown): FeatId[] => FEATS.map(f => f.id).filter(id => Array.isArray(x) && x.includes(id));
+const TWIST_SETS: Twist[][] = [[], ['darkness'], ['current'], ['darkness', 'current']];
+
+/** The heroes with a win, in a daily or a Free Run. A best never turns from a win into a loss, so none is ever lost. */
+export function heroesWon(): Set<HeroId> {
+  return new Set([
+    ...HERO_ORDER.filter(hero => TWIST_SETS.some(twists => bestHero(hero, twists)?.won)),
+    ...dailyDates().filter(d => bestDaily(d)!.won).map(d => dailyHero(d)),
+  ]);
+}
+
+/** Feats earned: the saved ones, and what the bests prove, also those from before feats existed. */
+export function earnedFeats(): FeatId[] {
+  const earned = new Set(featsFrom(getJson('feats')));
+  const heroes = heroesWon().size;
+  if (heroes > 0) earned.add('first-light');
+  if (heroes === HERO_ORDER.length) earned.add('full-party');
+  if (HERO_ORDER.some(hero => TWIST_SETS.some(twists => twists.includes('darkness') && bestHero(hero, twists)?.won))) earned.add('into-the-dark');
+  return FEATS.map(f => f.id).filter(id => earned.has(id));
+}
+
+// Export and import: bests, days on time, feats, theme, sound and the keyboard switch. The run in progress stays out.
 const APP = 'torchdeck';
 const VERSION = 1;
 const MAX_HEALTH = Math.max(...HERO_ORDER.map(id => HEROES[id].startHealth));
@@ -170,6 +197,7 @@ export interface Progress {
   keys: boolean | null;
   bests: [string, RunResult][];
   onTime: string[];
+  feats: FeatId[];
   /** How many daily and Free Run results it holds, and how many bad entries were left out. */
   daily: number;
   free: number;
@@ -181,7 +209,7 @@ export function exportProgress(): string {
   let keys: string[] = [];
   try { keys = Object.keys(localStorage).filter(k => k.startsWith(start)).map(k => k.slice(start.length)); } catch { /* nothing saved */ }
   const bests = Object.fromEntries(keys.toSorted().flatMap(k => { const r = loadBest(k); return r ? [[k, r]] : []; }));
-  return JSON.stringify({ app: APP, version: VERSION, theme: loadTheme(), sound: loadSound(), keys: loadKeys(), bests, onTime: onTimeDates() }, null, 2);
+  return JSON.stringify({ app: APP, version: VERSION, theme: loadTheme(), sound: loadSound(), keys: loadKeys(), bests, onTime: onTimeDates(), feats: earnedFeats() }, null, 2);
 }
 
 function isDailyKey(key: string, today: string): boolean {
@@ -217,6 +245,7 @@ export function readProgress(text: string, today: string): Progress | string {
     keys: typeof f.keys === 'boolean' ? f.keys : null,
     bests,
     onTime: Array.isArray(f.onTime) ? f.onTime.filter(d => bests.some(([key]) => key === `daily:${d}`)) : [],
+    feats: featsFrom(f.feats),
     daily: count('daily:'),
     free: count('free:'),
     skipped: entries.length - bests.length,
@@ -226,6 +255,7 @@ export function readProgress(text: string, today: string): Progress | string {
 /** Adds a file's progress, keeping the better result of each. All or nothing: null means it couldn't be saved. */
 export function importProgress(p: Progress): { added: number; better: number } | null {
   const writes: [string, string][] = [['ontime', JSON.stringify([...new Set([...onTimeDates(), ...p.onTime])])]];
+  writes.push(['feats', JSON.stringify([...new Set([...earnedFeats(), ...p.feats])])]);
   if (p.theme) writes.push(['theme', p.theme]);
   if (p.sound) writes.push(['sound', JSON.stringify(p.sound)]);
   if (p.keys !== null) writes.push(['keys', p.keys ? 'on' : 'off']);

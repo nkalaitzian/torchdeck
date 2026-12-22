@@ -15,6 +15,7 @@ The original build and every plan so far are done. Open only the row you need; p
 | Keyboard, controller | [spec](docs/FUTURE.md#11-keyboard-and-controller-play), [controls.ts](src/ui/controls.ts): it presses the buttons on the screen by their selectors, so a renamed class must change there too |
 | Themes, logo, icons | [brand kit](docs/brand/README.md), [themes.css](src/styles/themes.css), [mockups](docs/mockups/) |
 | Music, effects, sound settings | [sound and music](docs/superpowers/specs/2026-12-22-sound-and-music-design.md), [audio.ts](src/audio.ts), [settings.ts](src/ui/settings.ts) |
+| Feats | [spec](docs/FUTURE.md#9-feats), [feats.ts](src/rules/feats.ts) (ids are saved: never change or reuse one), [storage.ts](src/storage.ts) (`earnedFeats`) |
 | Saved runs and bests | [storage.ts](src/storage.ts) |
 | Offline and install | [sw.js](public/sw.js), [its cache version](scripts/stamp-sw.ts), [its test](tests/sw.test.ts) |
 | What's new page, releases, tags | [what's new](docs/superpowers/specs/2026-12-22-whats-new-design.md), [changelog.ts](src/changelog.ts) |
@@ -28,6 +29,7 @@ The design wins any disagreement with a plan. While a plan is under way, `.super
 
 - Features go on their own branch and reach `main` through a pull request; merge it once CI passes, without asking (this publishes the live game). If CI fails, fix it first; never merge on red. Small fixes and docs go directly on `main`. Keep history linear. After **every** plan task, run the per-task routine below; the owner approved its commit and push for every task, so don't ask each time.
 - Every feature adds a release to `src/changelog.ts` in its pull request, written for players. Once merged, tag that commit and push the tag: `git tag -a v<version> -m "<the release's title>"`. Never move a published tag.
+- Every feature that changes how a run is played or won (a mode, hero, twist or rule) also gets its feats checked, in the same pull request: do the ones in `src/rules/feats.ts` still make sense there, and does it deserve one of its own? A new mode always does. The owner approves new names and goals.
 - Ask before anything else hard to undo or outward-facing: publishing, deleting files, history rewrites, force pushes. A history rewrite deletes ignored-but-previously-tracked files from disk: back them up first.
 - Explain choices plainly with a recommendation; keep answers short and action-first.
 - Follow the current plan task by task, test first; the design doc is the authority when the plan is unclear. Mark the plan `Status: done` under its title when it ships.

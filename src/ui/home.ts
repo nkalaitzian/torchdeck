@@ -6,6 +6,7 @@ import { currentScreen, getState, go, setTheme, startTutorial } from './app';
 import { announce } from './announce';
 import { cardsLeft, good, heroName } from './accent';
 import { h } from './dom';
+import { featCount } from './feats';
 import { openSettings } from './settings';
 import { unread } from './whatsnew';
 
@@ -102,9 +103,15 @@ export function render(root: HTMLElement): void {
       h('b', {}, h('span', { 'aria-hidden': 'true' }, '🎲 '), 'Free Run'),
       h('span', {}, 'Any hero · random deck or type a seed'),
     ),
-    h('button', { class: 'panel mode', disabled: !hasPast, onclick: () => go({ name: 'past' }) },
-      h('b', {}, h('span', { 'aria-hidden': 'true' }, '📅 '), 'Past Dailies'),
-      h('span', {}, hasPast ? 'Replay any earlier day' : 'Opens tomorrow: replay any earlier day'),
+    h('div', { class: 'mode-pair' },
+      h('button', { class: 'panel mode', disabled: !hasPast, onclick: () => go({ name: 'past' }) },
+        h('b', {}, h('span', { 'aria-hidden': 'true' }, '📅 '), 'Past Dailies'),
+        h('span', {}, hasPast ? 'Replay earlier days' : 'Opens tomorrow'),
+      ),
+      h('button', { class: 'panel mode open-feats', onclick: () => go({ name: 'feats' }) },
+        h('b', {}, h('span', { 'aria-hidden': 'true' }, '🏆 '), 'Feats'),
+        h('span', {}, `${featCount()} earned`),
+      ),
     ),
     h('div', { class: 'mode-pair' },
       h('button', { class: 'panel mode open-cards', onclick: () => go({ name: 'gallery' }) },

@@ -1,4 +1,5 @@
 import { dailyNumber, localDateKey } from '../rules/daily';
+import { FEATS } from '../rules/feats';
 import type { GameState } from '../rules/game';
 import { challengeHash } from '../rules/link';
 import { cardName } from '../rules/names';
@@ -7,7 +8,8 @@ import { formatCode } from '../rules/seed';
 import { shareLine } from '../rules/share';
 import { twistText } from '../rules/twists';
 import { bestDaily, bestFree } from '../storage';
-import { getState, go, restartRun } from './app';
+import { announce } from './announce';
+import { currentScreen, getState, go, restartRun } from './app';
 import { cardFace, KIND_CLASS } from './cardface';
 import { copyText } from './copy';
 import { h } from './dom';
@@ -56,6 +58,9 @@ export function render(root: HTMLElement): void {
   const best = daily ? bestDaily(s.dateKey!) : bestFree(s.code, s.hero, s.twists);
   const streak = s.onTime && streakText();
   const code = formatCode(s.code);
+  const screen = currentScreen();
+  const names = FEATS.filter(f => screen.name === 'end' && screen.feats?.includes(f.id)).map(f => f.name);
+  const news = names.length > 0 && `New feat${names.length > 1 ? 's' : ''}: ${names.join(' · ')}`;
   const rows = statRows(s);
   const killer = s.status === 'dead' ? s.killedBy : null;
 
@@ -94,6 +99,7 @@ export function render(root: HTMLElement): void {
       h('p', { class: 'score' }, resultText(r)),
       h('p', { class: 'best' }, `${past ? 'Your best for this day' : daily ? 'Your best today' : s.twists.length > 0 ? 'Best with this seed, hero and twists' : 'Best with this seed and hero'}: `, resultText(best)),
       streak && h('p', { class: 'best' }, streak),
+      news && h('p', { class: 'new-feats' }, h('span', { 'aria-hidden': 'true' }, '🏆 '), news),
     ),
     killer && h('div', { class: 'killer' },
       h('div', { class: `card small ${KIND_CLASS[killer.card.kind]}`, role: 'img', 'aria-label': `Monster, ${cardName(killer.card)}, ${killer.card.value}` },
@@ -123,4 +129,5 @@ export function render(root: HTMLElement): void {
       h('button', { class: 'btn', onclick: () => go({ name: 'home' }) }, 'Home'),
     ),
   ));
+  if (news) announce(news);
 }

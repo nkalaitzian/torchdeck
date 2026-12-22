@@ -4,6 +4,13 @@ export interface Release { version: string; date: string; title: string; items: 
 
 export const RELEASES: Release[] = [
   {
+    version: '1.19', date: '2026-12-22', title: 'Feats',
+    items: [
+      'Eight goals beyond the score, from winning without fleeing to beating an Ace with a weapon. Find them under Feats on Home.',
+      'Wins you already have count where they can. The rest starts now.',
+    ],
+  },
+  {
     version: '1.18', date: '2026-12-22', title: 'Keyboard and controller play',
     items: [
       'On a computer, play with the keys: 1 to 4 for the cards, F to flee, U to undo. How to play lists them all.',

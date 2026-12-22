@@ -15,6 +15,7 @@ export interface RunStats {
   strengthBeaten: number;
   biggestBeaten: Card | null;
   weaponKills: number;
+  acesSlain: number;
   damageBlocked: number;
   bestWeapon: { card: Card; kills: number } | null;
   healed: number;
@@ -26,7 +27,7 @@ export interface RunStats {
 export function emptyStats(): RunStats {
   return {
     damageTaken: 0, biggestHit: null, roomsPlayed: 0, monstersBeaten: 0, strengthBeaten: 0, biggestBeaten: null,
-    weaponKills: 0, damageBlocked: 0, bestWeapon: null, healed: 0, potionsWasted: 0, fled: 0, fireballsUsed: 0,
+    weaponKills: 0, acesSlain: 0, damageBlocked: 0, bestWeapon: null, healed: 0, potionsWasted: 0, fled: 0, fireballsUsed: 0,
   };
 }
 
@@ -184,6 +185,7 @@ export function resolve(s: GameState, i: number, how: How): GameState {
       if (how === 'weapon') {
         weapon = { ...weapon!, kills: weapon!.kills + 1 };
         stats.weaponKills += 1;
+        if (card.value === 14) stats.acesSlain += 1;
         stats.damageBlocked += Math.min(card.value, weapon.card.value);
         if (!stats.bestWeapon || weapon.kills > stats.bestWeapon.kills) stats.bestWeapon = { card: weapon.card, kills: weapon.kills };
       }
