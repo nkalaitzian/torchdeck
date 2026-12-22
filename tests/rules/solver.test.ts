@@ -81,3 +81,12 @@ test.each(['paladin', 'rogue', 'ranger', 'warlock'] as const)('solver agrees wit
   }
   expect(wins).toBeGreaterThan(10);
 });
+
+test('the Rogue is solved at least wherever a plain 20-health hero is', () => {
+  const code = codeFromString('rogue:31'); // a deck the Ranger (no rule change) solves quickly
+  expect(solve(newGame({ mode: 'free', code, hero: 'ranger' }), 300_000)).not.toBeNull();
+  const s = newGame({ mode: 'free', code, hero: 'rogue' });
+  const line = solve(s, 300_000);
+  expect(line).not.toBeNull();
+  expect(replay(s, line!).status).toBe('won');
+});
