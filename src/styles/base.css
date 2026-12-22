@@ -115,7 +115,6 @@ button:disabled { cursor: default; }
   color: var(--text); background: var(--panel-bg); border: var(--panel-border); border-radius: 10px;
 }
 #seed::placeholder { color: var(--text); opacity: 0.5; letter-spacing: 0.02em; }
-.back { align-self: center; }
 
 /* Past Dailies: seven 44px columns only just fit at 360px, so the grid has no padding */
 .month-nav { display: flex; justify-content: space-between; align-items: center; }

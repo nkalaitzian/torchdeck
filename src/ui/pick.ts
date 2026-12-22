@@ -94,6 +94,6 @@ export function render(root: HTMLElement): void {
     seed && h('label', { for: 'seed', class: 'sr-only' }, 'Seed (optional)'),
     seed,
     h('button', { class: 'btn primary', onclick: enter }, 'Enter the dungeon'),
-    h('button', { class: 'link back', onclick: () => go(past ? { name: 'past', month: past.slice(0, 7) } : { name: 'home' }) }, 'Back'),
+    h('button', { class: 'btn back', onclick: () => go(past ? { name: 'past', month: past.slice(0, 7) } : { name: 'home' }) }, 'Back'),
   ));
 }

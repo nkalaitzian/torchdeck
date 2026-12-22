@@ -72,7 +72,7 @@ export function nearest(from: Box, boxes: Box[], dir: Direction): number {
 const reachable = (): HTMLElement[] => [...(topSheet() ?? $('.chooser') ?? $('#app')!)
   .querySelectorAll<HTMLElement>('button:enabled, a[href], input:enabled, summary')].filter(el => !el.closest('[inert], [hidden]'));
 /** Where it starts on a new screen; the first that is there. */
-const START = ['.hint .primary', 'button.hint-target', '.room .card', '.deck-card[aria-pressed=true]', '.hero-tile[aria-pressed=true]', '.btn.primary', '.mode'];
+const START = ['.hint .primary', 'button.hint-target', '.room .card', '.deck-card[aria-pressed=true]', '.hero-tile[aria-pressed=true]', '.btn.primary:not(.back)', '.mode'];
 
 function focusStart(items: HTMLElement[]): void {
   for (const sel of START) {
