@@ -107,6 +107,14 @@ export function weaponText(s: GameState): string {
   return `⚔ ${cardName(card)} ${card.value} · ${limit}`;
 }
 
+/** The Ranger's line. Clearing the room before a shuffle throws the deck's order away, so only a flee deals its top card. */
+function nextText(s: GameState): string {
+  const shuffling = s.mode === 'endless' && s.rooms % SHUFFLE_EVERY === SHUFFLE_EVERY - 1;
+  if (shuffling && !canFlee(s).ok) return 'Next: unknown until the shuffle';
+  const c = s.deck[0];
+  return `${shuffling ? 'If you flee' : 'Next'}: ${shortName(c)}${growthOf(c) > 0 ? ' ·' : ''} ${c.value}`;
+}
+
 /** Says why a tap did nothing: a sound, a spoken message and a floating one. */
 function blocked(root: HTMLElement, reason: string): void {
   playEffect('blocked');
@@ -319,8 +327,7 @@ function draw(root: HTMLElement, s: GameState): void {
     h('p', { class: 'meta' }, good(`${health} / ${s.maxHealth}`), ' health · ', deck),
     s.mode === 'endless' ? h('p', { class: 'endless-line' }, [`Room ${s.rooms + 1}`, `shuffle after ${roomsText(SHUFFLE_EVERY - s.rooms % SHUFFLE_EVERY)}`,
       armorOf(s) > 0 ? `Armor ${armorOf(s)}` : ''].filter(Boolean).join(' · ')) : null,
-    hero.seesNext && s.deck[0] ? h('p', { class: 'next' },
-      `Next: ${shortName(s.deck[0])}${growthOf(s.deck[0]) > 0 ? ' ·' : ''} ${s.deck[0].value}`) : null,
+    hero.seesNext && s.deck[0] ? h('p', { class: 'next' }, nextText(s)) : null,
     step && stepPanel(s, step, rerender),
     h('div', { class: enter ? `room ${enter}` : 'room' }, ...[0, 1, 2, 3].map(slot => {
       const i = s.slots.indexOf(slot);

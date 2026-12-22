@@ -111,6 +111,7 @@ test('Save & Exit, or Escape, goes Home and the choice waits', () => {
 });
 test('a held Enter picks nothing, and a controller starts on the first upgrade', () => {
   due(5);
+  expect(document.activeElement).toBe(ups()[0]);
   wait();
   const held = new KeyboardEvent('keydown', { key: 'Enter', repeat: true, bubbles: true, cancelable: true });
   ups()[0].dispatchEvent(held);
@@ -119,6 +120,20 @@ test('a held Enter picks nothing, and a controller starts on the first upgrade',
   const pad = (a: boolean) => ({ mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: a && i === 0 })) }) as unknown as Gamepad;
   poll([pad(false)], 0);
   wait();
-  poll([pad(true)], 16);
+  poll([pad(true)], 16); // A takes what is focused, as on a card
+  expect(getState()!.upgrades.health).toBe(2);
+});
+test('in the room before a shuffle, the Ranger is only told the next card of a flee', () => {
+  show({ rooms: 4, deck: cards('C9') }, 'ranger');
+  expect(text('.next')).toBe('If you flee: Goblin 9');
+  show({ rooms: 4, deck: cards('C9'), fleeStreak: 1 }, 'ranger');
+  expect(text('.next')).toBe('Next: unknown until the shuffle');
+});
+test('keyboard focus goes to the first upgrade, and after the pick to the first card', () => {
+  show({ rooms: 4, room: cards('H2', 'H3', 'D4', 'D5'), slots: [0, 1, 2, 3] });
+  for (const id of ['H2', 'H3', 'D4']) tap(`[data-id=${id}]`);
   expect(document.activeElement).toBe(ups()[0]);
+  wait();
+  ups()[0].click();
+  expect(document.activeElement).toBe($('.room .card'));
 });

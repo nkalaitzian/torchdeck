@@ -19,6 +19,7 @@ function take(u: Upgrade | null): void {
   playEffect(...(u === null ? ['deal' as const] : [u === 'health' ? 'heal' as const : 'equip' as const, 'deal' as const]));
   announce(`New room. ${next.health} of ${next.maxHealth} health.`);
   go({ name: 'dungeon' });
+  document.querySelector<HTMLElement>('.room .card')?.focus();
 }
 
 /** Between an Endless room that ends a shuffle and the next one: pick one upgrade. The run is already saved. */
@@ -37,4 +38,5 @@ export function render(root: HTMLElement): void {
     open.length === 0 && h('button', { class: 'btn primary upgrade', onclick: () => take(null) }, 'Continue'),
     h('button', { class: 'btn back', onclick: () => go({ name: 'home' }) }, 'Save & Exit'),
   ));
+  root.querySelector<HTMLElement>('.upgrade')!.focus();
 }
