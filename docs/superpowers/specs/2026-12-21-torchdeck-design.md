@@ -141,11 +141,11 @@ Logo: the *Flame card* (a playing card with a flame cut out of it). All logo fil
 
 ## Themes
 
-Parchment (light, serif, playing-card look), Torchlit (dark, warm glow, **default**), Bold flat (colour by card type: slate monster, red potion, gold weapon; until 2026-12-22 monsters were red and potions blue, as the picture below still shows). Implemented as CSS custom properties under a `data-theme` attribute; the choice persists.
+Parchment (light, serif, playing-card look), Torchlit (dark, warm glow, **default**), Bold flat (colour by card type: slate monster, red potion, gold weapon). Red marks good cards in all three. Implemented as CSS custom properties under a `data-theme` attribute; the choice persists.
 
 ![The dungeon screen in all three themes](../../mockups/themes.png)
 
-Approved colours, taken from `docs/mockups/themes.html` (that file is the source of truth for borders, shadows and fonts; Bold flat's monster and potion colours changed on 2026-12-22 so that red means something good in every theme):
+Approved colours, taken from `docs/mockups/themes.html` (that file is the source of truth for borders, shadows and fonts):
 
 | Token | Parchment | Torchlit | Bold flat |
 |-------|-----------|----------|-----------|
