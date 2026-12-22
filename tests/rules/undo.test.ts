@@ -32,3 +32,10 @@ test('a finished run has nothing to undo', () => {
   expect(resolve(g({ health: 1 }), 2, 'bare')).toMatchObject({ status: 'dead', undo: null });
   expect(resolve(g({ deck: [], finalRoom: true, room: room.slice(0, 1) }), 0, 'use')).toMatchObject({ status: 'won', undo: null });
 });
+test('undo gives a used Rage back', () => {
+  const s = g({ room: ['C14', 'C2', 'C3', 'C4'].map(id => byId.get(id)!) }, 'barbarian');
+  const next = resolve(s, 0, 'fireball');
+  expect(next.fireballs).toBe(0);
+  expect(next.undo!.fireballs).toBe(1);
+  expect(next.undo!.room).toHaveLength(4);
+});

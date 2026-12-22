@@ -25,6 +25,11 @@ test('Darkness: the last card dealt is dark until another card is played', () =>
   expect(darkCards(s)).toEqual([3]);
   expect(darkCards(flee(s))).toEqual([3]);
 });
+test('Rage cannot hit the face-down card', () => {
+  const s = run(['darkness'], { room: cards(['H2', 'H3', 'D4', 'C5']) }, 'barbarian');
+  expect(options(s, 3).fireball).toBe(false);
+  expect(() => resolve(s, 3, 'fireball')).toThrow('face down');
+});
 test('Darkness: a lone card is never dark; without the twist nothing is', () => {
   expect(darkCards(run(['darkness'], { room: cards(['C5']), deck: [], finalRoom: true }))).toEqual([]);
   expect(darkCards(run([]))).toEqual([]);

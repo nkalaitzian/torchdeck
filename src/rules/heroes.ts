@@ -14,6 +14,8 @@ export interface Hero {
   canFlee: boolean;
   fireballs: number;
   fireballMax: number;
+  /** What this hero's Fireballs are called. */
+  charge: 'Fireball' | 'Rage';
   weaponHitsEqual: boolean;
   secondPotionHalf: boolean;
   /** Damage taken off the first monster fought in each room. */
@@ -29,7 +31,7 @@ export interface Hero {
 }
 
 const base = {
-  startHealth: 20, canFlee: true, fireballs: 0, fireballMax: 0, weaponHitsEqual: false, secondPotionHalf: false,
+  startHealth: 20, canFlee: true, fireballs: 0, fireballMax: 0, charge: 'Fireball' as const, weaponHitsEqual: false, secondPotionHalf: false,
   firstFightReduction: 0, fleeAfterOne: false, maxFleeStreak: 1, seesNext: false, firstKillHeal: 0,
 };
 
@@ -44,7 +46,8 @@ export const HEROES: Record<HeroId, Hero> = {
     ...base, id: 'mage', difficulty: 'Medium', blurb: 'Fireball ×2: destroy a monster ≤ 7', name: 'Mage', fireballs: 2, fireballMax: 7,
   },
   barbarian: {
-    ...base, id: 'barbarian', difficulty: 'Medium', blurb: '26 health, can never flee', name: 'Barbarian', startHealth: 26, canFlee: false,
+    ...base, id: 'barbarian', difficulty: 'Easy', blurb: '26 health, never flees; Rage ×1 beats any monster', name: 'Barbarian', startHealth: 26, canFlee: false,
+    fireballs: 1, fireballMax: 14, charge: 'Rage',
   },
   paladin: {
     ...base, id: 'paladin', difficulty: 'Medium', blurb: 'First fight each room −1', name: 'Paladin', firstFightReduction: 1,

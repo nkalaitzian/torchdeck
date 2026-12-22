@@ -60,6 +60,15 @@ test('mage fireball', () => {
   expect(s.health).toBe(20); expect(s.fireballs).toBe(1); expect(s.weapon).toBeNull(); expect(s.cleared).toBe(1);
   expect(options(withRoom(start('knight'), ['S2']), 0).fireball).toBe(false);
 });
+test('barbarian rage beats any monster once and leaves the weapon alone', () => {
+  const weapon = { card: byId.get('D7')!, lastKill: 8, kills: 1 };
+  let s = withRoom(start('barbarian'), ['S14', 'C14', 'C2', 'C3'], { weapon });
+  s = play(s, 'S14', 'fireball');
+  expect(s).toMatchObject({ health: 26, fireballs: 0, weapon, cleared: 1 });
+  expect(s.stats).toMatchObject({ monstersBeaten: 1, damageTaken: 0, weaponKills: 0, fireballsUsed: 1, acesSlain: 0 });
+  expect(options(s, at(s, 'C14')).fireball).toBe(false);
+  expect(() => play(s, 'C14', 'fireball')).toThrow();
+});
 test('illegal moves throw', () => {
   const s = withRoom(start(), ['H6', 'C2', 'C3', 'C4']);
   expect(() => play(s, 'H6', 'bare')).toThrow();
