@@ -120,7 +120,7 @@ test('the Ko-fi line shows after a win only', () => {
 });
 test.each([
   { mode: 'free', code: '7K3Q92XM', hero: 'cleric' },
-  { mode: 'daily', code: '7K3Q92XM', hero: 'mage', dateKey: '2026-12-22' }, // a past daily stays that daily
+  { mode: 'daily', code: '7K3Q92XM', hero: 'mage', dateKey: '2026-12-21' }, // always in the past; it stays that daily
 ] as const)('Restart run asks first, then deals the same $mode run again', opts => {
   const fresh = newGame(opts);
   show({ ...fresh, health: 3 });

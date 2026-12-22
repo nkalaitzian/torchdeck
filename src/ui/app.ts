@@ -1,4 +1,5 @@
 import { playEffect, refreshMusic, startAudio } from '../audio';
+import { localDateKey } from '../rules/daily';
 import { newGame, type GameState, type Mode } from '../rules/game';
 import { clearRun, loadRun, loadTheme, recordResult, saveRun, saveTheme, type ThemeId } from '../storage';
 import * as about from './about';
@@ -51,7 +52,7 @@ export function setState(s: GameState | null): void {
 /** Deals the current run again from the start: same mode, deck, hero, date and twists. */
 export function restartRun(): void {
   const s = state!;
-  setState(newGame({ mode: s.mode, code: s.code, hero: s.hero, dateKey: s.dateKey ?? undefined, twists: s.twists }));
+  setState(newGame({ mode: s.mode, code: s.code, hero: s.hero, dateKey: s.dateKey ?? undefined, onTime: s.dateKey === localDateKey(new Date()), twists: s.twists }));
   playEffect('deal');
   go({ name: 'dungeon' });
 }

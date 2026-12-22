@@ -31,6 +31,16 @@ export function dailyNumber(dateKey: string): number {
   return utcDay(dateKey) - utcDay(LAUNCH_DATE) + 1;
 }
 
+/** Days in a row among `dateKeys` up to today, or up to yesterday while today's is still open. */
+export function streak(dateKeys: string[], today: string): number {
+  const days = new Set(dateKeys.map(utcDay));
+  let day = utcDay(today);
+  if (!days.has(day)) day -= 1;
+  let n = 0;
+  while (days.has(day - n)) n += 1;
+  return n;
+}
+
 /** Attempt n's code for a date: n = 0 is the original derivation, later attempts add "#n". */
 export function candidateCode(dateKey: string, n: number): string {
   return codeFromString('daily:' + dateKey + (n === 0 ? '' : '#' + n));

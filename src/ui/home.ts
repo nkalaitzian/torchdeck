@@ -1,6 +1,6 @@
 import { dailyHero, dailyNumber, localDateKey } from '../rules/daily';
 import type { RunResult } from '../rules/score';
-import { bestDaily, loadTheme, type ThemeId } from '../storage';
+import { bestDaily, dailyRecord, dailyStreak, loadTheme, type ThemeId } from '../storage';
 import { twistText } from '../rules/twists';
 import { getState, go, setTheme } from './app';
 import { cardsLeft, good, heroName } from './accent';
@@ -23,6 +23,21 @@ export const resultText = (r: RunResult | null): string | HTMLElement => r?.won 
 export function bestText(r: RunResult | null): string {
   if (!r) return '—';
   return r.won ? `${r.health} HP left` : `${r.cleared} / 44 cards cleared`;
+}
+
+/** "🔥 5-day streak", or null without one. */
+export function streakText(): HTMLElement | null {
+  const n = dailyStreak(localDateKey(new Date()));
+  return n > 0 ? h('span', { class: 'streak' }, h('span', { 'aria-hidden': 'true' }, '🔥 '), `${n}-day streak`) : null;
+}
+
+/** The daily card's last line: the streak and how many dailies were won; null before the first one. */
+function recordLine(): HTMLElement | null {
+  const { won, played } = dailyRecord();
+  if (played === 0) return null;
+  const line = streakText() ?? h('span', { class: 'streak' });
+  line.append(`${line.textContent ? ' · won' : 'Won'} ${won} of ${played}`);
+  return line;
 }
 
 /** A run paused from the dungeon menu (or left by closing the tab), shown first. */
@@ -56,6 +71,7 @@ export function render(root: HTMLElement): void {
       h('b', {}, h('span', { 'aria-hidden': 'true' }, '☀ '), `Daily Dungeon #${dailyNumber(key)}`),
       h('span', {}, "Today's deck · today's hero: ", heroName(dailyHero(key))),
       h('span', {}, 'Your best today: ', resultText(bestDaily(key))),
+      recordLine(),
     ),
     h('button', { class: 'panel mode', onclick: () => go({ name: 'pick', mode: 'free' }) },
       h('b', {}, h('span', { 'aria-hidden': 'true' }, '🎲 '), 'Free Run'),
