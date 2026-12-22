@@ -56,11 +56,12 @@ The 14 effects from the listening page. Only Take damage changed: it is a little
 | Monster beaten with no damage (weapon or shield) | Clean kill |
 | Monster beaten with the weapon, some damage | Weapon kill |
 | Monster beaten bare-handed, some damage | Take damage |
+| The Warlock heals from a kill | Heal, just after the kill's own effect |
 | Room completed, or a run started or restarted | Deal, just after the move's own effect |
 | Flee / blocked flee / undo | Flee / Blocked / Undo |
 | Run won / lost | Win / Death; death replaces the move's own effect |
 
-Damage is read from the run's `damageTaken`, not from the change in health: the Warlock's heal can hide a hit.
+Damage and healing are read from the run's `damageTaken` and `healed`, not from the change in health: the Warlock's heal can hide a hit. The spoken message and the health bar's flash use the same numbers.
 
 ## Settings modal
 
@@ -77,7 +78,7 @@ Effects volume  -------o--
           [ Done ]
 ```
 
-- Opened by a gear button at the top right of Home (a third footer link does not fit at 360px) and a **Settings** link in the pause menu. It looks like the pause menu's sheet.
+- Opened by a **Settings** row under Past Dailies on Home (a gear at the top right looked out of place to the owner) and a **Settings** link in the pause menu. It looks like the pause menu's sheet.
 - Done, Escape or a tap outside closes it, back to Home or the pause menu, with focus on the control that opened it.
 - Unselected radio buttons are dark in the dark themes, not white.
 - Changes are heard and saved at once. Releasing the effects slider plays a sample effect. Effects volume 0 means no effects.
