@@ -5,7 +5,7 @@ A solo card dungeon crawler for the browser and phones. Each room deals four car
 **[Play Torchdeck](https://nkalaitzian.github.io/torchdeck/)** - free, no ads, no accounts, no tracking. Add it to your home screen to install it; it works offline.
 
 <p align="center">
-  <img src="docs/screenshots/home.png" width="250" alt="Home screen in the Torchlit theme: Daily Dungeon and Free Run">
+  <img src="docs/screenshots/home.png" width="250" alt="Home screen in the Torchlit theme: Daily Dungeon, Free Run, Past Dailies and Settings">
   <img src="docs/screenshots/dungeon.png" width="250" alt="A dungeon room in the Parchment theme: four cards, health, weapon and the Flee button">
   <img src="docs/screenshots/end.png" width="250" alt="Victory screen in the Bold flat theme with the run's stats">
 </p>
