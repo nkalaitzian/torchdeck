@@ -43,7 +43,12 @@ The owner chose **native execution** for plans: one AI implements every task in 
 
 ## Open items
 
-- Trademark and app-store search for "Torchdeck" and the logo: not done.
+- **Name search, first pass done 2026-12-22 (not legal advice).** The owner keeps the name: the game stays a free browser game with optional donations.
+  - No exact match found: Apple App Store (US, UK, Greece), Google Play (US), Steam, itch.io, GitHub, US trademark search.
+  - Same name, different field: torchdeck.com, a web design business (domain registered 2026-11-02).
+  - Similar game names: Torchlight (live US trademarks for video games), Torchlit (card game), Torchwick (browser dungeon crawler).
+  - Not checked: UK, EU and Canadian trademarks (TMview refused the automated search), and the logo.
+  - Look again before an app-store release, ads, paid extras or registering the name. GitHub Pages' terms allow donation links.
 - Print colours (CMYK) are unproofed; no Pantone match.
 - Logo: optical thinning of the light-on-dark versions not done (minor).
 - `docs/mockups/start-screen.png`: the Home phone still says "Random deck · pick any hero" under Free Run; the design's Screens section is correct.
