@@ -4,6 +4,13 @@ export interface Release { version: string; date: string; title: string; items: 
 
 export const RELEASES: Release[] = [
   {
+    version: '1.16', date: '2026-12-22', title: 'Card gallery',
+    items: [
+      'Cards on Home shows all 44 cards. Tap one to read what it does, and a little about it.',
+      'Bold flat theme: monsters are now grey and potions red, so red means something good in every theme.',
+    ],
+  },
+  {
     version: '1.15', date: '2026-12-22', title: 'Learn to play',
     items: [
       'A guided mini dungeon of 11 cards teaches the rules step by step. Start it from Home or How to play.',

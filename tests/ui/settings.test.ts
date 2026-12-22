@@ -22,8 +22,8 @@ beforeEach(() => {
 });
 afterEach(() => { vi.restoreAllMocks(); });
 
-test('Settings comes right after Past Dailies on Home and opens on the current choice', () => {
-  expect(entry().previousElementSibling!.textContent).toContain('Past Dailies');
+test('Settings comes right after Past Dailies and Cards on Home and opens on the current choice', () => {
+  expect(entry().parentElement!.previousElementSibling!.textContent).toContain('Past Dailies');
   entry().click();
   expect(sheet()!.getAttribute('role')).toBe('dialog');
   expect(document.activeElement).toBe(radio('match'));

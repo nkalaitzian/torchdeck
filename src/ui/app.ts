@@ -11,6 +11,7 @@ import * as home from './home';
 import * as dungeon from './dungeon';
 import * as end from './end';
 import { startHints } from './hints';
+import * as gallery from './gallery';
 import * as howto from './howto';
 import { installInputLock, lockInput } from './inputlock';
 import * as past from './past';
@@ -20,11 +21,11 @@ import * as whatsnew from './whatsnew';
 
 /** `from: 'dungeon'` sends Back to the paused run instead of Home. A pick's `dateKey` is a past daily; its
  * `seed`, `hero` and `twists` come from a challenge link. `month` is YYYY-MM. */
-export type Screen = { name: 'home'; message?: string } | { name: 'whatsnew' } | { name: 'howto' | 'about'; from?: 'dungeon' } | { name: 'pick'; mode: Mode; dateKey?: string; seed?: string; hero?: HeroId; twists?: Twist[] } | { name: 'past'; month?: string } | { name: 'dungeon' | 'end' | 'tutorial' | 'ready' };
+export type Screen = { name: 'home'; message?: string } | { name: 'whatsnew' | 'gallery' } | { name: 'howto' | 'about'; from?: 'dungeon' } | { name: 'pick'; mode: Mode; dateKey?: string; seed?: string; hero?: HeroId; twists?: Twist[] } | { name: 'past'; month?: string } | { name: 'dungeon' | 'end' | 'tutorial' | 'ready' };
 
 type Render = (root: HTMLElement) => void;
 const screens: Record<Screen['name'], Render> = {
-  home: home.render, howto: howto.render, about: about.render, whatsnew: whatsnew.render, pick: pick.render, past: past.render, dungeon: dungeon.render, end: end.render, tutorial: dungeon.render, ready: renderReady,
+  home: home.render, howto: howto.render, about: about.render, gallery: gallery.render, whatsnew: whatsnew.render, pick: pick.render, past: past.render, dungeon: dungeon.render, end: end.render, tutorial: dungeon.render, ready: renderReady,
 };
 
 let current: Screen = { name: 'home' };

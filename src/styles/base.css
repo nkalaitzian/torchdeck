@@ -345,6 +345,20 @@ button:disabled { cursor: default; }
 .deck-card.played { color: var(--text); background: none; border-style: dashed; opacity: 0.35; }
 .deck-card.played::after { content: ''; position: absolute; left: 3px; right: 3px; top: 50%; border-top: 2px solid; transform: rotate(-50deg); }
 
+/* Card gallery: seven in a row, so each card is 44px wide on a 360px phone */
+.mode-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.gallery { gap: 10px; }
+.gallery h1 { margin: 0; font-size: 24px; }
+.gallery .deck-suit { grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.gallery .deck-card { height: 44px; padding: 0; }
+.gallery .deck-card[aria-pressed='true'] { outline: 3px solid var(--accent); outline-offset: 1px; z-index: 1; }
+.gallery .float-foot { gap: 10px; }
+.gallery-detail { position: relative; pointer-events: auto; display: flex; gap: 12px; align-items: center; min-height: 166px; } /* the longest text, so Back stays put */
+.gallery-detail b { font-size: 17px; }
+.gallery-detail small { display: block; font-size: 13px; opacity: 0.75; }
+.gallery-detail p { margin: 4px 0 0; font-size: 14px; line-height: 1.35; }
+.gallery-detail .flavour { font-size: 13px; font-style: italic; opacity: 0.8; }
+
 /* A button that stays at the bottom of the screen; the page blurs as it passes behind it. The margins cancel #app's padding. */
 .float-foot {
   --edge: max(16px, env(safe-area-inset-bottom));
@@ -357,6 +371,7 @@ button:disabled { cursor: default; }
   -webkit-mask-image: linear-gradient(transparent, #000 28px); mask-image: linear-gradient(transparent, #000 28px);
 }
 html:has(.float-foot) { scroll-padding-bottom: 96px; } /* keyboard focus never lands behind it */
+html:has(.gallery) { scroll-padding-bottom: 260px; }
 .float-foot .btn { position: relative; pointer-events: auto; }
 
 /* About */
