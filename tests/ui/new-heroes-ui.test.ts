@@ -26,6 +26,20 @@ test('Paladin header shows the shield until the first fight of the room', () => 
   cardBtn('C2').click();
   expect(root().querySelector('.top')!.textContent).not.toContain('Shield ready');
 });
+test('Paladin fight buttons count the shield until it is spent', () => {
+  const weapon = { card: byId.get('D5')!, lastKill: null, kills: 0 };
+  const labels = () => [...root().querySelectorAll('.chooser .btn')].map(b => b.textContent);
+  const room = cards(['C11', 'C3', 'S8', 'H4']);
+  show('paladin', { room, weapon });
+  cardBtn('C11').click();
+  expect(labels()).toEqual(['Weapon (take 5, shield −1)', 'Bare hands (take 10, shield −1)']);
+  show('paladin', { room, weapon });
+  cardBtn('C3').click();
+  expect(labels()).toEqual(['Weapon (take 0)', 'Bare hands (take 2, shield −1)']);
+  show('paladin', { room, weapon, foughtInRoom: true });
+  cardBtn('C11').click();
+  expect(labels()).toEqual(['Weapon (take 6)', 'Bare hands (take 11)']);
+});
 test('Ranger sees the next card, and nothing in the final room', () => {
   show('ranger', { room: cards(['C2', 'C3', 'H4', 'D5']), deck: cards(['S9', 'C7']) });
   expect(root().querySelector('.next')!.textContent).toBe('Next: Goblin 9');

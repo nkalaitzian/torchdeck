@@ -110,12 +110,17 @@ function chooser(s: GameState, i: number, rerender: () => void): HTMLElement {
   const c = s.room[i];
   const o = options(s, i);
   const pick = (how: How) => () => act(s, i, how, rerender);
+  // The engine's own number, so the label always matches the hit.
+  const take = (how: How, unshielded: number) => {
+    const damage = resolve(s, i, how).stats.damageTaken - s.stats.damageTaken;
+    return `(take ${damage}${damage < unshielded ? `, shield −${unshielded - damage}` : ''})`;
+  };
   return h('div', { class: 'panel chooser', role: 'group', 'aria-label': `Fight ${cardName(c)}` },
     o.weapon && h('button', { class: 'btn primary', onclick: pick('weapon') },
-      `Weapon (take ${Math.max(0, c.value - s.weapon!.card.value)})`),
+      `Weapon ${take('weapon', Math.max(0, c.value - s.weapon!.card.value))}`),
     o.fireball && h('button', { class: 'btn primary', onclick: pick('fireball') }, 'Fireball'),
     h('button', { class: 'btn', onclick: pick('bare') },
-      `Bare hands (take ${c.value})`,
+      `Bare hands ${take('bare', c.value)}`,
       !o.weapon && s.weapon && o.weaponReason ? h('small', {}, o.weaponReason) : null),
     h('button', { class: 'link', onclick: () => { chooserFor = null; focusTarget = { slot: s.slots[i] }; rerender(); } }, 'Cancel'),
   );
