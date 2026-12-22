@@ -49,9 +49,9 @@ function fleeNotice(root: HTMLElement, reason: string): void {
   noticeTimer = window.setTimeout(() => el.remove(), NOTICE_MS);
 }
 
-function cardButton(c: Card, i: number, s: GameState, rerender: () => void): HTMLButtonElement {
+function cardButton(c: Card, i: number, s: GameState, rerender: () => void, kept: boolean): HTMLButtonElement {
   return h('button', {
-    class: `card ${KIND_CLASS[c.kind]}`,
+    class: `card ${KIND_CLASS[c.kind]}${kept ? ' kept' : ''}`,
     'data-id': c.id,
     'aria-label': accessibleName(c),
     'aria-expanded': c.kind === 'monster' ? String(chooserFor === i) : undefined,
@@ -64,7 +64,7 @@ function act(s: GameState, i: number, how: How, rerender: () => void): void {
   chooserFor = null;
   pulse = next.health < s.health ? 'hurt' : next.health > s.health ? 'heal' : null;
   if (next.resolvedInRoom === 0) entrance = 'dealt';
-  focusTarget = { slot: i };
+  focusTarget = { slot: s.slots[i] };
   announce(describe(s, next, s.room[i], how));
   setState(next); // an ended run switches to the end screen inside setState
   if (next.status === 'playing') rerender();
@@ -77,7 +77,7 @@ function tapCard(s: GameState, i: number, rerender: () => void): void {
   // Nothing to choose and nothing to explain: fight bare-handed straight away.
   if (!o.weapon && !o.fireball && !s.weapon) return act(s, i, 'bare', rerender);
   chooserFor = chooserFor === i ? null : i;
-  focusTarget = chooserFor === null ? { slot: i } : 'chooser';
+  focusTarget = chooserFor === null ? { slot: s.slots[i] } : 'chooser';
   pulse = null;
   rerender();
 }
@@ -93,7 +93,7 @@ function chooser(s: GameState, i: number, rerender: () => void): HTMLElement {
     h('button', { class: 'btn', onclick: pick('bare') },
       `Bare hands (take ${c.value})`,
       !o.weapon && s.weapon && o.weaponReason ? h('small', {}, o.weaponReason) : null),
-    h('button', { class: 'link', onclick: () => { chooserFor = null; focusTarget = { slot: i }; rerender(); } }, 'Cancel'),
+    h('button', { class: 'link', onclick: () => { chooserFor = null; focusTarget = { slot: s.slots[i] }; rerender(); } }, 'Cancel'),
   );
 }
 
@@ -143,8 +143,9 @@ function draw(root: HTMLElement, s: GameState): void {
     else if (target === 'menu') root.querySelector<HTMLButtonElement>('.menu-sheet button')?.focus();
     else if (target === 'menu-button') root.querySelector<HTMLButtonElement>('.menu-btn')?.focus();
     else if (target) {
-      const slots = root.querySelectorAll<HTMLButtonElement>('.room .card');
-      (slots[Math.min(target.slot, slots.length - 1)] ?? root.querySelector<HTMLButtonElement>('.flee'))?.focus();
+      // The card in that place, else the next one along, else the last.
+      const cards = [...root.querySelectorAll<HTMLButtonElement>('.room .card')];
+      (cards.find(c => [...c.parentElement!.children].indexOf(c) >= target.slot) ?? cards[cards.length - 1] ?? root.querySelector<HTMLButtonElement>('.flee'))?.focus();
     }
   };
   const enter = entrance;
@@ -172,7 +173,11 @@ function draw(root: HTMLElement, s: GameState): void {
     }, h('i', { style: `width:${pct}%` })),
     h('p', { class: 'meta' }, good(`${health} / ${s.maxHealth}`), ' health · ', cardsLeft(s.deck.length + s.room.length)),
     hero.seesNext && s.deck[0] ? h('p', { class: 'next' }, `Next: ${cardName(s.deck[0])} ${s.deck[0].value}`) : null,
-    h('div', { class: enter ? `room ${enter}` : 'room' }, ...s.room.map((c, i) => cardButton(c, i, s, rerender))),
+    h('div', { class: enter ? `room ${enter}` : 'room' }, ...[0, 1, 2, 3].map(slot => {
+      const i = s.slots.indexOf(slot);
+      // An empty place keeps its size, so the other cards don't move. After a deal, room[0] is the leftover.
+      return s.room[i] ? cardButton(s.room[i], i, s, rerender, enter === 'dealt' && i === 0) : h('div', { class: 'gap' });
+    })),
     chooserFor !== null ? chooser(s, chooserFor, rerender) : null,
     h('div', { class: 'row' },
       h('div', { class: 'wpn' }, weaponText(s)),
