@@ -45,7 +45,7 @@ Background music and sound effects that make the dungeon feel alive. Each theme 
 
 ## Effects
 
-The 14 effects from the listening page, unchanged.
+The 14 effects from the listening page. Only Take damage changed: it is a little softer, because it distorted at full volume.
 
 | Moment | Effect |
 |---|---|

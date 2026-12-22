@@ -1,3 +1,4 @@
+import { refreshMusic, startAudio } from '../audio';
 import { newGame, type GameState, type Mode } from '../rules/game';
 import { clearRun, loadRun, loadTheme, recordResult, saveRun, saveTheme, type ThemeId } from '../storage';
 import * as about from './about';
@@ -60,10 +61,12 @@ export function applyTheme(t: ThemeId): void {
 export function setTheme(t: ThemeId): void {
   saveTheme(t);
   applyTheme(t);
+  refreshMusic();
 }
 
 export function start(): void {
   applyTheme(loadTheme());
+  startAudio();
   installInputLock();
   announce(''); // the live region must exist before its first message, or that one may go unspoken
   const saved = loadRun();
