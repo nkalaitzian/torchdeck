@@ -64,6 +64,6 @@ export function render(root: HTMLElement): void {
     ),
     hints,
     h('p', { class: 'credit' }, CREDIT),
-    h('button', { class: 'btn primary', onclick: back }, 'Back'),
+    h('div', { class: 'float-foot' }, h('button', { class: 'btn primary', onclick: back }, 'Back')),
   ));
 }
