@@ -33,3 +33,11 @@ test.each(['#seed=', '#seed=%20', '#seed=7K3Q92XM&hero=wizard', '#seed=7K3Q92XM&
 test('any other address is not a challenge', () => {
   for (const hash of ['', '#', '#about', '#hero=mage']) expect(readChallenge(hash, TODAY)).toBeNull();
 });
+
+test('the Endless link format is pinned', () => {
+  expect(challengeHash(newGame({ mode: 'endless', code: '7K3Q92XM', hero: 'mage' }))).toBe('#seed=7K3Q92XM&hero=mage&mode=endless');
+  const opens = { name: 'pick', mode: 'endless', seed: '7K3Q92XM', hero: 'mage' };
+  expect(readChallenge('#seed=7K3Q92XM&hero=mage&mode=endless', TODAY)).toEqual(opens);
+  expect(readChallenge('#seed=7K3Q92XM&hero=mage&mode=endless&twists=darkness', TODAY)).toEqual(opens);
+  expect(readChallenge('#seed=7K3Q92XM&mode=banana', TODAY)).toMatchObject({ name: 'home', message: "This link doesn't work. Ask your friend to send it again." });
+});

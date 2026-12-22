@@ -19,6 +19,7 @@ test.each<[FeatId, [Partial<GameState>, Partial<RunStats>?], [Partial<GameState>
   ['untouched', [{ health: 20 }], [[{ health: 19 }], [{ hero: 'barbarian', health: 20, maxHealth: 26 }]]],
   ['no-drop-wasted', [{}, { potionsWasted: 0 }], [[{}, { potionsWasted: 1 }], [lost, { potionsWasted: 0 }]]],
   ['into-the-dark', [{ twists: ['darkness'] }], [[{ twists: ['current'] }], [{ ...lost, twists: ['darkness'] }]]],
+  ['bottomless', [{ ...lost, mode: 'endless', rooms: 30 }], [[{ ...lost, mode: 'endless', rooms: 29 }], [{ mode: 'daily', rooms: 30 }]]],
   ['against-the-current', [{ twists: ['current'] }, { fled: 1 }], [[{ twists: ['current'] }, { fled: 0 }], [{ twists: ['darkness'] }, { fled: 1 }], [{ ...lost, twists: ['current'] }, { fled: 2 }]]],
 ])('%s', (id, hit, misses) => {
   expect(earned(id, ...hit)).toBe(true);

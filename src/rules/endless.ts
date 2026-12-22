@@ -5,6 +5,9 @@ import { HEROES } from './heroes';
 /** Cleared rooms between shuffles, each with an upgrade. */
 export const SHUFFLE_EVERY = 5;
 
+/** "1 room", "37 rooms": Endless's score. */
+export const roomsText = (n: number): string => `${n} room${n === 1 ? '' : 's'}`;
+
 export type Upgrade = 'health' | 'flee' | 'armor';
 /** What the upgrades have added so far. */
 export interface Upgrades { health: number; flee: number; armor: number }

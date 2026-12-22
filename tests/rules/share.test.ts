@@ -26,3 +26,9 @@ test('card names', () => {
   const unique = (kind: string) => new Set(deck.filter(c => c.kind === kind && c.suit !== 'S').map(cardName)).size;
   expect([unique('monster'), unique('potion'), unique('weapon')]).toEqual([13, 9, 9]);
 });
+
+test('an Endless share line gives the rooms', () => {
+  const s = { ...newGame({ mode: 'endless', code: '7K3Q92XM', hero: 'knight' }), status: 'dead' as const, rooms: 37 };
+  expect(shareLine(s)).toBe('Torchdeck Endless · Knight · 37 rooms · 7K3Q-92XM');
+  expect(shareLine({ ...s, rooms: 1 })).toContain('· 1 room ·');
+});

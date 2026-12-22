@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import {
   bestDaily, bestFree, bestHero, dailyRecord, dailyStreak, exportProgress, importProgress, loadKeys, loadSound, loadTheme,
-  readProgress, saveKeys, saveSound, saveTheme, type Progress,
+  bestEndless, readProgress, saveKeys, saveSound, saveTheme, type Progress,
 } from '../src/storage';
 
 const TODAY = '2026-12-26';
@@ -126,4 +126,21 @@ test('when storage is full, everything is put back and it says so', () => {
   });
   expect(importProgress(read(text))).toBeNull();
   expect(everything()).toEqual(before);
+});
+
+test('Endless bests export and import', () => {
+  save('best:endless:knight', lost(111));
+  const text = exportProgress();
+  localStorage.clear();
+  const p = read(text);
+  expect([p.endless, p.daily, p.free, p.skipped]).toEqual([1, 0, 0, 0]);
+  expect(importProgress(p)).toEqual({ added: 1, better: 0 });
+  expect(bestEndless('knight')).toEqual(lost(111));
+});
+test('an Endless best is only a loss, in whole rooms', () => {
+  for (const bad of [won(1), { won: false, health: 1, cleared: 3 }, lost(4), lost(-3), lost(300003)]) {
+    expect(read(file({ bests: { 'endless:knight': bad } }))).toMatchObject({ bests: [], skipped: 1 });
+  }
+  expect(read(file({ bests: { 'endless:wizard': lost(3) } })).skipped).toBe(1);
+  expect(read(file({ bests: { 'free:7K3Q92XM:knight': lost(45) } })).skipped).toBe(1);
 });
