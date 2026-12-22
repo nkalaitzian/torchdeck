@@ -22,7 +22,8 @@ export function render(root: HTMLElement): void {
         chosen = id;
         tiles.forEach((t, i) => t.setAttribute('aria-pressed', String(HERO_ORDER[i] === id)));
       },
-    }, h('b', { class: heroClass(id) }, hero.name), h('span', {}, hero.blurb));
+    }, h('b', { class: heroClass(id) }, hero.name), h('span', {}, hero.blurb),
+      h('span', { class: `diff diff-${hero.difficulty.toLowerCase()}` }, hero.difficulty));
   });
 
   const seed = daily ? null : h('input', {

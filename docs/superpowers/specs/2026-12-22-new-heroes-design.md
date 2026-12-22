@@ -112,3 +112,7 @@ Before the dailies are generated, measure with the solver what share of random d
 ## Balance outcome (owner's decision, 2026-12-22)
 
 Measured on 150 random decks each (share the solver proved winnable, budget 1M): Knight 45%, Barbarian 39%, Mage 29%, Cleric 17%. As first designed, Paladin (−2) and Warlock (heal every kill) were both 65%, past the stop line. The owner chose Paladin −1 (37%) and a Warlock that heals only for the first monster beaten in each room (43%). Rogue and Ranger 19%. These are lower bounds: a deck the solver can't prove in time counts as a loss.
+
+## Difficulty labels (owner's request, 2026-12-22)
+
+Each pick-screen tile shows Easy, Medium or Hard, from the balance shares above: Easy 40% and up (Knight, Warlock), Medium 25–40% (Barbarian, Paladin, Mage), Hard below 25% (Rogue, Ranger, Cleric). Rogue and Ranger are measured as a plain hero by the solver (it sees every card and rarely needs the extra flees), so their label may overstate them for people.
