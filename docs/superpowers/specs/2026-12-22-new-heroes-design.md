@@ -60,7 +60,7 @@ There is one sensible way, so this is the design rather than a choice:
 - **Rogue:** state tracks the flee streak (consecutive flees with no completed room). Rogue may flee when `resolvedInRoom <= 1` and the streak is below 2; the others when `resolvedInRoom === 0` and the streak is 0 (today's rule). Fleeing after one card sends the 3 untouched cards to the bottom of the deck in room order; the played card stays played. Completing a room resets the streak. The final room can never be fled. This also guarantees the run always progresses (two flees at most, then a room must be completed).
 - **Ranger:** no rule change; the dungeon shows the deck's top card.
 - **Warlock:** after a monster is beaten (health still above 0), heal `healPerKill` up to max. Counts in the `healed` stat.
-- Flee reasons shown under the Flee button update to match ("Already fled twice", "Room already started" when more than one card is played, etc.).
+- Flee reasons shown above the Flee button update to match ("You fled twice! Clear this room to flee again", "Room already started" when more than one card is played, etc.).
 
 ### Solver (`solver.ts`)
 
