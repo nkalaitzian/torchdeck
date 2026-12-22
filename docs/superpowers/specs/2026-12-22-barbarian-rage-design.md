@@ -31,7 +31,7 @@ The Barbarian is the only hero with no way out of a bad room: they can't flee, a
 
 ## Anti-goals
 
-- Cutting health to balance it. The saved winning runs end with 1 or 2 health to spare, so 22 health already breaks all 91 Barbarian dailies.
+- Cutting health to balance it. Every saved winning run drops to 1 or 2 health at some point, so 22 health already breaks all 91 Barbarian dailies.
 - Changing `dailies.json`, seeds or challenge links.
 
 ## Approaches

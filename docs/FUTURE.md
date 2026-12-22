@@ -410,7 +410,7 @@ First set, all visible from the start:
 | Key | Does |
 |-----|------|
 | `1` `2` `3` `4` | Play the card in that place: top left, top right, bottom left, bottom right |
-| `W` / `B` / `M` | When asked how to fight: weapon, bare hands, Fireball (magic) |
+| `W` / `B` / `M` | When asked how to fight: weapon, bare hands, Fireball (magic) or the Barbarian's Rage |
 | `F` / `U` / `D` | Flee, Undo, deck view |
 | `Esc` | Cancel the choice, close a sheet, go back, or open the menu |
 
