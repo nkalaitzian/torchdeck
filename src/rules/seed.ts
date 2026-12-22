@@ -59,13 +59,18 @@ export function formatCode(code: string): string {
   return `${code.slice(0, 4)}-${code.slice(4)}`;
 }
 
-/** Fisher-Yates over buildDeck(), driven by mulberry32(hash32(code)). */
-export function shuffleDeck(code: string): Card[] {
-  const deck = buildDeck();
-  const rand = mulberry32(hash32(code));
+function fisherYates(cards: Card[], seed: string): Card[] {
+  const deck = [...cards];
+  const rand = mulberry32(hash32(seed));
   for (let i = deck.length - 1; i >= 1; i--) {
     const j = Math.floor(rand() * (i + 1));
     [deck[i], deck[j]] = [deck[j], deck[i]];
   }
   return deck;
 }
+
+/** Fisher-Yates over buildDeck(), driven by mulberry32(hash32(code)). */
+export const shuffleDeck = (code: string): Card[] => fisherYates(buildDeck(), code);
+
+/** Endless's nth shuffle, from 1, over `cards` in buildDeck() order. Permanent, like shuffleDeck. */
+export const endlessShuffle = (code: string, n: number, cards: Card[]): Card[] => fisherYates(cards, `${code}:shuffle:${n}`);

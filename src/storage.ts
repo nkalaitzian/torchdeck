@@ -1,5 +1,6 @@
 // The only file that touches localStorage. Every call degrades to "nothing saved" if storage throws.
 import { dailyHero, isDate, LAUNCH_DATE, streak } from './rules/daily';
+import { noUpgrades } from './rules/endless';
 import { FEATS, type FeatId } from './rules/feats';
 import { emptyStats, type GameState } from './rules/game';
 import { HEROES, HERO_ORDER, type HeroId } from './rules/heroes';
@@ -93,6 +94,9 @@ export function loadRun(): GameState | null {
     ...run,
     twists,
     onTime,
+    // Runs saved before Endless count no rooms and have no upgrades.
+    rooms: s.rooms ?? 0,
+    upgrades: s.upgrades ?? noUpgrades(),
     stats: { ...emptyStats(), ...s.stats },
     killedBy: s.killedBy ?? null,
     fleeStreak: s.fleeStreak ?? (fledLastRoom ? 1 : 0),
@@ -100,7 +104,7 @@ export function loadRun(): GameState | null {
     // Runs saved before cards kept their place in the grid.
     slots: s.slots ?? s.room!.map((_, i) => i),
     weapon: s.weapon ? { ...s.weapon, kills: s.weapon.kills ?? 0 } : null,
-    undo: isRun(s.undo) ? { ...s.undo, twists, onTime, stats: { ...emptyStats(), ...s.undo.stats } } : null,
+    undo: isRun(s.undo) ? { ...s.undo, twists, onTime, rooms: s.undo.rooms ?? 0, upgrades: s.undo.upgrades ?? noUpgrades(), stats: { ...emptyStats(), ...s.undo.stats } } : null,
   };
 }
 
