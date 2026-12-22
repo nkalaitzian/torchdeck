@@ -6,6 +6,7 @@ import { getState, go, setTheme } from './app';
 import { cardsLeft, good, heroName } from './accent';
 import { h } from './dom';
 import { openSettings } from './settings';
+import { unread } from './whatsnew';
 
 const THEMES: { id: ThemeId; label: string; logo: string }[] = [
   { id: 'parchment', label: 'Parchment', logo: 'lockup-stacked-char.svg' },
@@ -52,6 +53,7 @@ function continueCard(): HTMLElement | null {
 }
 
 export function render(root: HTMLElement): void {
+  const news = unread(); // first: it tells a new player by nothing being saved yet
   const key = localDateKey(new Date());
   const theme = loadTheme();
   const hasPast = dailyNumber(key) > 1;
@@ -84,10 +86,16 @@ export function render(root: HTMLElement): void {
     settings,
     h('div', { class: 'spacer' }),
     h('footer', { class: 'home-foot' },
-      h('span', {},
+      h('span', { class: 'foot-links' },
         h('button', { class: 'link', onclick: () => go({ name: 'howto' }) }, 'How to play'),
         ' · ',
-        h('button', { class: 'link', onclick: () => go({ name: 'about' }) }, 'About')),
+        h('button', { class: 'link', onclick: () => go({ name: 'about' }) }, 'About'),
+        ' · ',
+        h('button', {
+          class: news > 0 ? 'link whats-new unread' : 'link whats-new',
+          'aria-label': news > 0 ? `What's new, ${news} unread` : undefined,
+          onclick: () => go({ name: 'whatsnew' }),
+        }, h('span', {}, "What's new", news > 0 && h('i', {}, String(news))))),
       h('div', { class: 'themes', role: 'group', 'aria-label': 'Theme' },
         ...THEMES.map(t => h('button', {
           class: `dot dot-${t.id}`,
