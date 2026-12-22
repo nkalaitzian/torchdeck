@@ -75,7 +75,7 @@ test('a run saved before twists loads, undoes and draws', () => {
   const i = start.room.findIndex(c => c.kind !== 'monster' || c.value < 20);
   const s = resolve(start, i, start.room[i].kind === 'monster' ? 'bare' : 'use');
   localStorage.setItem('torchdeck:run', JSON.stringify(s, (k, v) => k === 'twists' ? undefined : v));
-  const loaded = loadRun()!;
+  const loaded = loadRun('run')!;
   expect(loaded.twists).toEqual([]);
   setState(loaded);
   go({ name: 'dungeon' });

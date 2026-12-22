@@ -236,7 +236,7 @@ function restart(e: Event): void {
 function abandon(e: Event): void {
   const s = getState()!;
   ask(e.currentTarget as HTMLElement, `Abandon this run?${s.mode === 'endless' ? keptText(s.rooms) : " It won't count toward your bests."}`, 'Abandon run', () => {
-    keepEndlessScore(s);
+    if (s.mode === 'endless') keepEndlessScore(s);
     setState(null);
     go({ name: 'home' });
   });

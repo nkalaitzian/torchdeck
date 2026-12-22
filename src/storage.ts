@@ -68,8 +68,14 @@ function soundFrom(x: unknown): Sound {
 }
 export function saveSound(s: Sound): void { set('sound', JSON.stringify(s)); }
 
-export function saveRun(s: GameState): void { set('run', JSON.stringify(s)); }
-export function clearRun(): void { remove('run'); }
+/** Endless has its own saved run, so it can wait while a daily or a Free Run is played. */
+export type Slot = 'run' | 'endless';
+export const SLOTS: Slot[] = ['run', 'endless'];
+export const slotOf = (s: Pick<GameState, 'mode'>): Slot => s.mode === 'endless' ? 'endless' : 'run';
+const RUN_KEY: Record<Slot, string> = { run: 'run', endless: 'run:endless' };
+
+export function saveRun(s: GameState): void { set(RUN_KEY[slotOf(s)], JSON.stringify(s)); }
+export function clearRun(slot: Slot): void { remove(RUN_KEY[slot]); }
 
 function isRun(x: unknown): x is GameState {
   const s = x as Partial<GameState> | null | undefined;
@@ -78,11 +84,23 @@ function isRun(x: unknown): x is GameState {
     Array.isArray(s.room) && Array.isArray(s.deck) && typeof s.status === 'string';
 }
 
+/** Moves an Endless run saved before it had its own key. With one already there, its rooms still count. */
+function moveEndlessRun(): void {
+  const s = getJson(RUN_KEY.run);
+  if (!isRun(s) || s.mode !== 'endless') return;
+  if (get(RUN_KEY.endless) === null) {
+    set(RUN_KEY.endless, get(RUN_KEY.run)!);
+    if (get(RUN_KEY.endless) === null) return; // not saved: keep the only copy
+  } else offerEndless(s);
+  clearRun('run');
+}
+
 /** The saved run, or null; anything unusable (bad JSON, old version, missing fields) is deleted. */
-export function loadRun(): GameState | null {
-  if (get('run') === null) return null;
-  const s = getJson('run');
-  if (!isRun(s)) { clearRun(); return null; }
+export function loadRun(slot: Slot): GameState | null {
+  moveEndlessRun();
+  if (get(RUN_KEY[slot]) === null) return null;
+  const s = getJson(RUN_KEY[slot]);
+  if (!isRun(s)) { clearRun(slot); return null; }
   // Runs saved before the new heroes have one flee flag, which became a streak.
   const { fledLastRoom, ...run } = s as GameState & { fledLastRoom?: boolean };
   // Runs saved before twists have none.
@@ -162,9 +180,10 @@ export function recordResult(s: GameState): FeatId[] {
 /** Keeps the rooms of an Endless run that is being left (restarted, abandoned or replaced). No feats: those need it to end.
  * Also the saved run's: in a second tab it may be another run than `s`, and it is about to be overwritten. */
 export function keepEndlessScore(s: GameState | null): void {
-  for (const run of [s, loadRun()]) {
-    if (run?.mode === 'endless' && run.status === 'playing' && run.rooms > 0) offerBest(`endless:${run.hero}`, resultOf(run));
-  }
+  for (const run of [s, loadRun('endless')]) if (run) offerEndless(run);
+}
+function offerEndless(run: GameState): void {
+  if (run.mode === 'endless' && run.status === 'playing' && run.rooms > 0) offerBest(`endless:${run.hero}`, resultOf(run));
 }
 
 export const bestEndless = (hero: HeroId) => loadBest(`endless:${hero}`);

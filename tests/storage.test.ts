@@ -25,9 +25,9 @@ test('theme defaults to torchlit and round-trips', () => {
 test('run round-trips and clears', () => {
   const s = free();
   saveRun(s);
-  expect(loadRun()).toEqual(s);
-  clearRun();
-  expect(loadRun()).toBeNull();
+  expect(loadRun('run')).toEqual(s);
+  clearRun('run');
+  expect(loadRun('run')).toBeNull();
 });
 test('corrupt or old saved runs are discarded', () => {
   const bad = ['{bad', 'null', '42', JSON.stringify({ ...free(), v: 0 }),
@@ -35,7 +35,7 @@ test('corrupt or old saved runs are discarded', () => {
     JSON.stringify({ ...free(), hero: 'wizard' })];
   for (const raw of bad) {
     localStorage.setItem('torchdeck:run', raw);
-    expect(loadRun()).toBeNull();
+    expect(loadRun('run')).toBeNull();
     expect(localStorage.getItem('torchdeck:run')).toBeNull();
   }
 });
@@ -62,9 +62,9 @@ test('an unfinished run records nothing', () => {
 test('storage failures degrade to nothing saved', () => {
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('QuotaExceeded'); });
   vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('SecurityError'); });
-  expect(() => { saveTheme('flat'); saveRun(free()); recordResult(free({ status: 'won', health: 3, cleared: 44 })); clearRun(); }).not.toThrow();
+  expect(() => { saveTheme('flat'); saveRun(free()); recordResult(free({ status: 'won', health: 3, cleared: 44 })); clearRun('run'); }).not.toThrow();
   expect(loadTheme()).toBe('torchlit');
-  expect(loadRun()).toBeNull();
+  expect(loadRun('run')).toBeNull();
   expect(bestDaily('2026-12-25')).toBeNull();
 });
 test('a run saved before stats existed loads with defaults and keeps playing', async () => {
@@ -72,7 +72,7 @@ test('a run saved before stats existed loads with defaults and keeps playing', a
   delete old.stats; delete old.killedBy; delete old.slots;
   old.weapon = { card: (free().room[0]), lastKill: null };
   localStorage.setItem('torchdeck:run', JSON.stringify(old));
-  const s = loadRun()!;
+  const s = loadRun('run')!;
   expect(s.stats).toEqual(emptyStats());
   expect(s.killedBy).toBeNull();
   expect(s.weapon!.kills).toBe(0);
@@ -83,17 +83,17 @@ test('undo survives a reload; a save without one, or with a broken one, still lo
   const s = free();
   const next = resolve(s, 0, s.room[0].kind === 'monster' ? 'bare' : 'use');
   saveRun(next);
-  expect(loadRun()).toEqual(next);
+  expect(loadRun('run')).toEqual(next);
   for (const undo of [undefined, 42, { v: 1 }]) {
     localStorage.setItem('torchdeck:run', JSON.stringify({ ...next, undo }));
-    expect(loadRun()).toEqual({ ...next, undo: null });
+    expect(loadRun('run')).toEqual({ ...next, undo: null });
   }
 });
 test('a Barbarian saved before Rage finishes without it', async () => {
   const { options } = await import('../src/rules/game');
   const run = newGame({ mode: 'free', code: '7K3Q92XM', hero: 'barbarian' });
   saveRun({ ...run, room: buildDeck().slice(0, 4), fireballs: 0 });
-  const s = loadRun()!;
+  const s = loadRun('run')!;
   expect(s.fireballs).toBe(0);
   expect(options(s, 0)).toMatchObject({ bare: true, fireball: false });
 });
@@ -151,10 +151,10 @@ describe('daily streak and win record', () => {
   test('a daily saved before the update counts when it is finished', () => {
     const { onTime: _, ...old } = daily();
     localStorage.setItem('torchdeck:run', JSON.stringify(old));
-    expect(loadRun()!.onTime).toBe(true);
+    expect(loadRun('run')!.onTime).toBe(true);
     const { onTime: __, ...oldFree } = free();
     localStorage.setItem('torchdeck:run', JSON.stringify(oldFree));
-    expect(loadRun()!.onTime).toBe(false);
+    expect(loadRun('run')!.onTime).toBe(false);
   });
   test('storage failures give an empty streak and record', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('SecurityError'); });
@@ -170,15 +170,15 @@ test('a run saved before Endless loads with no rooms or upgrades, and its Undo s
   const old = JSON.parse(JSON.stringify(s));
   for (const run of [old, old.undo]) { delete run.rooms; delete run.upgrades; }
   localStorage.setItem('torchdeck:run', JSON.stringify(old));
-  const loaded = loadRun()!;
+  const loaded = loadRun('run')!;
   expect(loaded).toEqual(s);
   expect(canFlee(loaded.undo!).ok).toBe(true);
 });
 test('an Endless run saved at an upgrade comes back waiting', () => {
   const s: GameState = { ...newGame({ mode: 'endless', code: '7K3Q92XM', hero: 'knight' }), rooms: 5, resolvedInRoom: 3, room: cardsOf('C9'), slots: [2] };
   saveRun(s);
-  expect(loadRun()).toEqual(s);
-  expect(upgradeDue(loadRun()!)).toBe(true);
+  expect(loadRun('endless')).toEqual(s);
+  expect(upgradeDue(loadRun('endless')!)).toBe(true);
 });
 
 const endless = (over: Partial<GameState> = {}) =>

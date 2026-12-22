@@ -80,6 +80,6 @@ test('feats travel with the progress file; an import adds and never removes', ()
 test('a run saved before feats still loads, and so does its Undo', () => {
   const { acesSlain: _, ...stats } = emptyStats();
   save('run', { ...run(), stats, undo: { ...run(), stats } });
-  expect(loadRun()!.stats.acesSlain).toBe(0);
-  expect(loadRun()!.undo!.stats.acesSlain).toBe(0);
+  expect(loadRun('run')!.stats.acesSlain).toBe(0);
+  expect(loadRun('run')!.undo!.stats.acesSlain).toBe(0);
 });

@@ -53,7 +53,7 @@ test('saved runs load on browsers without Object.hasOwn (iOS < 15.4)', () => {
   // @ts-expect-error simulate an old browser
   delete Object.hasOwn;
   let code: string | undefined;
-  try { code = loadRun()?.code; } finally {
+  try { code = loadRun('run')?.code; } finally {
     Object.hasOwn = hasOwn;
     Object.defineProperty(window, 'localStorage', real);
   }

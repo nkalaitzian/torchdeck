@@ -43,7 +43,7 @@ test('Exit to menu keeps the run and Home offers to continue it', () => {
   button('Save & Exit to menu')!.click();
   expect(root().querySelector('.home')).toBeTruthy();
   expect(getState()).toBe(s);
-  expect(loadRun()!.code).toBe(s.code);
+  expect(loadRun('run')!.code).toBe(s.code);
   const cont = button('Continue run')!;
   expect(cont.textContent).toContain(`Free · Cleric · 20 HP · ${s.deck.length + s.room.length} cards left`);
   cont.click();
@@ -138,7 +138,7 @@ test.each([
   button('Restart run')!.click();
   yes();
   expect(getState()).toEqual(fresh);
-  expect(loadRun()).toEqual(fresh);
+  expect(loadRun('run')).toEqual(fresh);
   expect(root().querySelector('.dungeon')).toBeTruthy();
   expect(root().querySelector('.menu-sheet')).toBeNull();
   expect(Object.keys(localStorage).filter(k => k.includes('best:'))).toEqual([]);
@@ -156,7 +156,7 @@ test('Abandon run asks first, then drops the run and goes Home', () => {
   button('Abandon run')!.click();
   yes();
   expect(getState()).toBeNull();
-  expect(loadRun()).toBeNull();
+  expect(loadRun('run')).toBeNull();
   expect(root().querySelector('.home')).toBeTruthy();
   expect(button('Continue run')).toBeUndefined();
 });

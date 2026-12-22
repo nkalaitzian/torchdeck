@@ -5,8 +5,8 @@ import { newGame } from '../rules/game';
 import { HEROES, HERO_ORDER, type HeroId } from '../rules/heroes';
 import { formatCode, parseSeedInput, randomCode } from '../rules/seed';
 import { TWISTS, TWIST_ORDER } from '../rules/twists';
-import { bestDaily, bestEndless, bestHero, keepEndlessScore, loadRun } from '../storage';
-import { currentScreen, getState, go, setState } from './app';
+import { bestDaily, bestEndless, bestHero, keepEndlessScore, loadRun, type Slot } from '../storage';
+import { currentScreen, go, savedRun, setState } from './app';
 import { good, heroClass } from './accent';
 import { h } from './dom';
 import { resultText } from './home';
@@ -81,7 +81,8 @@ export function render(root: HTMLElement): void {
   });
 
   const enter = (e: Event) => {
-    const old = loadRun() ?? getState(); // the saved one first: another tab may have started it
+    const slot: Slot = endless ? 'endless' : 'run';
+    const old = loadRun(slot) ?? savedRun(slot); // the saved one first: another tab may have started it
     if (old?.status !== 'playing') return begin();
     ask(e.currentTarget as HTMLElement, old.mode === 'endless' ? `Replace your Endless run? You're in room ${old.rooms + 1}.${keptText(old.rooms)}`
       : "Replace your saved run? It won't count toward your bests.", 'Replace it', begin);
@@ -91,7 +92,7 @@ export function render(root: HTMLElement): void {
       ? newGame({ mode: 'daily', code: dailyCode(key), hero: chosen, dateKey: key, onTime: key === localDateKey(new Date()) })
       : newGame({ mode: endless ? 'endless' : 'free', code: parseSeedInput(seed!.value) ?? randomCode(), hero: chosen,
         twists: chosenTwists() });
-    keepEndlessScore(getState());
+    if (endless) keepEndlessScore(savedRun('endless'));
     setState(s);
     playEffect('deal');
     go({ name: 'dungeon' });

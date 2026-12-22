@@ -105,7 +105,7 @@ test('a run saved before the new fields loads with the same flee rights', () => 
   delete old.fleeStreak; delete old.foughtInRoom;
   old.fledLastRoom = true;
   localStorage.setItem('torchdeck:run', JSON.stringify(old));
-  const s = loadRun()!;
+  const s = loadRun('run')!;
   expect([s.fleeStreak, s.foughtInRoom]).toEqual([1, false]);
   expect(s).not.toHaveProperty('fledLastRoom');
   expect(canFlee(s).reason).toBe('You fled! Clear this room to flee again');
