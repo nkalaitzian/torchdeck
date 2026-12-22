@@ -8,8 +8,11 @@ export function lockInput(): void {
   until = Date.now() + LOCK_MS;
 }
 
+/** True for a moment after a redraw. For controls that act on press, before the click the lock stops. */
+export const inputLocked = (): boolean => Date.now() < until;
+
 function guard(e: Event): void {
-  if (Date.now() < until) { e.stopImmediatePropagation(); e.preventDefault(); }
+  if (inputLocked()) { e.stopImmediatePropagation(); e.preventDefault(); }
 }
 
 /** Starts ignoring early taps; returns a function that stops it (for tests). */

@@ -54,7 +54,6 @@ test('music matches the theme unless a track is picked', () => {
     expect(audio.wantedTrack({ ...s, music: 'lute' })).toBe('lute');
   }
   expect(audio.wantedTrack({ ...s, music: 'off' })).toBeNull();
-  expect(audio.wantedTrack({ ...s, musicVolume: 0 })).toBeNull();
 });
 test('no sound before a tap, then music starts', () => {
   audio.playEffect('deal');
@@ -94,6 +93,32 @@ test('an effect waits for audio to start, but never plays late', async () => {
   start();
   await flush();
   expect(made[0].sources).toBe(soon);
+});
+test('an effect is dropped if the page was hidden while audio was starting', async () => {
+  audio.setSound(silent);
+  let start = () => {};
+  vi.spyOn(FakeContext.prototype, 'resume').mockImplementation(() => new Promise<void>(done => { start = done; }));
+  tap();
+  audio.playEffect('tap');
+  hidden = true;
+  start();
+  await flush();
+  expect(made[0].sources).toBe(0);
+});
+test('returning resumes even if the browser has not finished pausing', () => {
+  tap();
+  vi.spyOn(FakeContext.prototype, 'suspend').mockImplementation(() => Promise.resolve()); // state still says running
+  const resume = vi.spyOn(FakeContext.prototype, 'resume');
+  show(false);
+  show(true);
+  expect(resume).toHaveBeenCalledTimes(1);
+});
+test('dragging the music volume through 0 does not restart the track', () => {
+  tap();
+  const { sources } = made[0];
+  audio.setSound({ musicVolume: 0 });
+  audio.setSound({ musicVolume: 30 });
+  expect(made[0].sources).toBe(sources);
 });
 test('effects volume 0 plays nothing', () => {
   audio.setSound({ ...silent, effectsVolume: 0 });

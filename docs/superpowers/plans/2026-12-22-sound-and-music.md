@@ -33,10 +33,10 @@
 
 **Produces:**
 - `storage.ts`: `type TrackId = 'torch' | 'lute' | 'deep'`; `type MusicChoice = 'match' | TrackId | 'off'`; `interface Sound { music: MusicChoice; musicVolume: number; effectsVolume: number }`; `loadSound(): Sound`; `saveSound(s: Sound): void` (one JSON key, `sound`).
-- `audio.ts`: `type EffectId` (the 14 ids); `TRACK_NAMES: Record<TrackId, string>`; `themeTrack(): TrackId`; `wantedTrack(s: Sound): TrackId | null` (null for Off or volume 0); `createEngine(ctx: BaseAudioContext)`; `startAudio(): void`; `getSound(): Sound`; `setSound(change: Partial<Sound>): void`; `refreshMusic(): void`; `playEffect(...ids: EffectId[]): void` (later ids start 0.35 s apart).
+- `audio.ts`: `type EffectId` (the 14 ids); `TRACK_NAMES: Record<TrackId, string>`; `themeTrack(): TrackId`; `wantedTrack(s: Sound): TrackId | null` (null for Off); `createEngine(ctx: BaseAudioContext)`; `startAudio(): void`; `getSound(): Sound`; `setSound(change: Partial<Sound>): void`; `refreshMusic(): void`; `playEffect(...ids: EffectId[]): void` (later ids start 0.35 s apart).
 
 - [ ] Tests: `loadSound` defaults, round trip, and per-field fallback for bad JSON, an unknown track, and volumes that are not numbers from 0 to 100.
-- [ ] Tests: `wantedTrack` follows each theme on `match`, ignores the theme on a fixed track, is null for `off` and for volume 0.
+- [ ] Tests: `wantedTrack` follows each theme on `match`, ignores the theme on a fixed track, is null for `off`.
 - [ ] Tests with a fake `AudioContext`: none made before a gesture or while hidden; made on `pointerup`; hiding suspends and showing resumes; an effect asked for while suspended plays only if audio resumes within 500 ms; `setSound` works when `localStorage` throws; without `AudioContext` nothing throws.
 - [ ] Run them, see them fail; implement; `start()` calls `startAudio()`, `setTheme` calls `refreshMusic()`; run them, see them pass.
 - [ ] Per-task routine; commit `feat: theme-matched background music`.
