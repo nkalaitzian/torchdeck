@@ -102,7 +102,7 @@ test('a cleared room and a fled room animate differently, once', () => {
   expect(room()).toBe('room');
   cardBtn('C4').click();
   expect(room()).toBe('room dealt');
-  button('☰')!.click();
+  document.querySelector<HTMLButtonElement>('.menu-btn')!.click();
   expect(room()).toBe('room');
   button('Resume')!.click();
   button('Flee')!.click();
