@@ -1,8 +1,6 @@
 import { buildDeck, type Card } from '../rules/cards';
 import { newGame, type GameState } from '../rules/game';
-import { markSeen, type Hint } from './hints';
 import { h } from './dom';
-import { finishTutorial } from '../storage';
 import { go } from './app';
 
 // Eleven cards in a fixed order. The steps below were written for it and tested against the real rules:
@@ -46,7 +44,7 @@ const STEPS: Step[] = [
     fight: 'It hits for 9. The Axe blocks 6, so you lose 3.',
   },
   { id: 'wpn', target: '.wpn', look: true, text: 'Your Axe got weaker.', more: 'It only hits monsters below its last kill: now below 9.' },
-  { ...card('H5'), text: 'Tap the Draught to heal.', more: 'That is 3 cards played, so the Slime stays and a new room is dealt.' },
+  { ...card('H5'), text: 'Tap the Draught to heal.', more: 'Only the first potion in a room heals. After 3 cards, the last one stays and a new room is dealt.' },
   {
     id: 'flee', target: '.flee', done: s => s.stats.fled > 0,
     text: 'Three strong monsters: flee!', more: "All 4 cards go under the deck. You can't flee twice in a row.",
@@ -69,10 +67,11 @@ const STEPS: Step[] = [
   { id: 'menu', target: '.menu-btn', text: 'Need a break? Open the menu.', more: 'Real runs save themselves: leave and carry on whenever you like.' },
 ];
 
-export interface TutorialHint extends Omit<Hint, 'id'> { id: string; more: string; step?: string; look?: boolean }
+/** `target` is a selector in the dungeon. */
+export interface TutorialStep { id: string; text: string; more: string; target?: string; step?: string; look?: boolean }
 
 /** What to say now. `choosing`: the player is picking how to fight. */
-export function stepFor(s: GameState, choosing: boolean): TutorialHint {
+export function stepFor(s: GameState, choosing: boolean): TutorialStep {
   const i = STEPS.findIndex(t => t.done ? !t.done(s) : !seen.has(t.id));
   if (i < 0) return { id: 'finish', text: 'Your turn!', more: s.room.length > 1 ? 'In the last room you must play every card. Which one first?' : 'One card left.' };
   const t = STEPS[i];
@@ -80,12 +79,6 @@ export function stepFor(s: GameState, choosing: boolean): TutorialHint {
   return choosing && t.fight
     ? { id: t.id, text: 'Fight it with your weapon.', more: t.fight, target: '.chooser .primary', step }
     : { id: t.id, text: t.text, more: t.more, target: typeof t.target === 'string' ? t.target : t.target(s), look: t.look, step };
-}
-
-/** Won: Home stops offering it, and the hints it covered stay away. It has no second potion in a room, so that hint stays. */
-export function completeTutorial(): void {
-  finishTutorial();
-  for (const id of ['room', 'flee', 'weapon', 'kill', 'deck', 'menu'] as const) markSeen(id);
 }
 
 export function renderReady(root: HTMLElement): void {

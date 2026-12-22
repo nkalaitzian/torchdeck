@@ -13,7 +13,7 @@ In suggested build order. Each feature keeps its number, so references stay vali
 - [x] [2. Export and import progress](#2-export-and-import-progress) (shipped 2026-12-22; phone check open)
 - [x] [3. Challenge link](#3-challenge-link) (shipped 2026-12-22, v1.12)
 - [x] [8. Deck view](#8-deck-view) (shipped 2026-12-22, v1.13)
-- [x] [4. Guided first room](#4-guided-first-room) (shipped 2026-12-22, v1.14; tutorial and highlights v1.15)
+- [x] [4. Guided first room](#4-guided-first-room) (shipped 2026-12-22, v1.14; replaced by the tutorial of v1.15, hints removed in v1.17)
 - [x] [12. Bold flat colours](#12-bold-flat-colours) (shipped 2026-12-22)
 - [x] [13. Card gallery](#13-card-gallery) (shipped 2026-12-22, v1.16)
 - [ ] [11. Keyboard play](#11-keyboard-play)
@@ -138,7 +138,7 @@ The game saves one best per day, not every attempt, so a day lost twice and then
 
 ## 4. Guided first room
 
-**Shipped 2026-12-22 (v1.14).** This section is its spec.
+**Shipped 2026-12-22 (v1.14), removed in v1.17:** the owner chose the [tutorial](superpowers/specs/2026-12-22-tutorial-design.md) instead. Kept here as a record; nothing below is in the game any more.
 
 **Why:** the rules are one long page, and the weapon rule is hard to learn by reading.
 

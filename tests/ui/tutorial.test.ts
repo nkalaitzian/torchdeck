@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import { buildDeck } from '../../src/rules/cards';
 import { newGame, options, resolve, type GameState } from '../../src/rules/game';
 import { currentScreen, getState, go, setState, start, startTutorial } from '../../src/ui/app';
 
@@ -92,7 +91,9 @@ test('it leaves the saved run, the bests and the streak alone', () => {
   expect(getState()).toEqual(run);
   expect($('.continue')).toBeTruthy();
 });
-test('Learn to play leaves Home after the tutorial, or after any finished run', () => {
+test('Home offers it until it is finished, also to someone who has played before', () => {
+  localStorage.setItem('torchdeck:best:hero:mage', '{"won":false,"health":0,"cleared":3}');
+  go({ name: 'home' });
   expect($('.learn')).toBeTruthy();
   startTutorial();
   click(button('Leave tutorial'));
@@ -103,18 +104,31 @@ test('Learn to play leaves Home after the tutorial, or after any finished run', 
   tryIt('S4');
   go({ name: 'home' });
   expect($('.learn')).toBeNull();
-  localStorage.clear();
-  localStorage.setItem('torchdeck:best:hero:mage', '{"won":false,"health":0,"cleared":3}');
-  go({ name: 'home' });
-  expect($('.learn')).toBeNull();
 });
-test('finishing turns off the hints it taught, but not the potion one', () => {
+test('its x takes it off Home for good, without starting it; How to play keeps it', () => {
+  click($('[aria-label="Hide the tutorial"]')!);
+  expect(currentScreen().name).toBe('home');
+  expect($('.learn')).toBeNull();
+  expect($('[aria-label="Hide the tutorial"]')).toBeNull();
+  expect(document.getElementById('announce')!.textContent).toBe('Tutorial hidden. You can still start it from How to play.');
+  expect(document.activeElement).toBe($('.mode'));
+  document.body.innerHTML = '<div id="app"></div>';
+  start();
+  expect($('.learn')).toBeNull();
+  go({ name: 'howto' });
+  expect(button('Play the tutorial')).toBeTruthy();
+});
+test('a normal run has no hints, and nothing is blocked or marked', () => {
+  setState(newGame({ mode: 'free', code: '7K3Q92XM', hero: 'knight' }));
+  go({ name: 'dungeon' });
+  expect($('.hint, .hint-target, .hinted, [inert]')).toBeNull();
+  go({ name: 'howto' });
+  expect(root().textContent).not.toMatch(/hint/i);
+});
+test('it teaches that only the first potion in a room heals', () => {
   startTutorial();
-  toLastRoom();
-  expect(JSON.parse(saved('hints')!)).toEqual([]);
-  tryIt('C8');
-  tryIt('S4');
-  expect(JSON.parse(saved('hints')!).toSorted()).toEqual(['deck', 'flee', 'kill', 'menu', 'room', 'weapon']);
+  while (title() !== 'Tap the Draught to heal.') follow();
+  expect($('.hint')!.textContent).toContain('Only the first potion in a room heals.');
 });
 test('How to play starts it, from the first card every time', () => {
   startTutorial();
@@ -153,15 +167,4 @@ test('each step is spoken, and gets the keyboard focus', () => {
   expect(document.activeElement).toBe(target());
   follow();
   expect(document.activeElement).toBe(button('Got it'));
-});
-test('hints in a normal run point at the cards too, without blocking anything', () => {
-  const deck = buildDeck();
-  const first = ['H5', 'H6', 'C7', 'C8'];
-  setState({ ...newGame({ mode: 'free', code: '7K3Q92XM', hero: 'knight' }), deck: deck.filter(c => !first.includes(c.id)), room: first.map(id => deck.find(c => c.id === id)!) });
-  go({ name: 'dungeon' });
-  expect(target()!.className).toContain('room');
-  expect(root().querySelector('[inert]')).toBeNull();
-  localStorage.setItem('torchdeck:hints', '["room","flee"]');
-  click($('[data-id=H5]')!);
-  expect(target()!.dataset.id).toBe('H6');
 });
