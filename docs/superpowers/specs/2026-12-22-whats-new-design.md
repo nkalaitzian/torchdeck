@@ -14,7 +14,7 @@ Players can see what changed since they last looked, and every release has a git
 ## Behaviour
 
 - **Home:** "What's new" next to About. With unread releases it is a highlighted pill with their number; otherwise a plain link.
-- **Page:** releases newest first. Unread ones come first, outlined and marked "New", then "Earlier updates". Opening the page marks everything as read; the marks stay until it is left.
+- **Page:** releases newest first. Unread ones come first, outlined and marked "New", then "Earlier updates". Opening the page marks everything as read; the marks stay until it is left. Back stays at the bottom of the screen, and releases blur as they scroll behind it (owner, 2026-12-22).
 - **First time:** a player from before this page starts with everything up to 1.10 read, so only the page itself is unread (owner's decision). A brand-new player starts with nothing unread.
 - A saved version the build doesn't know (from a newer build) counts as read and is kept.
 

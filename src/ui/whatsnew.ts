@@ -31,6 +31,6 @@ export function render(root: HTMLElement): void {
     n > 0 && h('p', { class: 'earlier' }, 'Earlier updates'),
     ...releases.slice(n),
     h('div', { class: 'spacer' }),
-    h('button', { class: 'btn primary', onclick: back }, 'Back'),
+    h('div', { class: 'float-foot' }, h('button', { class: 'btn primary', onclick: back }, 'Back')),
   ));
 }
