@@ -11,6 +11,7 @@ import { announce } from './announce';
 import { getState, go, restartRun, setState } from './app';
 import { cardFace, KIND_CLASS } from './cardface';
 import { copyText } from './copy';
+import { openDeckView } from './deckview';
 import { h, icon } from './dom';
 import { lockInput } from './inputlock';
 import { openSettings } from './settings';
@@ -236,6 +237,10 @@ function draw(root: HTMLElement, s: GameState): void {
   const pct = Math.round((health / s.maxHealth) * 100);
   if (chooserFor !== null && !s.room[chooserFor]) chooserFor = null;
 
+  const left = cardsLeft(s.deck.length + s.room.length);
+  const deck = h('button', {
+    class: 'link deck-open', 'aria-label': `${left.textContent}, show the deck`, onclick: () => openDeckView(deck, s),
+  }, left);
   const copyFallback = h('div', { class: 'copy-fallback', hidden: true });
   root.append(h('main', { class: 'screen dungeon' },
     h('header', { class: 'top' },
@@ -253,7 +258,7 @@ function draw(root: HTMLElement, s: GameState): void {
       class: `hp${pulse ? ' ' + pulse : ''}`, role: 'progressbar', 'aria-label': 'Health',
       'aria-valuemin': 0, 'aria-valuemax': s.maxHealth, 'aria-valuenow': health,
     }, h('i', { style: `width:${pct}%` })),
-    h('p', { class: 'meta' }, good(`${health} / ${s.maxHealth}`), ' health · ', cardsLeft(s.deck.length + s.room.length)),
+    h('p', { class: 'meta' }, good(`${health} / ${s.maxHealth}`), ' health · ', deck),
     hero.seesNext && s.deck[0] ? h('p', { class: 'next' }, `Next: ${cardName(s.deck[0])} ${s.deck[0].value}`) : null,
     h('div', { class: enter ? `room ${enter}` : 'room' }, ...[0, 1, 2, 3].map(slot => {
       const i = s.slots.indexOf(slot);

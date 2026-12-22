@@ -11,7 +11,7 @@ A solo card dungeon crawler for the browser and phones, built as a fun weekend p
 
 ## Status
 
-Playable, installable, works offline, live on GitHub Pages. Everything planned has shipped (2026-12-22): the 11-task build, end-screen stats, the pause menu and About page, winnable dailies, four more heroes, and sound and music. Shipped without a plan: the share image, Undo, Restart run, tap-to-copy seed, the Past Dailies calendar, the Free Run twists (Darkness, The current) hero bests on the Free Run pick, the daily streak, exporting and importing progress, the What's new page with release tags, and challenge links. No plan is under way.
+Playable, installable, works offline, live on GitHub Pages. Everything planned has shipped (2026-12-22): the 11-task build, end-screen stats, the pause menu and About page, winnable dailies, four more heroes, and sound and music. Shipped without a plan: the share image, Undo, Restart run, tap-to-copy seed, the Past Dailies calendar, the Free Run twists (Darkness, The current) hero bests on the Free Run pick, the daily streak, exporting and importing progress, the What's new page with release tags, challenge links and the deck view. No plan is under way.
 
 The owner chose **native execution** for plans: one AI implements every task in its own session with the `superpowers:executing-plans` skill (test-first per task), then one fresh reviewer checks the whole change at the end.
 

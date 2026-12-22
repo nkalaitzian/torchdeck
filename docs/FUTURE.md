@@ -12,7 +12,7 @@ In suggested build order. Each feature keeps its number, so references stay vali
 - [x] [1. Daily streak and win record](#1-daily-streak-and-win-record) (shipped 2026-12-22)
 - [x] [2. Export and import progress](#2-export-and-import-progress) (shipped 2026-12-22; phone check open)
 - [x] [3. Challenge link](#3-challenge-link) (shipped 2026-12-22, v1.12)
-- [ ] [8. Deck view](#8-deck-view)
+- [x] [8. Deck view](#8-deck-view) (shipped 2026-12-22, v1.13)
 - [ ] [4. Guided first room](#4-guided-first-room)
 - [ ] [11. Keyboard play](#11-keyboard-play)
 - [ ] [9. Feats](#9-feats)
@@ -272,6 +272,8 @@ Each hint appears once, the first time it is useful:
 
 ## 8. Deck view
 
+**Shipped 2026-12-22 (v1.13).** This section is its spec.
+
 **Why:** planning around what is still to come is a big part of the game, and today you must memorise what has gone.
 
 **What the player sees** *(owner's design, 2026-12-22)*: tapping "cards left" in the dungeon shows the **entire 44-card deck, with the cards already played greyed out**.
@@ -302,12 +304,12 @@ Sketch, with `·` standing for a greyed card:
 - Nothing new to save: played cards are the full deck minus `deck` and `room`.
 - "Cards left" must look tappable and be at least 44 px high. The small cards in the view are not buttons.
 - Grey can't be the only sign: also dim and strike through the played cards, and give screen readers a summary per suit, e.g. "Clubs, 10 left: 2, 3, 5…".
-- 13 cards in a row leaves about 25 px each on a 360 px screen. If that is too small to read, wrap the monsters onto two rows.
+- Nine cards to a row, 30 px wide on a 360 px screen: potions and weapons fill one row each, monsters take two.
 
 **Done when**
 
-- [ ] Tests cover: start of a run, after a flee, after Undo, a replaced weapon, Darkness, the last room.
-- [ ] Greyed and bright cards are easy to tell apart in all three themes.
+- [x] Tests cover: start of a run, after a flee, after Undo, a replaced weapon, Darkness, the last room.
+- [x] Greyed and bright cards are easy to tell apart in all three themes.
 
 ---
 
