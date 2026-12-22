@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { HERO_ORDER } from '../../src/rules/heroes';
 import { newGame, type GameState } from '../../src/rules/game';
 import { getState, go, setState } from '../../src/ui/app';
 
@@ -38,7 +39,7 @@ test('Home colours the Continue run line and today\'s hero', () => {
 test('hero tiles carry their colour', () => {
   go({ name: 'pick', mode: 'free' });
   expect([...root().querySelectorAll('.hero-tile b')].map(b => b.className))
-    .toEqual(['hero-knight', 'hero-cleric', 'hero-mage', 'hero-barbarian']);
+    .toEqual(HERO_ORDER.map(id => `hero-${id}`));
 });
 test('the end screen shows a win\'s HP in green, a death\'s score plain', () => {
   play();

@@ -44,6 +44,9 @@ export function loadRun(): GameState | null {
     ...s,
     stats: { ...emptyStats(), ...s.stats },
     killedBy: s.killedBy ?? null,
+    // Runs saved before the new heroes: one flee flag became a streak.
+    fleeStreak: s.fleeStreak ?? ((s as { fledLastRoom?: boolean }).fledLastRoom ? 1 : 0),
+    foughtInRoom: s.foughtInRoom ?? false,
     weapon: s.weapon ? { ...s.weapon, kills: s.weapon.kills ?? 0 } : null,
   } as GameState;
 }

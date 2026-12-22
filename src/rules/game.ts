@@ -41,7 +41,10 @@ export interface GameState {
   room: Card[];
   resolvedInRoom: number;
   potionUsedInRoom: number;
-  fledLastRoom: boolean;
+  /** Rooms fled in a row; a completed room resets it. */
+  fleeStreak: number;
+  /** A monster has been fought in this room (the Paladin's shield is spent). */
+  foughtInRoom: boolean;
   finalRoom: boolean;
   weapon: { card: Card; lastKill: number | null; kills: number } | null;
   fireballs: number;
@@ -56,7 +59,7 @@ function dealRoom(s: GameState): GameState {
   const take = Math.max(0, 4 - s.room.length);
   const room = [...s.room, ...s.deck.slice(0, take)];
   const deck = s.deck.slice(take);
-  return { ...s, room, deck, finalRoom: deck.length === 0, resolvedInRoom: 0, potionUsedInRoom: 0 };
+  return { ...s, room, deck, finalRoom: deck.length === 0, resolvedInRoom: 0, potionUsedInRoom: 0, foughtInRoom: false };
 }
 
 export function newGame(opts: { mode: Mode; code: string; hero: HeroId; dateKey?: string }): GameState {
@@ -73,7 +76,8 @@ export function newGame(opts: { mode: Mode; code: string; hero: HeroId; dateKey?
     room: [],
     resolvedInRoom: 0,
     potionUsedInRoom: 0,
-    fledLastRoom: false,
+    fleeStreak: 0,
+    foughtInRoom: false,
     finalRoom: false,
     weapon: null,
     fireballs: hero.fireballs,
@@ -85,19 +89,20 @@ export function newGame(opts: { mode: Mode; code: string; hero: HeroId; dateKey?
 }
 
 export function canFlee(s: GameState): { ok: boolean; reason?: string } {
-  if (!HEROES[s.hero].canFlee) return { ok: false, reason: 'Barbarians never flee' };
+  const hero = HEROES[s.hero];
+  if (!hero.canFlee) return { ok: false, reason: 'Barbarians never flee' };
   if (s.finalRoom) return { ok: false, reason: 'Last room' };
-  if (s.fledLastRoom) return { ok: false, reason: 'You fled! Clear this room to flee again' };
-  if (s.resolvedInRoom > 0) return { ok: false, reason: 'Room already started' };
+  if (s.fleeStreak >= hero.maxFleeStreak) return { ok: false, reason: hero.maxFleeStreak > 1 ? 'You fled twice! Clear this room to flee again' : 'You fled! Clear this room to flee again' };
+  if (s.resolvedInRoom > (hero.fleeAfterOne ? 1 : 0)) return { ok: false, reason: 'Room already started' };
   return { ok: true };
 }
 
-/** Room goes to the bottom of the deck in its order; a fresh room is dealt. */
+/** The room's unplayed cards go to the bottom of the deck in order; a fresh room is dealt. */
 export function flee(s: GameState): GameState {
   const check = canFlee(s);
   if (!check.ok) throw new Error(`Cannot flee: ${check.reason}`);
   const stats = { ...s.stats, fled: s.stats.fled + 1 };
-  return dealRoom({ ...s, deck: [...s.deck, ...s.room], room: [], fledLastRoom: true, stats });
+  return dealRoom({ ...s, deck: [...s.deck, ...s.room], room: [], fleeStreak: s.fleeStreak + 1, stats });
 }
 
 export type How = 'use' | 'bare' | 'weapon' | 'fireball';
@@ -124,7 +129,8 @@ export function resolve(s: GameState, i: number, how: How): GameState {
   const card = s.room[i];
   if (!card) throw new Error(`No card at ${i}`);
 
-  let { health, weapon, fireballs, potionUsedInRoom } = s;
+  let { health, weapon, fireballs, potionUsedInRoom, foughtInRoom } = s;
+  const hero = HEROES[s.hero];
   const stats = { ...s.stats };
   if (s.resolvedInRoom === 0) stats.roomsPlayed += 1;
   if (card.kind === 'monster') {
@@ -138,10 +144,15 @@ export function resolve(s: GameState, i: number, how: How): GameState {
       fireballs -= 1;
       stats.fireballsUsed += 1;
     } else throw new Error(`Cannot use ${how} on ${card.id}`);
+    if (!foughtInRoom) damage = Math.max(0, damage - hero.firstFightReduction);
+    foughtInRoom = true;
     health -= damage;
     stats.damageTaken += damage;
     if (damage > 0 && (!stats.biggestHit || damage > stats.biggestHit.damage)) stats.biggestHit = { card, damage };
     if (health > 0) {
+      const drained = Math.min(s.maxHealth, health + hero.healPerKill) - health;
+      health += drained;
+      stats.healed += drained;
       stats.monstersBeaten += 1;
       stats.strengthBeaten += card.value;
       if (!stats.biggestBeaten || card.value > stats.biggestBeaten.value) stats.biggestBeaten = card;
@@ -167,7 +178,7 @@ export function resolve(s: GameState, i: number, how: How): GameState {
   }
 
   const next: GameState = {
-    ...s, health, weapon, fireballs, potionUsedInRoom, stats,
+    ...s, health, weapon, fireballs, potionUsedInRoom, foughtInRoom, stats,
     room: s.room.filter((_, k) => k !== i),
     cleared: s.cleared + 1,
     resolvedInRoom: s.resolvedInRoom + 1,
@@ -175,6 +186,6 @@ export function resolve(s: GameState, i: number, how: How): GameState {
   if (health <= 0) return { ...next, status: 'dead', killedBy: { card, damage: s.health - health } };
   const roomDone = s.finalRoom ? next.room.length === 0 : next.resolvedInRoom === 3;
   if (!roomDone) return next;
-  const cleared = { ...next, fledLastRoom: false };
+  const cleared = { ...next, fleeStreak: 0 };
   return s.finalRoom ? { ...cleared, status: 'won' } : dealRoom(cleared);
 }

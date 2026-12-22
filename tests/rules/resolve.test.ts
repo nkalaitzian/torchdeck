@@ -69,12 +69,12 @@ test('illegal moves throw', () => {
 test('third card ends the room and deals the next with the leftover', () => {
   const s0 = start();
   const deckTop = s0.deck.slice(0, 3);
-  let s = withRoom(s0, ['C2', 'C3', 'C4', 'H5'], { fledLastRoom: true });
+  let s = withRoom(s0, ['C2', 'C3', 'C4', 'H5'], { fleeStreak: 1 });
   s = play(s, 'C2', 'bare'); s = play(s, 'C3', 'bare');
   expect(s.room).toHaveLength(2);
   s = play(s, 'C4', 'bare');
   expect(s.room).toEqual([byId.get('H5'), ...deckTop]);
-  expect(s.fledLastRoom).toBe(false); expect(s.resolvedInRoom).toBe(0); expect(s.potionUsedInRoom).toBe(0);
+  expect(s.fleeStreak).toBe(0); expect(s.resolvedInRoom).toBe(0); expect(s.potionUsedInRoom).toBe(0);
   expect(s.health).toBe(11); expect(s.cleared).toBe(3);
   expect(canFlee(s).ok).toBe(true);
 });

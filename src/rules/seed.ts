@@ -2,8 +2,9 @@
 // Never change it once Daily #1 ships; tests/rules/seed.test.ts pins it.
 import { buildDeck, type Card } from './cards';
 
-export type HeroId = 'knight' | 'cleric' | 'mage' | 'barbarian';
-export const HERO_ORDER: HeroId[] = ['knight', 'cleric', 'mage', 'barbarian'];
+export type HeroId = 'knight' | 'cleric' | 'mage' | 'barbarian' | 'paladin' | 'rogue' | 'ranger' | 'warlock';
+// Append only: the daily failsafe picks from the first four by position.
+export const HERO_ORDER: HeroId[] = ['knight', 'cleric', 'mage', 'barbarian', 'paladin', 'rogue', 'ranger', 'warlock'];
 
 /** Crockford base32: 0-9 A-Z without I L O U. */
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';

@@ -19,7 +19,7 @@ beforeEach(() => {
 
 test('daily pick has exactly one enabled hero tile: today\'s hero', () => {
   go({ name: 'pick', mode: 'daily' });
-  expect(tiles()).toHaveLength(4);
+  expect(tiles()).toHaveLength(8);
   const enabled = tiles().filter(t => !t.disabled);
   expect(enabled).toHaveLength(1);
   expect(enabled[0].textContent).toContain(HEROES[dailyHero(key)].name);
