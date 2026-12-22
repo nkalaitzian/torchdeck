@@ -62,6 +62,7 @@ True for all of them: no server or accounts, works offline unless stated, the se
 | Included | From |
 |----------|------|
 | Daily wins and losses: each day's best (won or lost, health left, cards cleared) | `best:daily:<date>` |
+| Free Run bests: per hero, and per seed and hero, with twisted runs kept apart (owner's decision, 2026-12-22) | `best:hero:…`, `best:free:…` |
 | Settings: theme, music choice, music and effects volume | `theme`, `sound` |
 | Days finished on time, once feature 1 ships | the new list |
 
@@ -70,26 +71,22 @@ The game saves one best per day, not every attempt, so a day lost twice and then
 **Behaviour** *(proposal)*
 
 - **Export** downloads a small readable JSON file, `torchdeck-progress-2026-12-24.json`, holding a format version. It contains nothing personal and is not uploaded anywhere.
-- **Import** opens the file picker, checks the file, then asks before changing anything: "Add 18 daily results and replace your settings?"
-- **Results are merged, never lost:** where both sides have a day, the better one stays, by the game's normal ranking. Importing the same file twice changes nothing more.
+- **Import** opens the file picker, checks the file, then asks before changing anything: "Add 18 daily and 7 Free Run results and replace your settings?"
+- **Results are merged, never lost:** where both sides have a result for the same day, hero or seed, the better one stays, by the game's normal ranking. Importing the same file twice changes nothing more.
 - **Settings are replaced** by the file's and apply at once, without a reload.
-- Afterwards it says what happened: "Imported 18 results, 3 better than yours."
+- Afterwards it says what happened: "Imported 25 results, 3 better than yours."
 - A file that isn't a Torchdeck export, is damaged, or comes from a newer format changes **nothing** and says why.
 
 **Data and constraints**
 
-- Treat the file as untrusted: accept only known fields, real dates from launch day to today, and values in range. Never copy keys from the file straight into storage, and show nothing from it as HTML.
+- Treat the file as untrusted: accept only known fields, real dates from launch day to today, valid seeds, known heroes and twists, and values in range. Never copy keys from the file straight into storage, and show nothing from it as HTML.
 - `storage.ts` stays the only file touching `localStorage`. Its writes fail silently today; an import must notice a failed write and say so.
 - Check downloading and picking a file in the installed app on iPhone and Android; some installed-app modes handle downloads differently.
 
-**Open decisions**
-
-- [ ] Include Free Run bests too (per hero, and per seed and hero)? Suggested: yes. Otherwise a player who changes phone still loses them.
-
 **Done when**
 
-- [ ] Export, clear the browser's data, import: Home, Past Dailies and Settings look the same as before.
-- [ ] Tests cover: merge both ways, repeat import, wrong file, damaged file, newer version, bad dates and values, storage full.
+- [ ] Export, clear the browser's data, import: Home, Past Dailies, Free Run bests and Settings are the same as before.
+- [ ] Tests cover: merge both ways, repeat import, wrong file, damaged file, newer version, bad dates, seeds, heroes and values, twisted bests, storage full.
 
 ---
 
