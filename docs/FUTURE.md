@@ -8,7 +8,7 @@ Features we want but haven't built. Each section describes how the feature shoul
 
 In suggested build order. Each feature keeps its number, so references stay valid:
 
-- [ ] [7. Hero bests](#7-hero-bests)
+- [x] [7. Hero bests](#7-hero-bests) (shipped 2026-12-22)
 - [ ] [1. Daily streak and win record](#1-daily-streak-and-win-record)
 - [ ] [2. Export and import progress](#2-export-and-import-progress)
 - [ ] [3. Challenge link](#3-challenge-link)
@@ -239,6 +239,8 @@ Each hint appears once, the first time it is useful:
 
 ## 7. Hero bests
 
+**Shipped 2026-12-22.** This section is its spec.
+
 **Why:** the game already saves your best for each hero but never shows it. Seeing the gaps is a reason to try all eight.
 
 **What the player sees:** on the Free Run hero pick, each tile has a line like `Best: 14 HP` or `Best: 31/44`. A hero never finished shows `Best: —`.
@@ -246,18 +248,19 @@ Each hint appears once, the first time it is useful:
 **Behaviour** *(proposal)*
 
 - The best is over every Free Run with that hero, whatever the seed. Dailies don't count, as today.
+- The Barbarian can't play The current, so that tile ignores the switch.
 - Twisted runs keep their own bests, so turning a twist switch on or off updates the tiles to match.
 - The daily hero pick is unchanged: it is about the day's deck, not the hero.
 
 **Data and constraints**
 
-- Nothing new to save, and bests from before the update show at once. `bestHero` in `storage.ts` exists but no screen uses it, and it needs to accept twists.
+- Nothing new to save, and bests from before the update show at once.
 - Wins use the same green as other results, and the tile's spoken name includes the best.
 
 **Done when**
 
-- [ ] All eight tiles, the twists, the seed field and "Enter the dungeon" still work well at 360x740 in all three themes.
-- [ ] Tests cover: no best, a win, a loss, each twist choice.
+- [x] All eight tiles, the twists, the seed field and "Enter the dungeon" still work well at 360x740 in all three themes.
+- [x] Tests cover: no best, a win, a loss, each twist choice.
 
 ---
 

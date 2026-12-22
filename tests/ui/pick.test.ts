@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { dailyCode, dailyHero, localDateKey } from '../../src/rules/daily';
-import { HEROES, HERO_ORDER } from '../../src/rules/heroes';
+import { HEROES, HERO_ORDER, type HeroId } from '../../src/rules/heroes';
 import { newGame } from '../../src/rules/game';
 import { parseSeedInput } from '../../src/rules/seed';
 import { getState, go, setState } from '../../src/ui/app';
@@ -55,4 +55,52 @@ test('free pick with today\'s daily code and Cleric gives the daily deck', () =>
   const s = getState()!;
   expect(s.hero).toBe('cleric');
   expect(s.deck).toEqual(newGame({ mode: 'daily', code: dailyCode(key), hero: dailyHero(key), dateKey: key }).deck);
+});
+
+describe('hero bests on the free pick', () => {
+  const save = (bestKey: string, won: boolean, health: number, cleared: number) =>
+    localStorage.setItem(`torchdeck:best:hero:${bestKey}`, JSON.stringify({ won, health, cleared }));
+  const best = (id: HeroId) => tiles()[HERO_ORDER.indexOf(id)].querySelector('.hero-best')!;
+  const twist = (name: string) => [...root().querySelectorAll<HTMLButtonElement>('.twist')].find(b => b.textContent!.startsWith(name))!;
+
+  test('each tile shows a win, a loss or no best', () => {
+    save('knight', true, 14, 44);
+    save('mage', false, 0, 31);
+    go({ name: 'pick', mode: 'free' });
+    expect(best('knight').textContent).toBe('Best: 14 HP');
+    expect(best('knight').querySelector('.good')!.textContent).toBe('14 HP');
+    expect(best('mage').textContent).toBe('Best: 31/44');
+    expect(best('mage').querySelector('.good')).toBeNull();
+    expect(best('rogue').textContent).toBe('Best: —');
+  });
+  test('the tiles follow the twist switches', () => {
+    save('knight', true, 14, 44);
+    save('knight:darkness', false, 0, 20);
+    save('knight:current', true, 3, 44);
+    save('knight:darkness+current', false, 0, 9);
+    go({ name: 'pick', mode: 'free' });
+    twist('Darkness').click();
+    expect(best('knight').textContent).toBe('Best: 20/44');
+    twist('The current').click();
+    expect(best('knight').textContent).toBe('Best: 9/44');
+    twist('Darkness').click();
+    expect(best('knight').textContent).toBe('Best: 3 HP');
+    twist('The current').click();
+    expect(best('knight').textContent).toBe('Best: 14 HP');
+  });
+  test('the Barbarian never plays The current: its tile ignores it, and picking it resets the others', () => {
+    save('barbarian', true, 5, 44);
+    save('knight', true, 14, 44);
+    go({ name: 'pick', mode: 'free' });
+    twist('The current').click();
+    expect(best('barbarian').textContent).toBe('Best: 5 HP');
+    expect(best('knight').textContent).toBe('Best: —');
+    tiles()[HERO_ORDER.indexOf('barbarian')].click();
+    expect(best('knight').textContent).toBe('Best: 14 HP');
+  });
+  test('the daily pick shows none', () => {
+    save('knight', true, 14, 44);
+    go({ name: 'pick', mode: 'daily' });
+    expect(root().querySelector('.hero-best')).toBeNull();
+  });
 });

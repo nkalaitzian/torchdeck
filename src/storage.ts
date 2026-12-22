@@ -106,4 +106,4 @@ export function recordResult(s: GameState): void {
 
 export const bestDaily = (dateKey: string) => loadBest(`daily:${dateKey}`);
 export const bestFree = (code: string, hero: HeroId, twists: Twist[] = []) => loadBest(`free:${code}:${hero}${twistKey(twists)}`);
-export const bestHero = (hero: HeroId) => loadBest(`hero:${hero}`);
+export const bestHero = (hero: HeroId, twists: Twist[] = []) => loadBest(`hero:${hero}${twistKey(twists)}`);

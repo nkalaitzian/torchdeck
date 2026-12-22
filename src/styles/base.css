@@ -96,7 +96,8 @@ button:disabled { cursor: default; }
 .twist[aria-pressed='true'] { border: 2px solid var(--accent); box-shadow: var(--accent-glow); padding: 7px 11px; }
 .hero-tile[aria-pressed='true'] { border: 2px solid var(--accent); box-shadow: var(--accent-glow); padding: 11px; }
 .hero-tile:disabled, .twist:disabled { opacity: 0.35; }
-.hero-tile .diff { margin-top: auto; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.7; }
+.tile-foot { margin-top: auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 6px; font-size: 11px; }
+.hero-tile .diff { font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.7; }
 .hero-tile .diff-hard { color: var(--left-end); opacity: 1; }
 #seed {
   min-height: 44px; padding: 10px 12px; font: inherit; font-size: 16px; letter-spacing: 0.08em;
