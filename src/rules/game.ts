@@ -34,6 +34,8 @@ export interface GameState {
   v: 1;
   mode: Mode;
   dateKey: string | null;
+  /** A daily started on its own day: finishing it counts toward the streak. */
+  onTime: boolean;
   code: string;
   hero: HeroId;
   /** In TWIST_ORDER; always empty for a daily. */
@@ -71,12 +73,13 @@ function dealRoom(s: GameState): GameState {
   return { ...s, room, slots, deck, finalRoom: deck.length === 0, resolvedInRoom: 0, potionUsedInRoom: 0, foughtInRoom: false, undo: null };
 }
 
-export function newGame(opts: { mode: Mode; code: string; hero: HeroId; dateKey?: string; twists?: Twist[] }): GameState {
+export function newGame(opts: { mode: Mode; code: string; hero: HeroId; dateKey?: string; onTime?: boolean; twists?: Twist[] }): GameState {
   const hero = HEROES[opts.hero];
   return dealRoom({
     v: 1,
     mode: opts.mode,
     dateKey: opts.dateKey ?? null,
+    onTime: opts.onTime ?? false,
     code: opts.code,
     hero: opts.hero,
     twists: TWIST_ORDER.filter(t => opts.twists?.includes(t) && (t !== 'current' || hero.canFlee)),

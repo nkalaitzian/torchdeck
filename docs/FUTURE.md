@@ -9,7 +9,7 @@ Features we want but haven't built. Each section describes how the feature shoul
 In suggested build order. Each feature keeps its number, so references stay valid:
 
 - [x] [7. Hero bests](#7-hero-bests) (shipped 2026-12-22)
-- [ ] [1. Daily streak and win record](#1-daily-streak-and-win-record)
+- [x] [1. Daily streak and win record](#1-daily-streak-and-win-record) (shipped 2026-12-22)
 - [ ] [2. Export and import progress](#2-export-and-import-progress)
 - [ ] [3. Challenge link](#3-challenge-link)
 - [ ] [8. Deck view](#8-deck-view)
@@ -26,6 +26,8 @@ True for all of them: no server or accounts, works offline unless stated, the se
 
 ## 1. Daily streak and win record
 
+**Shipped 2026-12-22.** This section is its spec.
+
 **Why:** a reason to come back tomorrow.
 
 **What the player sees:** one line on Home's Daily card, e.g. `🔥 5-day streak · won 12 of 18`. It is hidden until the first daily is finished.
@@ -34,9 +36,10 @@ True for all of them: no server or accounts, works offline unless stated, the se
 
 - **Streak:** the number of days in a row with that day's daily finished, win or lose. An abandoned run doesn't count.
 - Only a run **started on its own day** counts. One that ends after midnight still counts for the day it started. Playing a past daily never extends or repairs a streak.
-- Before today's daily is finished, the streak shown runs up to yesterday; it only drops to 0 once a whole day has been missed.
+- Before today's daily is finished, the streak shown runs up to yesterday; it only drops to 0 once a whole day has been missed. At 0 the line reads just `Won 12 of 18`.
 - **Win record:** `won X of Y`, where Y is the dailies finished and X those whose best is a win. Late plays count, as they already do for bests. Several tries at one day count as one day.
 - Free Runs never affect either number.
+- The end screen shows the streak after a daily played on its day. The share image doesn't.
 
 **Data and constraints**
 
@@ -44,15 +47,14 @@ True for all of them: no server or accounts, works offline unless stated, the se
 - The streak needs a new saved list of dates finished on their day, and the run must remember that it was started on its day. "Play again" checks the date afresh.
 - Bests saved before this ships don't say when they were set. Credit them all as on time, once, at the first launch; this can be generous to late plays but never takes a day away.
 
-**Open decisions**
+**Decisions**
 
-- [ ] Does a loss keep the streak alive? Suggested: yes, since dailies are hard and the aim is to bring people back.
-- [ ] Show the streak on the end screen and share image too? Suggested: end screen only, at first.
+- A loss keeps the streak alive (owner, 2026-12-22): the aim is to bring people back.
 
 **Done when**
 
-- [ ] Tests cover: missed day, month and year change, finishing after midnight, late play, replay on the same day, old saves.
-- [ ] The line fits at 360 px in all three themes.
+- [x] Tests cover: missed day, month and year change, finishing after midnight, late play, replay on the same day, old saves.
+- [x] The line fits at 360 px in all three themes.
 
 ---
 

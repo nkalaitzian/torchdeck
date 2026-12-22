@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { buildDeck } from '../../src/rules/cards';
 import { emptyStats, newGame, type GameState } from '../../src/rules/game';
+import { localDateKey } from '../../src/rules/daily';
 import { shareLine } from '../../src/rules/share';
 import { getState, go, setState } from '../../src/ui/app';
 import { statRows } from '../../src/ui/end';
@@ -128,4 +129,15 @@ test('empty stats show no rows', () => {
   expect(statRows({ ...newGame({ mode: 'free', code: '7K3Q92XM', hero: 'knight' }), stats: emptyStats() })).toEqual([]);
   finish({ status: 'won', health: 20, cleared: 44, stats: emptyStats() });
   expect(root().querySelector('.stats')).toBeNull();
+});
+
+test('the end screen shows the streak after a daily played on its day, and only then', () => {
+  const key = localDateKey(new Date());
+  const play = (onTime: boolean) => {
+    setState(newGame({ mode: 'daily', code: '7K3Q92XM', hero: 'knight', dateKey: key, onTime }));
+    setState({ ...getState()!, status: 'dead', health: 0, cleared: 12 });
+    return root().querySelector('.streak')?.textContent;
+  };
+  expect(play(true)).toBe('🔥 1-day streak');
+  expect(play(false)).toBeUndefined();
 });

@@ -11,7 +11,7 @@ A solo card dungeon crawler for the browser and phones, built as a fun weekend p
 
 ## Status
 
-Playable, installable, works offline, live on GitHub Pages. Everything planned has shipped (2026-12-22): the 11-task build, end-screen stats, the pause menu and About page, winnable dailies, four more heroes, and sound and music. Shipped without a plan: the share image, Undo, Restart run, tap-to-copy seed, the Past Dailies calendar, the Free Run twists (Darkness, The current) and hero bests on the Free Run pick. No plan is under way.
+Playable, installable, works offline, live on GitHub Pages. Everything planned has shipped (2026-12-22): the 11-task build, end-screen stats, the pause menu and About page, winnable dailies, four more heroes, and sound and music. Shipped without a plan: the share image, Undo, Restart run, tap-to-copy seed, the Past Dailies calendar, the Free Run twists (Darkness, The current) hero bests on the Free Run pick and the daily streak. No plan is under way.
 
 The owner chose **native execution** for plans: one AI implements every task in its own session with the `superpowers:executing-plans` skill (test-first per task), then one fresh reviewer checks the whole change at the end.
 
@@ -33,7 +33,7 @@ The owner chose **native execution** for plans: one AI implements every task in 
 
 - **Seeds are permanent and dailies are proven winnable.** The rule is in [AGENTS.md](../AGENTS.md), the reasons in the [winnable-dailies design](superpowers/specs/2026-12-22-winnable-dailies-design.md). Snapshot tests pin the seed contract; the winning lines are in `tests/fixtures/daily-solutions.json`, replayed by `npm test`.
 - **Free Run with a daily's code never counts toward that daily's best.**
-- **A past daily played late counts the same as one played on the day.** Bests don't record when they were set, so "won on the day" or streaks would need a new saved field and can't be filled in for older days.
+- **A past daily played late counts the same as one played on the day.** Bests don't record when they were set. The streak has its own saved list, `ontime`: dates finished in a run started that day. Bests from before it existed were all credited, once.
 - **Twists are Free Run only** ([design](superpowers/specs/2026-12-22-twists-design.md)). Their rules live in `src/rules/game.ts` alone; the solver refuses a twisted run. Teach it both rules before giving a daily a twist.
 - **Offline cache:** the build names it after a hash of the shipped files (`scripts/stamp-sw.ts`), so never bump `CACHE` by hand. Opening the page waits 3 seconds for the network, then uses the saved copy. Only the install step saves the page, always with its own JS and CSS.
 - **Sound is generated, not recorded** (`src/audio.ts`): no audio files, so nothing extra to license or cache. After changing a sound, check that it does not clip with both volumes at 100: render it through `createEngine(new OfflineAudioContext(...))` in the browser.

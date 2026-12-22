@@ -1,4 +1,4 @@
-import { LAUNCH_DATE, dailyCode, dailyHero, dailyNumber, localDateKey } from '../../src/rules/daily';
+import { LAUNCH_DATE, dailyCode, dailyHero, dailyNumber, localDateKey, streak } from '../../src/rules/daily';
 import { shuffleDeck } from '../../src/rules/seed';
 
 test('daily numbering and derivation', () => {
@@ -47,4 +47,14 @@ test('CONTRACT: daily decks pinned', () => {
       "C5",
     ]
   `);
+});
+
+test('streak: days in a row up to today, or to yesterday while today is still open', () => {
+  const days = ['2026-12-28', '2026-12-30', '2026-12-31', '2027-01-01'];
+  expect(streak(days, '2027-01-01')).toBe(3); // over a new year
+  expect(streak(days, '2027-01-02')).toBe(3); // today not played yet
+  expect(streak(days, '2027-01-03')).toBe(0); // a whole day missed
+  expect(streak(days, '2026-12-29')).toBe(1);
+  expect(streak(['2027-02-28', '2027-03-01'], '2027-03-01')).toBe(2);
+  expect(streak([], '2027-01-01')).toBe(0);
 });

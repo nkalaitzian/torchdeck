@@ -1,4 +1,5 @@
 // The only file that touches localStorage. Every call degrades to "nothing saved" if storage throws.
+import { streak } from './rules/daily';
 import { emptyStats, type GameState } from './rules/game';
 import { HEROES, type HeroId } from './rules/heroes';
 import { better, resultOf, type RunResult } from './rules/score';
@@ -65,10 +66,13 @@ export function loadRun(): GameState | null {
   const { fledLastRoom, ...run } = s as GameState & { fledLastRoom?: boolean };
   // Runs saved before twists have none.
   const twists = TWIST_ORDER.filter(t => Array.isArray(s.twists) && s.twists.includes(t));
+  // Dailies saved before the streak don't say when they were started: count them.
+  const onTime = s.onTime ?? s.mode === 'daily';
   // Runs saved before stats existed: fill the new fields with defaults.
   return {
     ...run,
     twists,
+    onTime,
     stats: { ...emptyStats(), ...s.stats },
     killedBy: s.killedBy ?? null,
     fleeStreak: s.fleeStreak ?? (fledLastRoom ? 1 : 0),
@@ -76,7 +80,7 @@ export function loadRun(): GameState | null {
     // Runs saved before cards kept their place in the grid.
     slots: s.slots ?? s.room!.map((_, i) => i),
     weapon: s.weapon ? { ...s.weapon, kills: s.weapon.kills ?? 0 } : null,
-    undo: isRun(s.undo) ? { ...s.undo, twists } : null,
+    undo: isRun(s.undo) ? { ...s.undo, twists, onTime } : null,
   };
 }
 
@@ -90,6 +94,23 @@ function offerBest(key: string, r: RunResult): void {
   if (!old || better(r, old)) set('best:' + key, JSON.stringify(r));
 }
 
+/** Dates with a saved daily result. */
+function dailyDates(): string[] {
+  const start = P + 'best:daily:';
+  try {
+    return Object.keys(localStorage).filter(k => k.startsWith(start)).map(k => k.slice(start.length)).filter(d => bestDaily(d));
+  } catch { return []; }
+}
+
+/** Dates whose daily was finished in a run started that day. Bests from before this list existed all count, once. */
+function onTimeDates(): string[] {
+  const saved = getJson('ontime');
+  if (Array.isArray(saved)) return saved.filter(d => typeof d === 'string');
+  const dates = dailyDates();
+  set('ontime', JSON.stringify(dates));
+  return dates;
+}
+
 /** Twisted runs have their own bests; a run without twists keeps the plain key. */
 const twistKey = (twists: Twist[]) => twists.length > 0 ? `:${twists.join('+')}` : '';
 
@@ -97,13 +118,22 @@ const twistKey = (twists: Twist[]) => twists.length > 0 ? `:${twists.join('+')}`
 export function recordResult(s: GameState): void {
   if (s.status === 'playing') return;
   const r = resultOf(s);
-  if (s.mode === 'daily' && s.dateKey) offerBest(`daily:${s.dateKey}`, r);
-  else if (s.mode === 'free') {
+  if (s.mode === 'daily' && s.dateKey) {
+    const dates = onTimeDates(); // before saving the best, or a first late play would count as on time
+    if (s.onTime && !dates.includes(s.dateKey)) set('ontime', JSON.stringify([...dates, s.dateKey]));
+    offerBest(`daily:${s.dateKey}`, r);
+  } else if (s.mode === 'free') {
     offerBest(`free:${s.code}:${s.hero}${twistKey(s.twists)}`, r);
     offerBest(`hero:${s.hero}${twistKey(s.twists)}`, r);
   }
 }
 
 export const bestDaily = (dateKey: string) => loadBest(`daily:${dateKey}`);
+export const dailyStreak = (today: string): number => streak(onTimeDates(), today);
+/** Dailies finished and won, late ones included; a day counts once, by its best. */
+export function dailyRecord(): { won: number; played: number } {
+  const dates = dailyDates();
+  return { won: dates.filter(d => bestDaily(d)!.won).length, played: dates.length };
+}
 export const bestFree = (code: string, hero: HeroId, twists: Twist[] = []) => loadBest(`free:${code}:${hero}${twistKey(twists)}`);
 export const bestHero = (hero: HeroId, twists: Twist[] = []) => loadBest(`hero:${hero}${twistKey(twists)}`);

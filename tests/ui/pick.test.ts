@@ -3,7 +3,8 @@ import { dailyCode, dailyHero, localDateKey } from '../../src/rules/daily';
 import { HEROES, HERO_ORDER, type HeroId } from '../../src/rules/heroes';
 import { newGame } from '../../src/rules/game';
 import { parseSeedInput } from '../../src/rules/seed';
-import { getState, go, setState } from '../../src/ui/app';
+import { dailyStreak } from '../../src/storage';
+import { getState, go, restartRun, setState } from '../../src/ui/app';
 
 const root = () => document.getElementById('app')!;
 const tiles = () => [...root().querySelectorAll<HTMLButtonElement>('.hero-tile')];
@@ -102,5 +103,32 @@ describe('hero bests on the free pick', () => {
     save('knight', true, 14, 44);
     go({ name: 'pick', mode: 'daily' });
     expect(root().querySelector('.hero-best')).toBeNull();
+  });
+});
+
+describe('a daily counts toward the streak only when started on its day', () => {
+  afterEach(() => vi.useRealTimers());
+  const at = (time: string) => vi.useFakeTimers({ now: new Date(time), toFake: ['Date'] });
+
+  test('today\'s daily, a past one and a free run', () => {
+    at('2026-12-26T12:00:00');
+    go({ name: 'pick', mode: 'daily' }); enter().click();
+    expect(getState()!.onTime).toBe(true);
+    setState(null);
+    go({ name: 'pick', mode: 'daily', dateKey: '2026-12-25' }); enter().click();
+    expect(getState()!.onTime).toBe(false);
+    setState(null);
+    go({ name: 'pick', mode: 'free' }); enter().click();
+    expect(getState()!.onTime).toBe(false);
+  });
+  test('a run ending after midnight still counts; playing it again does not', () => {
+    at('2026-12-26T23:50:00');
+    go({ name: 'pick', mode: 'daily' }); enter().click();
+    at('2026-12-27T00:10:00');
+    setState({ ...getState()!, status: 'dead', health: 0, cleared: 12 });
+    expect(dailyStreak('2026-12-27')).toBe(1);
+    restartRun();
+    expect(getState()!.dateKey).toBe('2026-12-26');
+    expect(getState()!.onTime).toBe(false);
   });
 });

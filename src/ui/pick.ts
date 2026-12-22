@@ -68,7 +68,7 @@ export function render(root: HTMLElement): void {
   const enter = () => {
     if (getState()?.status === 'playing' && !window.confirm("Replace your saved run? It won't count toward your bests.")) return;
     const s = daily
-      ? newGame({ mode: 'daily', code: dailyCode(key), hero: chosen, dateKey: key })
+      ? newGame({ mode: 'daily', code: dailyCode(key), hero: chosen, dateKey: key, onTime: key === localDateKey(new Date()) })
       : newGame({ mode: 'free', code: parseSeedInput(seed!.value) ?? randomCode(), hero: chosen,
         twists: chosenTwists() });
     setState(s);

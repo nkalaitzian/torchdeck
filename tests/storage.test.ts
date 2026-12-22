@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { newGame, type GameState } from '../src/rules/game';
 import {
-  bestDaily, bestFree, bestHero, clearRun, loadRun, loadSound, loadTheme, recordResult, saveRun, saveSound, saveTheme,
+  bestDaily, bestFree, bestHero, clearRun, dailyRecord, dailyStreak, loadRun, loadSound, loadTheme, recordResult, saveRun, saveSound, saveTheme,
 } from '../src/storage';
 
 beforeEach(() => localStorage.clear());
@@ -99,4 +99,59 @@ test('each bad sound value falls back on its own', () => {
   for (const raw of ['{bad', 'null', '42', '{}']) expect(load(raw)).toEqual(defaults);
   expect(load('{"music":"polka","musicVolume":10,"effectsVolume":101}')).toEqual({ ...defaults, musicVolume: 10 });
   expect(load('{"music":"off","musicVolume":"9","effectsVolume":-1}')).toEqual({ ...defaults, music: 'off' });
+});
+
+describe('daily streak and win record', () => {
+  const finish = (dateKey: string, onTime: boolean, won = false) =>
+    recordResult(daily({ dateKey, onTime, status: won ? 'won' : 'dead', health: won ? 5 : 0, cleared: won ? 44 : 20 }));
+
+  test('a finished daily counts for its day, win or lose, once', () => {
+    finish('2026-12-23', true);
+    finish('2026-12-24', true, true);
+    finish('2026-12-24', true);
+    expect(dailyStreak('2026-12-24')).toBe(2);
+    expect(dailyRecord()).toEqual({ won: 1, played: 2 });
+  });
+  test('a late play counts in the record but not in the streak', () => {
+    finish('2026-12-23', false, true);
+    finish('2026-12-24', true);
+    expect(dailyStreak('2026-12-24')).toBe(1);
+    expect(dailyRecord()).toEqual({ won: 1, played: 2 });
+  });
+  test('free runs and unfinished dailies change neither', () => {
+    recordResult(free({ status: 'won', health: 12, cleared: 44 }));
+    recordResult(daily({ onTime: true }));
+    expect(dailyStreak('2026-12-25')).toBe(0);
+    expect(dailyRecord()).toEqual({ won: 0, played: 0 });
+  });
+  test('bests from before the streak existed count as on time; later late plays do not', () => {
+    for (const d of ['2026-12-22', '2026-12-23']) {
+      localStorage.setItem(`torchdeck:best:daily:${d}`, JSON.stringify({ won: false, health: 0, cleared: 9 }));
+    }
+    finish('2026-12-24', false); // the first thing to happen after the update
+    expect(dailyStreak('2026-12-23')).toBe(2);
+    expect(dailyStreak('2026-12-25')).toBe(0);
+  });
+  test('broken entries are ignored', () => {
+    localStorage.setItem('torchdeck:ontime', '{bad');
+    localStorage.setItem('torchdeck:best:daily:2026-12-23', '{bad');
+    localStorage.setItem('torchdeck:best:daily:2026-12-24', JSON.stringify({ won: true, health: 3, cleared: 44 }));
+    expect(dailyRecord()).toEqual({ won: 1, played: 1 });
+    expect(dailyStreak('2026-12-24')).toBe(1);
+  });
+  test('a daily saved before the update counts when it is finished', () => {
+    const { onTime: _, ...old } = daily();
+    localStorage.setItem('torchdeck:run', JSON.stringify(old));
+    expect(loadRun()!.onTime).toBe(true);
+    const { onTime: __, ...oldFree } = free();
+    localStorage.setItem('torchdeck:run', JSON.stringify(oldFree));
+    expect(loadRun()!.onTime).toBe(false);
+  });
+  test('storage failures give an empty streak and record', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('SecurityError'); });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('QuotaExceeded'); });
+    vi.spyOn(Storage.prototype, 'key').mockImplementation(() => { throw new Error('SecurityError'); });
+    expect(dailyStreak('2026-12-24')).toBe(0);
+    expect(dailyRecord()).toEqual({ won: 0, played: 0 });
+  });
 });

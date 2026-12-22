@@ -11,7 +11,7 @@ import { cardFace, KIND_CLASS } from './cardface';
 import { copyText } from './copy';
 import { h } from './dom';
 import { heroName } from './accent';
-import { resultText } from './home';
+import { resultText, streakText } from './home';
 import { runCard } from './sharecard';
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -53,6 +53,7 @@ export function render(root: HTMLElement): void {
   const daily = s.mode === 'daily' && s.dateKey !== null;
   const past = daily && s.dateKey !== localDateKey(new Date());
   const best = daily ? bestDaily(s.dateKey!) : bestFree(s.code, s.hero, s.twists);
+  const streak = s.onTime && streakText();
   const code = formatCode(s.code);
   const rows = statRows(s);
   const killer = s.status === 'dead' ? s.killedBy : null;
@@ -91,6 +92,7 @@ export function render(root: HTMLElement): void {
       h('h1', {}, r.won ? 'Victory' : 'You fell'),
       h('p', { class: 'score' }, resultText(r)),
       h('p', { class: 'best' }, `${past ? 'Your best for this day' : daily ? 'Your best today' : s.twists.length > 0 ? 'Best with this seed, hero and twists' : 'Best with this seed and hero'}: `, resultText(best)),
+      streak && h('p', { class: 'best' }, streak),
     ),
     killer && h('div', { class: 'killer' },
       h('div', { class: `card small ${KIND_CLASS[killer.card.kind]}`, role: 'img', 'aria-label': `Monster, ${cardName(killer.card)}, ${killer.card.value}` },
