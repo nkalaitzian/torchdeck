@@ -17,3 +17,9 @@ test('the original game is named only in the credit line', () => {
   render(root);
   expect(root.textContent!.match(/Scoundrel/g)).toHaveLength(1);
 });
+test('How to play explains Endless', () => {
+  const root = document.getElementById('app')!;
+  render(root);
+  expect([...root.querySelectorAll('h2')].map(h => h.textContent)).toContain('Endless');
+  expect(root.textContent).toContain('your score is the rooms you cleared');
+});

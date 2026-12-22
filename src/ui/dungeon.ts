@@ -1,9 +1,10 @@
 import { playEffect, type EffectId } from '../audio';
 import type { Card } from '../rules/cards';
 import { dailyNumber } from '../rules/daily';
+import { armorOf, keptText, roomsText, SHUFFLE_EVERY, upgradeDue } from '../rules/endless';
 import { canFlee, flee, isDark, options, resolve, type GameState, type How } from '../rules/game';
 import { HEROES } from '../rules/heroes';
-import { accessibleName, cardName } from '../rules/names';
+import { accessibleName, cardName, shortName, growthOf } from '../rules/names';
 import { formatCode } from '../rules/seed';
 import { FLEE_COST } from '../rules/twists';
 import { cardsLeft, good, heroClass } from './accent';
@@ -16,6 +17,7 @@ import { h, icon } from './dom';
 import { lockInput } from './inputlock';
 import { openSettings } from './settings';
 import { ask } from './sheet';
+import { keepEndlessScore } from '../storage';
 import { markStep, stepFor, tutorialDeck, type TutorialStep } from './tutorial';
 
 // Screen-local UI state, reset whenever the dungeon is entered from elsewhere.
@@ -51,7 +53,8 @@ function describe(s: GameState, next: GameState, c: Card, how: How): string {
   const room = next.status === 'playing' && next.resolvedInRoom === 0 ? ' New room.' : '';
   const last = s.room.length - 1;
   const flipped = isDark(s, last) ? ` The dark card is ${accessibleName(s.room[last])}.` : '';
-  return `${what} ${Math.max(0, next.health)} of ${next.maxHealth} health.${room}${flipped}`;
+  const up = upgradeDue(next) ? ' Choose an upgrade.' : '';
+  return `${what} ${Math.max(0, next.health)} of ${next.maxHealth} health.${room}${flipped}${up}`;
 }
 
 /** The sounds of a move: its own, then what it leads to. */
@@ -102,6 +105,14 @@ export function weaponText(s: GameState): string {
   const { card, lastKill } = s.weapon;
   const limit = lastKill === null ? 'hits any' : HEROES[s.hero].weaponHitsEqual ? `hits ≤ ${lastKill}` : `hits < ${lastKill}`;
   return `⚔ ${cardName(card)} ${card.value} · ${limit}`;
+}
+
+/** The Ranger's line. Clearing the room before a shuffle throws the deck's order away, so only a flee deals its top card. */
+function nextText(s: GameState): string {
+  const shuffling = s.mode === 'endless' && s.rooms % SHUFFLE_EVERY === SHUFFLE_EVERY - 1;
+  if (shuffling && !canFlee(s).ok) return 'Next: unknown until the shuffle';
+  const c = s.deck[0];
+  return `${shuffling ? 'If you flee' : 'Next'}: ${shortName(c)}${growthOf(c) > 0 ? ' ·' : ''} ${c.value}`;
 }
 
 /** Says why a tap did nothing: a sound, a spoken message and a floating one. */
@@ -166,7 +177,8 @@ function act(s: GameState, i: number, how: How, rerender: () => void): void {
   announce(describe(s, next, s.room[i], how) + spokenStep(next));
   playEffect(...effectsFor(s, next, s.room[i], how));
   setState(next); // an ended run switches to the end screen inside setState
-  if (next.status === 'playing') rerender();
+  if (upgradeDue(next)) go({ name: 'upgrade' });
+  else if (next.status === 'playing') rerender();
 }
 
 function tapCard(s: GameState, i: number, rerender: () => void): void {
@@ -206,6 +218,7 @@ function chooser(s: GameState, i: number, rerender: () => void): HTMLElement {
 export function render(root: HTMLElement): void {
   const s = getState();
   if (!s || s.status !== 'playing') { go({ name: 'home' }); return; }
+  if (upgradeDue(s)) { go({ name: 'upgrade' }); return; }
   chooserFor = null;
   pulse = null;
   focusTarget = null;
@@ -216,11 +229,14 @@ export function render(root: HTMLElement): void {
 }
 
 function restart(e: Event): void {
-  ask(e.currentTarget as HTMLElement, "Restart this run from the first room? This attempt won't count toward your bests.", 'Restart run', restartRun);
+  const s = getState()!;
+  ask(e.currentTarget as HTMLElement, `Restart this run from the first room?${s.mode === 'endless' ? keptText(s.rooms) : " This attempt won't count toward your bests."}`, 'Restart run', restartRun);
 }
 
 function abandon(e: Event): void {
-  ask(e.currentTarget as HTMLElement, "Abandon this run? It won't count toward your bests.", 'Abandon run', () => {
+  const s = getState()!;
+  ask(e.currentTarget as HTMLElement, `Abandon this run?${s.mode === 'endless' ? keptText(s.rooms) : " It won't count toward your bests."}`, 'Abandon run', () => {
+    keepEndlessScore(s);
     setState(null);
     go({ name: 'home' });
   });
@@ -296,7 +312,7 @@ function draw(root: HTMLElement, s: GameState): void {
     h('header', { class: 'top' },
       h('b', { class: heroClass(s.hero) }, hero.fireballMax > 0 ? `${hero.name} · ${hero.charge} ×${s.fireballs}`
         : hero.firstFightReduction > 0 && !s.foughtInRoom ? `${hero.name} · Shield ready` : hero.name),
-      lesson ? h('span', {}, 'Tutorial') : h('span', {}, `${s.mode === 'daily' && s.dateKey ? `Daily #${dailyNumber(s.dateKey)}` : 'Free'} · `,
+      lesson ? h('span', {}, 'Tutorial') : h('span', {}, `${s.mode === 'daily' && s.dateKey ? `Daily #${dailyNumber(s.dateKey)}` : s.mode === 'endless' ? 'Endless' : 'Free'} · `,
         seedButton(formatCode(s.code), copyFallback)),
       h('button', {
         class: 'menu-btn', 'aria-label': 'Menu', 'aria-expanded': String(menuOpen),
@@ -309,7 +325,9 @@ function draw(root: HTMLElement, s: GameState): void {
       'aria-valuemin': 0, 'aria-valuemax': s.maxHealth, 'aria-valuenow': health,
     }, h('i', { style: `width:${pct}%` })),
     h('p', { class: 'meta' }, good(`${health} / ${s.maxHealth}`), ' health · ', deck),
-    hero.seesNext && s.deck[0] ? h('p', { class: 'next' }, `Next: ${cardName(s.deck[0])} ${s.deck[0].value}`) : null,
+    s.mode === 'endless' ? h('p', { class: 'endless-line' }, [`Room ${s.rooms + 1}`, `shuffle after ${roomsText(SHUFFLE_EVERY - s.rooms % SHUFFLE_EVERY)}`,
+      armorOf(s) > 0 ? `Armor ${armorOf(s)}` : ''].filter(Boolean).join(' · ')) : null,
+    hero.seesNext && s.deck[0] ? h('p', { class: 'next' }, nextText(s)) : null,
     step && stepPanel(s, step, rerender),
     h('div', { class: enter ? `room ${enter}` : 'room' }, ...[0, 1, 2, 3].map(slot => {
       const i = s.slots.indexOf(slot);

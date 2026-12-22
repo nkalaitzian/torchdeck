@@ -49,15 +49,16 @@ test('Full party counts heroes from dailies and Free Runs, with or without twist
   finish({ hero: HERO_ORDER[7] });
   expect(root().querySelector('.new-feats')!.textContent).toContain('Full party');
 });
-test('the Feats screen lists all eight, marks the earned ones, and opens from Home', () => {
+test('the Feats screen lists all nine, marks the earned ones, and opens from Home', () => {
   save('feats', ['giant-slayer', 'nonsense']);
   go({ name: 'home' });
   const open = root().querySelector<HTMLButtonElement>('.open-feats')!;
-  expect(open.textContent).toContain('1 of 8');
+  expect(open.textContent).toContain('1 of 9');
   open.click();
   expect(currentScreen().name).toBe('feats');
+  expect(root().querySelector('.sub')!.textContent).toBe('1 of 9 earned');
   const rows = [...root().querySelectorAll<HTMLElement>('[data-feat]')];
-  expect(rows).toHaveLength(8);
+  expect(rows).toHaveLength(9);
   expect(rows.filter(r => r.classList.contains('earned')).map(r => r.dataset.feat)).toEqual(['giant-slayer']);
   expect(root().querySelector('[data-feat=giant-slayer]')!.textContent).toContain('Earned');
   expect(root().querySelector('[data-feat=untouched]')!.textContent).toContain('Not yet');

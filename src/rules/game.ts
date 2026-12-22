@@ -1,10 +1,11 @@
-import type { Card } from './cards';
+import { buildDeck, type Card } from './cards';
+import { armorOf, fleeLimit, noUpgrades, offered, SHUFFLE_EVERY, upgradeDue, type Upgrade, type Upgrades } from './endless';
 import { HEROES, type HeroId } from './heroes';
 import { cardName } from './names';
-import { shuffleDeck } from './seed';
+import { endlessShuffle, shuffleDeck } from './seed';
 import { FLEE_COST, TWIST_ORDER, type Twist } from './twists';
 
-export type Mode = 'daily' | 'free';
+export type Mode = 'daily' | 'free' | 'endless';
 
 /** Counted as you play; shown on the end screen. */
 export interface RunStats {
@@ -54,6 +55,9 @@ export interface GameState {
   /** A monster has been fought in this room (the Paladin's shield is spent). */
   foughtInRoom: boolean;
   finalRoom: boolean;
+  /** Endless only, else 0: rooms completed, not counting a fled or fatal one. */
+  rooms: number;
+  upgrades: Upgrades;
   weapon: { card: Card; lastKill: number | null; kills: number } | null;
   fireballs: number;
   cleared: number;
@@ -71,7 +75,7 @@ function dealRoom(s: GameState): GameState {
   const deck = s.deck.slice(take);
   const free = [0, 1, 2, 3].filter(p => !s.slots.includes(p));
   const slots = [...s.slots, ...free].slice(0, room.length);
-  return { ...s, room, slots, deck, finalRoom: deck.length === 0, resolvedInRoom: 0, potionUsedInRoom: 0, foughtInRoom: false, undo: null };
+  return { ...s, room, slots, deck, finalRoom: s.mode !== 'endless' && deck.length === 0, resolvedInRoom: 0, potionUsedInRoom: 0, foughtInRoom: false, undo: null };
 }
 
 export function newGame(opts: { mode: Mode; code: string; hero: HeroId; dateKey?: string; onTime?: boolean; twists?: Twist[] }): GameState {
@@ -83,7 +87,7 @@ export function newGame(opts: { mode: Mode; code: string; hero: HeroId; dateKey?
     onTime: opts.onTime ?? false,
     code: opts.code,
     hero: opts.hero,
-    twists: TWIST_ORDER.filter(t => opts.twists?.includes(t) && (t !== 'current' || hero.canFlee)),
+    twists: opts.mode === 'endless' ? [] : TWIST_ORDER.filter(t => opts.twists?.includes(t) && (t !== 'current' || hero.canFlee)),
     health: hero.startHealth,
     maxHealth: hero.startHealth,
     deck: shuffleDeck(opts.code),
@@ -94,8 +98,10 @@ export function newGame(opts: { mode: Mode; code: string; hero: HeroId; dateKey?
     fleeStreak: 0,
     foughtInRoom: false,
     finalRoom: false,
+    rooms: 0,
+    upgrades: noUpgrades(),
     weapon: null,
-    fireballs: hero.fireballs,
+    fireballs: opts.mode === 'endless' ? hero.endlessFireballs : hero.fireballs,
     cleared: 0,
     status: 'playing',
     stats: emptyStats(),
@@ -111,10 +117,11 @@ export function isDark(s: GameState, i: number): boolean {
 
 export function canFlee(s: GameState): { ok: boolean; reason?: string } {
   const hero = HEROES[s.hero];
+  if (upgradeDue(s)) return { ok: false, reason: 'Choose an upgrade first' };
   if (!hero.canFlee) return { ok: false, reason: 'Barbarians never flee' };
   if (s.finalRoom) return { ok: false, reason: 'Last room' };
   const current = s.twists.includes('current');
-  if (!current && s.fleeStreak >= hero.maxFleeStreak) return { ok: false, reason: hero.maxFleeStreak > 1 ? 'You fled twice! Clear this room to flee again' : 'You fled! Clear this room to flee again' };
+  if (!current && s.fleeStreak >= fleeLimit(s)) return { ok: false, reason: fleeLimit(s) > 1 ? 'You fled twice! Clear this room to flee again' : 'You fled! Clear this room to flee again' };
   if (s.resolvedInRoom > (hero.fleeAfterOne ? 1 : 0)) return { ok: false, reason: 'Room already started' };
   if (current && s.health <= FLEE_COST) return { ok: false, reason: `Fleeing costs ${FLEE_COST} health` };
   return { ok: true };
@@ -134,7 +141,7 @@ export type How = 'use' | 'bare' | 'weapon' | 'fireball';
 /** What a monster at room[i] can be fought with. */
 export function options(s: GameState, i: number): { bare: boolean; weapon: boolean; weaponReason?: string; fireball: boolean } {
   const card = s.room[i];
-  if (!card || card.kind !== 'monster' || isDark(s, i)) return { bare: false, weapon: false, fireball: false };
+  if (!card || card.kind !== 'monster' || isDark(s, i) || upgradeDue(s)) return { bare: false, weapon: false, fireball: false };
   const hero = HEROES[s.hero];
   const fireball = s.fireballs > 0 && card.value <= hero.fireballMax;
   if (!s.weapon) return { bare: true, weapon: false, weaponReason: 'No weapon', fireball };
@@ -150,6 +157,7 @@ export function options(s: GameState, i: number): { bare: boolean; weapon: boole
 /** Resolve room[i]. Throws on an illegal move or a finished game. */
 export function resolve(s: GameState, i: number, how: How): GameState {
   if (s.status !== 'playing') throw new Error('Game is over');
+  if (upgradeDue(s)) throw new Error('Choose an upgrade first');
   const card = s.room[i];
   if (!card) throw new Error(`No card at ${i}`);
   if (isDark(s, i)) throw new Error(`Card ${i} is face down`);
@@ -170,7 +178,7 @@ export function resolve(s: GameState, i: number, how: How): GameState {
       stats.fireballsUsed += 1;
     } else throw new Error(`Cannot use ${how} on ${card.id}`);
     const first = !foughtInRoom;
-    if (first) damage = Math.max(0, damage - hero.firstFightReduction);
+    if (first) damage = Math.max(0, damage - armorOf(s));
     foughtInRoom = true;
     health -= damage;
     stats.damageTaken += damage;
@@ -185,7 +193,7 @@ export function resolve(s: GameState, i: number, how: How): GameState {
       if (how === 'weapon') {
         weapon = { ...weapon!, kills: weapon!.kills + 1 };
         stats.weaponKills += 1;
-        if (card.value === 14) stats.acesSlain += 1;
+        if (card.rank === 14) stats.acesSlain += 1;
         stats.damageBlocked += Math.min(card.value, weapon.card.value);
         if (!stats.bestWeapon || weapon.kills > stats.bestWeapon.kills) stats.bestWeapon = { card: weapon.card, kills: weapon.kills };
       }
@@ -217,5 +225,29 @@ export function resolve(s: GameState, i: number, how: How): GameState {
   const roomDone = s.finalRoom ? next.room.length === 0 : next.resolvedInRoom === 3;
   if (!roomDone) return next;
   const cleared = { ...next, fleeStreak: 0 };
-  return s.finalRoom ? { ...cleared, status: 'won', undo: null } : dealRoom(cleared);
+  if (s.finalRoom) return { ...cleared, status: 'won', undo: null };
+  if (s.mode !== 'endless') return dealRoom(cleared);
+  const rooms = s.rooms + 1;
+  // Every few rooms the next one is dealt only after the upgrade, by chooseUpgrade.
+  return rooms % SHUFFLE_EVERY === 0 ? { ...cleared, rooms, undo: null } : dealRoom({ ...cleared, rooms });
+}
+
+/** Takes the waiting upgrade (null only when none is left), then grows every monster by 1, shuffles all the cards
+ * but the leftover and the weapon into a new deck, refills the hero's charges and deals the next room. */
+export function chooseUpgrade(s: GameState, pick: Upgrade | null): GameState {
+  if (!upgradeDue(s)) throw new Error('No upgrade is waiting');
+  const open = offered(s);
+  if (pick === null ? open.length > 0 : !open.includes(pick)) throw new Error(`Cannot pick ${pick}`);
+  const upgrades = { ...s.upgrades };
+  let { health, maxHealth } = s;
+  if (pick === 'health') {
+    upgrades.health += 2;
+    maxHealth += 2;
+    health = Math.min(maxHealth, health + 2);
+  } else if (pick) upgrades[pick] += 1;
+  const shuffle = s.rooms / SHUFFLE_EVERY;
+  const grow = (c: Card): Card => c.kind === 'monster' ? { ...c, value: c.rank + shuffle } : c;
+  const held = [...s.room, s.weapon?.card].map(c => c?.id);
+  const deck = endlessShuffle(s.code, shuffle, buildDeck().filter(c => !held.includes(c.id))).map(grow);
+  return dealRoom({ ...s, upgrades, health, maxHealth, deck, room: s.room.map(grow), fireballs: HEROES[s.hero].endlessFireballs });
 }

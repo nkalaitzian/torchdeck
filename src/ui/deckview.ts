@@ -1,4 +1,5 @@
 import { buildDeck, type Suit } from '../rules/cards';
+import { SHUFFLE_EVERY } from '../rules/endless';
 import type { GameState } from '../rules/game';
 import { cardsLeft } from './accent';
 import { cardFace, KIND_CLASS } from './cardface';
@@ -9,7 +10,10 @@ const SUITS: [Suit, string][] = [['C', 'Clubs, monsters'], ['S', 'Spades, monste
 
 /** The whole deck by suit and value, with the played cards greyed. Room cards get no mark of their own:
  * that would give away the face-down card in Darkness. */
-export function openDeckView(opener: HTMLElement, s: GameState, deck = buildDeck()): void {
+export function openDeckView(opener: HTMLElement, s: GameState, printed = buildDeck()): void {
+  const endless = s.mode === 'endless';
+  const growth = Math.floor(s.rooms / SHUFFLE_EVERY);
+  const deck = endless ? printed.map(c => c.kind === 'monster' ? { ...c, value: c.rank + growth } : c) : printed;
   const left = new Set([...s.deck, ...s.room].map(c => c.id));
   const suits = SUITS.flatMap(([suit, name]) => {
     const cards = deck.filter(c => c.suit === suit);
@@ -21,5 +25,5 @@ export function openDeckView(opener: HTMLElement, s: GameState, deck = buildDeck
     ];
   });
   openSheet(opener, { name: 'Deck', title: cardsLeft(left.size, deck.length), className: 'deck-view', closeLabel: 'Close' },
-    [h('p', { class: 'deck-note' }, 'Cards you have played are greyed out.'), ...suits]);
+    [h('p', { class: 'deck-note' }, endless ? 'Greyed cards come back at the next shuffle.' : 'Cards you have played are greyed out.'), ...suits]);
 }

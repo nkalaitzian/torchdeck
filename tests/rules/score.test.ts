@@ -13,3 +13,9 @@ test('resultOf reports 0 health when dead', () => {
   expect(resultOf({ ...s, status: 'dead', health: -4, cleared: 12 })).toEqual({ won: false, health: 0, cleared: 12 });
   expect(resultOf({ ...s, status: 'won', health: 7, cleared: 44 })).toEqual({ won: true, health: 7, cleared: 44 });
 });
+
+test('an Endless result is its rooms, as a loss with no health, so equal rooms tie', () => {
+  const s = { ...newGame({ mode: 'endless', code: '7K3Q92XM', hero: 'knight' }), rooms: 37, cleared: 113, health: 9 };
+  expect(resultOf(s)).toEqual({ won: false, health: 0, cleared: 111 });
+  expect(better(resultOf(s), resultOf({ ...s, status: 'dead', cleared: 112 }))).toBe(false);
+});

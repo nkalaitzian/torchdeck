@@ -20,7 +20,8 @@ async function importFile(file: File): Promise<{ message: string; changed: boole
   const p = readProgress(text, localDateKey(new Date()));
   if (typeof p === 'string') return { message: p, changed: false };
   const skipped = p.skipped > 0 ? ` ${count(p.skipped, 'damaged result')} will be left out.` : '';
-  if (!window.confirm(`Add ${p.daily} daily and ${p.free} Free Run results and replace your settings? Better results you already have are kept.${skipped}`)) return null;
+  const results = p.endless > 0 ? `${p.daily} daily, ${p.free} Free Run and ${p.endless} Endless` : `${p.daily} daily and ${p.free} Free Run`;
+  if (!window.confirm(`Add ${results} results and replace your settings? Better results you already have are kept.${skipped}`)) return null;
   const done = importProgress(p);
   if (!done) return { message: "Nothing was imported: this browser couldn't save it.", changed: false };
   if (p.theme) setTheme(p.theme);

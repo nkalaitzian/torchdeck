@@ -1,5 +1,6 @@
 // The only file that touches localStorage. Every call degrades to "nothing saved" if storage throws.
 import { dailyHero, isDate, LAUNCH_DATE, streak } from './rules/daily';
+import { noUpgrades } from './rules/endless';
 import { FEATS, type FeatId } from './rules/feats';
 import { emptyStats, type GameState } from './rules/game';
 import { HEROES, HERO_ORDER, type HeroId } from './rules/heroes';
@@ -93,6 +94,9 @@ export function loadRun(): GameState | null {
     ...run,
     twists,
     onTime,
+    // Runs saved before Endless count no rooms and have no upgrades.
+    rooms: s.rooms ?? 0,
+    upgrades: s.upgrades ?? noUpgrades(),
     stats: { ...emptyStats(), ...s.stats },
     killedBy: s.killedBy ?? null,
     fleeStreak: s.fleeStreak ?? (fledLastRoom ? 1 : 0),
@@ -100,7 +104,7 @@ export function loadRun(): GameState | null {
     // Runs saved before cards kept their place in the grid.
     slots: s.slots ?? s.room!.map((_, i) => i),
     weapon: s.weapon ? { ...s.weapon, kills: s.weapon.kills ?? 0 } : null,
-    undo: isRun(s.undo) ? { ...s.undo, twists, onTime, stats: { ...emptyStats(), ...s.undo.stats } } : null,
+    undo: isRun(s.undo) ? { ...s.undo, twists, onTime, rooms: s.undo.rooms ?? 0, upgrades: s.undo.upgrades ?? noUpgrades(), stats: { ...emptyStats(), ...s.undo.stats } } : null,
   };
 }
 
@@ -144,6 +148,8 @@ export function recordResult(s: GameState): FeatId[] {
     const dates = onTimeDates(); // before saving the best, or a first late play would count as on time
     if (s.onTime && !dates.includes(s.dateKey)) set('ontime', JSON.stringify([...dates, s.dateKey]));
     offerBest(`daily:${s.dateKey}`, r);
+  } else if (s.mode === 'endless') {
+    offerBest(`endless:${s.hero}`, r);
   } else if (s.mode === 'free') {
     offerBest(`free:${s.code}:${s.hero}${twistKey(s.twists)}`, r);
     offerBest(`hero:${s.hero}${twistKey(s.twists)}`, r);
@@ -153,6 +159,12 @@ export function recordResult(s: GameState): FeatId[] {
   return FEATS.map(f => f.id).filter(id => earned.has(id) && !before.includes(id));
 }
 
+/** Keeps the rooms of an Endless run that is being left (restarted, abandoned or replaced). No feats: those need it to end. */
+export function keepEndlessScore(s: GameState | null): void {
+  if (s?.mode === 'endless' && s.status === 'playing' && s.rooms > 0) offerBest(`endless:${s.hero}`, resultOf(s));
+}
+
+export const bestEndless = (hero: HeroId) => loadBest(`endless:${hero}`);
 export const bestDaily = (dateKey: string) => loadBest(`daily:${dateKey}`);
 export const dailyStreak = (today: string): number => streak(onTimeDates(), today);
 /** Dailies finished and won, late ones included; a day counts once, by its best. */
@@ -189,6 +201,7 @@ const APP = 'torchdeck';
 const VERSION = 1;
 const MAX_HEALTH = Math.max(...HERO_ORDER.map(id => HEROES[id].startHealth));
 const HERO_KEY = `(?:${HERO_ORDER.join('|')})(?::darkness|:current|:darkness\\+current)?`; // as twistKey writes them
+const ENDLESS_KEY = new RegExp(`^endless:(?:${HERO_ORDER.join('|')})$`);
 const FREE_KEY = new RegExp(`^(?:hero|free:[0-9A-HJKMNP-TV-Z]{8}):${HERO_KEY}$`);
 
 export interface Progress {
@@ -198,9 +211,10 @@ export interface Progress {
   bests: [string, RunResult][];
   onTime: string[];
   feats: FeatId[];
-  /** How many daily and Free Run results it holds, and how many bad entries were left out. */
+  /** How many daily, Free Run and Endless results it holds, and how many bad entries were left out. */
   daily: number;
   free: number;
+  endless: number;
   skipped: number;
 }
 
@@ -218,10 +232,12 @@ function isDailyKey(key: string, today: string): boolean {
 }
 
 /** A result the game could have saved, without any extra fields; null for anything else. */
-function resultFrom(x: unknown): RunResult | null {
+function resultFrom(x: unknown, endless: boolean): RunResult | null {
   const { won, health, cleared } = (x ?? {}) as Partial<RunResult>;
   const within = (n: unknown, min: number, max: number) => Number.isInteger(n) && (n as number) >= min && (n as number) <= max;
-  const ok = won === true ? within(health, 1, MAX_HEALTH) && cleared === 44 : won === false && health === 0 && within(cleared, 0, 44);
+  // Endless has only losses, in whole rooms of 3 cards, with no end in sight.
+  const ok = endless ? won === false && health === 0 && within(cleared, 0, 300_000) && cleared! % 3 === 0
+    : won === true ? within(health, 1, MAX_HEALTH) && cleared === 44 : won === false && health === 0 && within(cleared, 0, 44);
   return ok ? { won: won!, health: health!, cleared: cleared! } : null;
 }
 
@@ -235,7 +251,8 @@ export function readProgress(text: string, today: string): Progress | string {
   if (typeof f.bests !== 'object' || f.bests === null || Array.isArray(f.bests)) return bad;
   const entries = Object.entries(f.bests);
   const bests = entries.flatMap(([key, value]): [string, RunResult][] => {
-    const r = isDailyKey(key, today) || FREE_KEY.test(key) ? resultFrom(value) : null;
+    const endless = ENDLESS_KEY.test(key);
+    const r = endless || isDailyKey(key, today) || FREE_KEY.test(key) ? resultFrom(value, endless) : null;
     return r ? [[key, r]] : [];
   });
   const count = (kind: string) => bests.filter(([key]) => key.startsWith(kind)).length;
@@ -248,6 +265,7 @@ export function readProgress(text: string, today: string): Progress | string {
     feats: featsFrom(f.feats),
     daily: count('daily:'),
     free: count('free:'),
+    endless: count('endless:'),
     skipped: entries.length - bests.length,
   };
 }

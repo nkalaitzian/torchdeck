@@ -1,7 +1,7 @@
 import type { GameState } from './game';
 import { HEROES } from './heroes';
 
-export type FeatId = 'first-light' | 'full-party' | 'never-look-back' | 'giant-slayer' | 'untouched' | 'no-drop-wasted' | 'into-the-dark' | 'against-the-current';
+export type FeatId = 'first-light' | 'full-party' | 'never-look-back' | 'giant-slayer' | 'untouched' | 'no-drop-wasted' | 'into-the-dark' | 'against-the-current' | 'bottomless';
 
 /** `earnedBy` reads a finished run, won or lost. Missing: it takes several runs, and storage.ts counts them. */
 export interface Feat { id: FeatId; name: string; goal: string; earnedBy?: (s: GameState) => boolean }
@@ -18,4 +18,5 @@ export const FEATS: Feat[] = [
   { id: 'no-drop-wasted', name: 'Not a drop wasted', goal: 'Win with every potion healing you', earnedBy: s => won(s) && s.stats.potionsWasted === 0 },
   { id: 'into-the-dark', name: 'Into the dark', goal: 'Win in Darkness', earnedBy: s => won(s) && s.twists.includes('darkness') },
   { id: 'against-the-current', name: 'Against the current', goal: 'Win in The current after fleeing at least once', earnedBy: s => won(s) && s.twists.includes('current') && s.stats.fled > 0 },
+  { id: 'bottomless', name: 'Bottomless', goal: 'Clear 30 rooms in one Endless run', earnedBy: s => s.mode === 'endless' && s.rooms >= 30 },
 ];

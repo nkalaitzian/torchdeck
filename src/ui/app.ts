@@ -5,7 +5,7 @@ import type { FeatId } from '../rules/feats';
 import type { HeroId } from '../rules/heroes';
 import { readChallenge } from '../rules/link';
 import type { Twist } from '../rules/twists';
-import { clearRun, hideTutorial, loadRun, loadTheme, recordResult, saveRun, saveTheme, type ThemeId } from '../storage';
+import { clearRun, hideTutorial, keepEndlessScore, loadRun, loadTheme, recordResult, saveRun, saveTheme, type ThemeId } from '../storage';
 import * as about from './about';
 import { announce } from './announce';
 import { installControls } from './controls';
@@ -18,6 +18,7 @@ import * as howto from './howto';
 import { installInputLock, lockInput } from './inputlock';
 import * as past from './past';
 import * as pick from './pick';
+import * as upgrade from './upgrade';
 import { newTutorial, renderReady } from './tutorial';
 import * as watch from './watch';
 import * as whatsnew from './whatsnew';
@@ -25,11 +26,11 @@ import * as whatsnew from './whatsnew';
 /** `from: 'dungeon'` sends Back to the paused run instead of Home. A pick's `dateKey` is a past daily; its
  * `seed`, `hero` and `twists` come from a challenge link. `month` is YYYY-MM.
  * `watch` shows a past daily's winning run; closing it goes back to `from`. */
-export type Screen = { name: 'home'; message?: string } | { name: 'whatsnew' | 'gallery' | 'feats' } | { name: 'howto' | 'about'; from?: 'dungeon' } | { name: 'pick'; mode: Mode; dateKey?: string; seed?: string; hero?: HeroId; twists?: Twist[] } | { name: 'past'; month?: string } | { name: 'watch'; dateKey: string; from: Screen } | { name: 'dungeon' | 'tutorial' | 'ready' } | { name: 'end'; feats?: FeatId[] };
+export type Screen = { name: 'home'; message?: string } | { name: 'whatsnew' | 'gallery' | 'feats' } | { name: 'howto' | 'about'; from?: 'dungeon' } | { name: 'pick'; mode: Mode; dateKey?: string; seed?: string; hero?: HeroId; twists?: Twist[] } | { name: 'past'; month?: string } | { name: 'watch'; dateKey: string; from: Screen } | { name: 'dungeon' | 'tutorial' | 'ready' | 'upgrade' } | { name: 'end'; feats?: FeatId[] };
 
 type Render = (root: HTMLElement) => void;
 const screens: Record<Screen['name'], Render> = {
-  home: home.render, howto: howto.render, about: about.render, gallery: gallery.render, feats: feats.render, whatsnew: whatsnew.render, pick: pick.render, past: past.render, watch: watch.render, dungeon: dungeon.render, end: end.render, tutorial: dungeon.render, ready: renderReady,
+  home: home.render, howto: howto.render, about: about.render, gallery: gallery.render, feats: feats.render, whatsnew: whatsnew.render, pick: pick.render, past: past.render, watch: watch.render, dungeon: dungeon.render, end: end.render, tutorial: dungeon.render, ready: renderReady, upgrade: upgrade.render,
 };
 
 let current: Screen = { name: 'home' };
@@ -70,6 +71,7 @@ export function setState(s: GameState | null): void {
 /** Deals the current run again from the start: same mode, deck, hero, date and twists. */
 export function restartRun(): void {
   const s = state!;
+  keepEndlessScore(s);
   setState(newGame({ mode: s.mode, code: s.code, hero: s.hero, dateKey: s.dateKey ?? undefined, onTime: s.dateKey === localDateKey(new Date()), twists: s.twists }));
   playEffect('deal');
   go({ name: 'dungeon' });

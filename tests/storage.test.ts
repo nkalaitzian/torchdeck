@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
-import { newGame, type GameState } from '../src/rules/game';
+import { buildDeck } from '../src/rules/cards';
+import { upgradeDue } from '../src/rules/endless';
+import { canFlee, emptyStats, newGame, resolve, type GameState } from '../src/rules/game';
 import {
-  bestDaily, bestFree, bestHero, clearRun, dailyRecord, dailyStreak, loadRun, loadSound, loadTheme, recordResult, saveRun, saveSound, saveTheme,
+  bestDaily, bestEndless, bestFree, bestHero, clearRun, dailyRecord, dailyStreak, earnedFeats, keepEndlessScore, loadRun, loadSound, loadTheme, recordResult, saveRun, saveSound, saveTheme,
 } from '../src/storage';
 
+const cardsOf = (...ids: string[]) => ids.map(id => buildDeck().find(c => c.id === id)!);
 beforeEach(() => localStorage.clear());
 afterEach(() => vi.restoreAllMocks());
 
@@ -65,7 +68,6 @@ test('storage failures degrade to nothing saved', () => {
   expect(bestDaily('2026-12-25')).toBeNull();
 });
 test('a run saved before stats existed loads with defaults and keeps playing', async () => {
-  const { emptyStats, resolve } = await import('../src/rules/game');
   const old = free() as Record<string, unknown>;
   delete old.stats; delete old.killedBy; delete old.slots;
   old.weapon = { card: (free().room[0]), lastKill: null };
@@ -78,7 +80,6 @@ test('a run saved before stats existed loads with defaults and keeps playing', a
   expect(() => resolve(s, 1, s.room[1].kind === 'monster' ? 'bare' : 'use')).not.toThrow();
 });
 test('undo survives a reload; a save without one, or with a broken one, still loads', async () => {
-  const { resolve } = await import('../src/rules/game');
   const s = free();
   const next = resolve(s, 0, s.room[0].kind === 'monster' ? 'bare' : 'use');
   saveRun(next);
@@ -89,7 +90,6 @@ test('undo survives a reload; a save without one, or with a broken one, still lo
   }
 });
 test('a Barbarian saved before Rage finishes without it', async () => {
-  const { buildDeck } = await import('../src/rules/cards');
   const { options } = await import('../src/rules/game');
   const run = newGame({ mode: 'free', code: '7K3Q92XM', hero: 'barbarian' });
   saveRun({ ...run, room: buildDeck().slice(0, 4), fireballs: 0 });
@@ -163,4 +163,42 @@ describe('daily streak and win record', () => {
     expect(dailyStreak('2026-12-24')).toBe(0);
     expect(dailyRecord()).toEqual({ won: 0, played: 0 });
   });
+});
+
+test('a run saved before Endless loads with no rooms or upgrades, and its Undo still works', () => {
+  const s = resolve(free({ room: cardsOf('H2', 'H3', 'D4', 'D5') }), 0, 'use');
+  const old = JSON.parse(JSON.stringify(s));
+  for (const run of [old, old.undo]) { delete run.rooms; delete run.upgrades; }
+  localStorage.setItem('torchdeck:run', JSON.stringify(old));
+  const loaded = loadRun()!;
+  expect(loaded).toEqual(s);
+  expect(canFlee(loaded.undo!).ok).toBe(true);
+});
+test('an Endless run saved at an upgrade comes back waiting', () => {
+  const s: GameState = { ...newGame({ mode: 'endless', code: '7K3Q92XM', hero: 'knight' }), rooms: 5, resolvedInRoom: 3, room: cardsOf('C9'), slots: [2] };
+  saveRun(s);
+  expect(loadRun()).toEqual(s);
+  expect(upgradeDue(loadRun()!)).toBe(true);
+});
+
+const endless = (over: Partial<GameState> = {}) =>
+  ({ ...newGame({ mode: 'endless', code: '7K3Q92XM', hero: 'knight' }), ...over });
+const died = (rooms: number, over: Partial<GameState> = {}) => endless({ status: 'dead', health: -2, rooms, ...over });
+const bestKeys = () => Object.keys(localStorage).filter(k => k.startsWith('torchdeck:best:'));
+
+test('a dead Endless run saves only its hero\'s Endless best, and only when better', () => {
+  recordResult(died(12));
+  recordResult(died(9));
+  expect(bestKeys()).toEqual(['torchdeck:best:endless:knight']);
+  expect(bestEndless('knight')).toEqual({ won: false, health: 0, cleared: 36 });
+});
+test('leaving an Endless run keeps its rooms, with no feats; nothing else is kept', () => {
+  for (const s of [null, endless({ rooms: 0 }), died(5), free({ rooms: 5 }), daily({ rooms: 5 })]) keepEndlessScore(s);
+  expect(bestKeys()).toEqual([]);
+  keepEndlessScore(endless({ rooms: 40 }));
+  expect(bestEndless('knight')!.cleared).toBe(120);
+  expect(earnedFeats()).toEqual([]);
+});
+test('Bottomless and Giant slayer come with the run that died', () => {
+  expect(recordResult(died(30, { stats: { ...emptyStats(), acesSlain: 1 } }))).toEqual(['giant-slayer', 'bottomless']);
 });

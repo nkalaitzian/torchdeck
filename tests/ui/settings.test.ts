@@ -134,6 +134,14 @@ describe('your progress', () => {
     expect(bestDaily('2026-12-22')).toBeNull();
     expect(loadTheme()).toBe('torchlit');
   });
+  test('the question names Endless results when the file has some', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const file = JSON.parse(text) as { bests: Record<string, unknown> };
+    file.bests['endless:knight'] = { won: false, health: 0, cleared: 30 };
+    entry().click();
+    await pick(JSON.stringify(file));
+    expect(confirm).toHaveBeenCalledWith('Add 1 daily, 0 Free Run and 1 Endless results and replace your settings? Better results you already have are kept.');
+  });
   test('Import applies the settings at once and says what happened', async () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     entry().click();

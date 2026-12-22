@@ -91,6 +91,10 @@ The last four were added on 2026-12-22; see `2026-12-22-new-heroes-design.md`.
 
 Numbers are first guesses, tuned after play. Keep them in one constants file.
 
+### Endless
+
+A third mode, added 2026-12-22: rooms until you die, a new shuffle and an upgrade every 5. Details in `2026-12-22-endless-design.md`.
+
 ### Twists (Free Run only)
 
 Optional rule changes, usable alone or together (added 2026-12-22; details in `2026-12-22-twists-design.md`):
