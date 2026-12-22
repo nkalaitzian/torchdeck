@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>Torchdeck mockup</title><style>body{margin:0;padding:28px;background:#14161c;color:#e8e8ec;font-family:system-ui,sans-serif}h2{margin:0 0 6px}.subtitle{opacity:.75;margin:0 0 8px;max-width:820px}.lbl p{opacity:.75;font-size:13px;margin:4px 0}.lbl h3{margin:4px 0}.phones{flex-wrap:nowrap!important}.phones>div{width:250px;flex:none}</style></head><body><style>
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Torchdeck mockup</title><style>body{margin:0;padding:28px;background:#14161c;color:#e8e8ec;font-family:system-ui,sans-serif}h2{margin:0 0 6px}.subtitle{opacity:.75;margin:0 0 8px;max-width:820px}.lbl p{opacity:.75;font-size:13px;margin:4px 0}.lbl h3{margin:4px 0}.phones{flex-wrap:nowrap!important}.phones>div{width:250px;flex:none;display:flex;flex-direction:column}.ph{flex:1}.lbl{min-height:76px}</style></head><body><style>
   .phones{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;margin-top:16px}
   .ph{width:250px;min-height:500px;border-radius:30px;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);background:radial-gradient(circle at 50% 30%,#3a2614 0%,#120c08 70%);color:#f3dcb0;font-family:system-ui,sans-serif}
   .title{text-align:center;font-size:22px;font-weight:800;letter-spacing:.06em;margin-top:6px}
@@ -10,6 +10,14 @@
   .cls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .cl{border:1px solid #8a6a3c;border-radius:10px;padding:8px;font-size:11px;background:#1a130e}
   .cl b{display:block;font-size:13px}
+  .cl{display:flex;flex-direction:column;gap:2px;min-height:58px}
+  .cl em{margin-top:auto;font-style:normal;font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+  .cl em.hard{color:#ff6b5b;opacity:1}
+  .mode b.mage{display:inline;font-size:inherit;font-weight:400}
+  .knight{color:#8cbcf0}.cleric{color:#6fd6c8}.mage{color:#c39bf0}.barbarian{color:#f08a5d}
+  .paladin{color:#e9c46a}.rogue{color:#aeb8c6}.ranger{color:#b5d86a}.warlock{color:#ec7fcf}
+  .logo{display:block;width:139px;margin:6px auto 0}
+  .back{text-align:center;font-size:11px;text-decoration:underline}
   .cl.on{border:2px solid #f5b041;box-shadow:0 0 10px rgba(245,176,65,.4)}
   .cl.lock{opacity:.35}
   .btn{padding:12px;border-radius:12px;font-weight:800;text-align:center;background:#f5b041;color:#120c08}
@@ -19,52 +27,62 @@
   .lbl{text-align:center;margin-top:10px}
 </style>
 
-<h2>Start screen and class pick</h2>
-<p class="subtitle">Shown in the Torchlit theme. Left: the home screen. Middle: the daily run, where the class is set for everyone. Right: a free run, where you pick the class yourself.</p>
+<h2>Start screen and hero pick</h2>
+<p class="subtitle">Shown in the Torchlit theme. Left: the home screen. Middle: the daily run, where the hero is set for everyone. Right: a free run, where you pick the hero yourself.</p>
 
 <div class="phones">
   <div>
     <div class="ph">
-      <div class="title">TORCHDECK</div><div class="sub">a solo card dungeon</div>
-      <div class="mode"><b>☀ Daily Dungeon #42</b><span>Today's deck · today's hero: Mage<br>Your best today: —</span></div>
-      <div class="mode"><b>🎲 Free Run</b><span>Random deck · pick any hero</span></div>
+      <img class="logo" src="../brand/logo/lockup-stacked-ember.svg" alt="Torchdeck"><div class="sub">a solo card dungeon</div>
+      <div class="mode"><b>☀ Daily Dungeon #42</b><span>Today's deck · today's hero: <b class="mage">Mage</b><br>Your best today: —</span></div>
+      <div class="mode"><b>🎲 Free Run</b><span>Any hero · random deck or type a seed</span></div>
       <div class="mode dim"><b>📅 Past Dailies</b><span>Coming later: replay any earlier day</span></div>
       <div style="flex:1"></div>
-      <div class="gear"><span>How to play</span><span class="sw">Theme <i style="background:#efe2c4"></i><i style="background:#3a2614"></i><i style="background:#1f2433"></i></span></div>
+      <div class="gear"><span><u>How to play</u> · <u>About</u></span><span class="sw"><i style="background:#efe2c4"></i><i style="background:#3a2614"></i><i style="background:#1f2433"></i></span></div>
     </div>
-    <div class="lbl"><h3>Home</h3><p>Three modes, a theme switcher, and the rules.</p></div>
+    <div class="lbl"><h3>Home</h3><p>Three modes, the rules, About, and a theme switcher.</p></div>
   </div>
 
   <div>
     <div class="ph">
       <div class="title" style="font-size:16px">Daily #42</div><div class="sub">Everyone plays this deck as the Mage today</div>
       <div class="cls">
-        <div class="cl lock"><b>Knight</b>Steadfast</div>
-        <div class="cl lock"><b>Cleric</b>Blessing</div>
-        <div class="cl on"><b>Mage</b>Fireball ×2: destroy a monster ≤ 7</div>
-        <div class="cl lock"><b>Barbarian</b>Unbowed</div>
+        <div class="cl lock"><b class="knight">Knight</b>Weapon also hits an equal monster<em>Easy</em></div>
+        <div class="cl lock"><b class="cleric">Cleric</b>2nd potion in a room heals half<em class=hard>Hard</em></div>
+        <div class="cl on"><b class="mage">Mage</b>Fireball ×2: destroy a monster ≤ 7<em>Medium</em></div>
+        <div class="cl lock"><b class="barbarian">Barbarian</b>26 health, can never flee<em>Medium</em></div>
+        <div class="cl lock"><b class="paladin">Paladin</b>First fight each room −1<em>Medium</em></div>
+        <div class="cl lock"><b class="rogue">Rogue</b>Flee after a card, twice in a row<em class=hard>Hard</em></div>
+        <div class="cl lock"><b class="ranger">Ranger</b>Sees the next card<em class=hard>Hard</em></div>
+        <div class="cl lock"><b class="warlock">Warlock</b>16 health; first kill each room heals 1<em>Easy</em></div>
       </div>
       <div style="flex:1"></div>
       <div class="btn">Enter the dungeon</div>
+      <div class="back">Back</div>
     </div>
-    <div class="lbl"><h3>Daily: class locked</h3><p>The other three are shown but greyed out.</p></div>
+    <div class="lbl"><h3>Daily: hero locked</h3><p>The other seven are shown but greyed out.</p></div>
   </div>
 
   <div>
     <div class="ph">
       <div class="title" style="font-size:16px">Free Run</div><div class="sub">Pick your hero</div>
       <div class="cls">
-        <div class="cl"><b>Knight</b>Weapon also hits an equal monster</div>
-        <div class="cl on"><b>Cleric</b>2nd potion in a room heals half</div>
-        <div class="cl"><b>Mage</b>Fireball ×2: destroy a monster ≤ 7</div>
-        <div class="cl"><b>Barbarian</b>26 health, can never flee</div>
+        <div class="cl"><b class="knight">Knight</b>Weapon also hits an equal monster<em>Easy</em></div>
+        <div class="cl on"><b class="cleric">Cleric</b>2nd potion in a room heals half<em class=hard>Hard</em></div>
+        <div class="cl"><b class="mage">Mage</b>Fireball ×2: destroy a monster ≤ 7<em>Medium</em></div>
+        <div class="cl"><b class="barbarian">Barbarian</b>26 health, can never flee<em>Medium</em></div>
+        <div class="cl"><b class="paladin">Paladin</b>First fight each room −1<em>Medium</em></div>
+        <div class="cl"><b class="rogue">Rogue</b>Flee after a card, twice in a row<em class=hard>Hard</em></div>
+        <div class="cl"><b class="ranger">Ranger</b>Sees the next card<em class=hard>Hard</em></div>
+        <div class="cl"><b class="warlock">Warlock</b>16 health; first kill each room heals 1<em>Easy</em></div>
       </div>
       <div style="flex:1"></div>
       <div style="font-size:11px;opacity:.8">Seed (optional)</div>
       <div style="border:1px solid #8a6a3c;border-radius:10px;padding:10px;background:#1a130e;font-size:13px;opacity:.6;letter-spacing:.08em">blank = random · e.g. 7K3Q-92XM</div>
       <div class="btn">Enter the dungeon</div>
+      <div class="back">Back</div>
     </div>
-    <div class="lbl"><h3>Free: class open</h3><p>Any hero. Type a seed (even a past daily&#39;s) or leave it blank.</p></div>
+    <div class="lbl"><h3>Free: hero open</h3><p>Any hero. Type a seed (even a past daily&#39;s) or leave it blank.</p></div>
   </div>
 </div>
 </body></html>

@@ -51,7 +51,6 @@ The owner chose **native execution** for plans: one AI implements every task in 
   - Look again before an app-store release, ads, paid extras or registering the name. GitHub Pages' terms allow donation links.
 - Print colours (CMYK) are unproofed; no Pantone match.
 - Logo: optical thinning of the light-on-dark versions not done (minor).
-- `docs/mockups/start-screen.png`: the Home phone still says "Random deck · pick any hero" under Free Run; the design's Screens section is correct.
 - Hosting: GitHub Pages at https://nkalaitzian.github.io/torchdeck/ (public repo). `Deploy to GitHub Pages` publishes `main` after `CI` passes. Commits use the noreply address `8267313+nkalaitzian@users.noreply.github.com` (history rewritten 2026-12-22).
 
 ## Starting a new chat
