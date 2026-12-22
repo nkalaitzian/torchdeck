@@ -24,6 +24,7 @@ function fill(): void {
   saveTheme('parchment');
   saveSound({ music: 'deep', musicVolume: 15, effectsVolume: 90 });
   saveKeys(false);
+  save('feats', ['first-light', 'giant-slayer']);
   save('ontime', ['2026-12-24', '2026-12-25']);
   save('best:daily:2026-12-24', lost(20));
   save('best:daily:2026-12-25', won(7));
@@ -56,7 +57,7 @@ test('the run in progress and anything else saved stay out of the file', () => {
   fill();
   save('run', { v: 1, secret: 'x' });
   save('other', 'x');
-  expect(Object.keys(JSON.parse(exportProgress()) as object)).toEqual(['app', 'version', 'theme', 'sound', 'keys', 'bests', 'onTime']);
+  expect(Object.keys(JSON.parse(exportProgress()) as object)).toEqual(['app', 'version', 'theme', 'sound', 'keys', 'bests', 'onTime', 'feats']);
   expect(exportProgress()).not.toContain('secret');
 });
 test('the better result stays, whichever side it is on, and days on time add up', () => {

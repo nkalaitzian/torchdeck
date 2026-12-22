@@ -17,7 +17,7 @@ In suggested build order. Each feature keeps its number, so references stay vali
 - [x] [12. Bold flat colours](#12-bold-flat-colours) (shipped 2026-12-22)
 - [x] [13. Card gallery](#13-card-gallery) (shipped 2026-12-22, v1.16)
 - [x] [11. Keyboard and controller play](#11-keyboard-and-controller-play) (shipped 2026-12-22, v1.18; real controller check open)
-- [ ] [9. Feats](#9-feats)
+- [x] [9. Feats](#9-feats) (shipped 2026-12-22, v1.19)
 - [ ] [5. Could I have won?](#5-could-i-have-won)
 - [ ] [14. Endless](#14-endless)
 - [ ] [6. Weekly twisted daily](#6-weekly-twisted-daily)
@@ -323,9 +323,11 @@ Sketch, with `·` standing for a greyed card:
 
 ## 9. Feats
 
+**Shipped 2026-12-22 (v1.19).** This section is its spec.
+
 **Why:** goals beyond the score, and a reason to play differently.
 
-**What the player sees:** a Feats screen, reached from Home, listing each feat as done or not. A new one is announced on the end screen: "New feat: Never look back".
+**What the player sees:** a Feats screen, reached from Home, listing each feat as earned or not. A new one is announced on the end screen: "New feat: Never look back".
 
 **Behaviour** *(proposal)*
 
@@ -336,7 +338,7 @@ First set, all visible from the start:
 | First light | Win a run |
 | Full party | Win with all eight heroes; shows progress, e.g. 3/8 |
 | Never look back | Win without fleeing (not the Barbarian, who never can) |
-| Giant slayer | Beat an Ace with a weapon |
+| Giant slayer | Beat an Ace with a weapon, in a run you finish, won or lost |
 | Untouched | Win with full health |
 | Not a drop wasted | Win without wasting a potion |
 | Into the dark | Win in Darkness |
@@ -348,17 +350,17 @@ First set, all visible from the start:
 **Data and constraints**
 
 - One new saved list of earned feats. Include it in the progress export (feature 2); an import adds feats and never removes any.
-- On first launch, credit what saved bests prove: First light, Full party, and the twist feats where possible. The rest start from zero.
+- Saved bests count for what they prove, also from before feats existed: First light, Full party (dailies count for that day's hero) and Into the dark. Against the current can't be proven, as a best doesn't say whether the player fled. The rest start from zero.
 - Most goals can be read from the finished run. Giant slayer needs a new counter in the run's stats, and older saved runs must still load without it.
 
-**Open decisions**
+**Decisions**
 
-- [ ] Approve the list and names.
-- [ ] Where on Home? Suggested: a link in the footer, since Home already has five rows.
+- On Home it sits beside Past Dailies, so Home gets no taller.
+- An id in `src/rules/feats.ts` is what is saved: names can change, ids can't.
 
 **Done when**
 
-- [ ] Each feat has a test that earns it and one that just misses it.
+- [x] Each feat has a test that earns it and one that just misses it.
 
 ---
 

@@ -1,6 +1,7 @@
 import { playEffect, refreshMusic, startAudio } from '../audio';
 import { localDateKey } from '../rules/daily';
 import { newGame, type GameState, type Mode } from '../rules/game';
+import type { FeatId } from '../rules/feats';
 import type { HeroId } from '../rules/heroes';
 import { readChallenge } from '../rules/link';
 import type { Twist } from '../rules/twists';
@@ -11,6 +12,7 @@ import { installControls } from './controls';
 import * as home from './home';
 import * as dungeon from './dungeon';
 import * as end from './end';
+import * as feats from './feats';
 import * as gallery from './gallery';
 import * as howto from './howto';
 import { installInputLock, lockInput } from './inputlock';
@@ -21,11 +23,11 @@ import * as whatsnew from './whatsnew';
 
 /** `from: 'dungeon'` sends Back to the paused run instead of Home. A pick's `dateKey` is a past daily; its
  * `seed`, `hero` and `twists` come from a challenge link. `month` is YYYY-MM. */
-export type Screen = { name: 'home'; message?: string } | { name: 'whatsnew' | 'gallery' } | { name: 'howto' | 'about'; from?: 'dungeon' } | { name: 'pick'; mode: Mode; dateKey?: string; seed?: string; hero?: HeroId; twists?: Twist[] } | { name: 'past'; month?: string } | { name: 'dungeon' | 'end' | 'tutorial' | 'ready' };
+export type Screen = { name: 'home'; message?: string } | { name: 'whatsnew' | 'gallery' | 'feats' } | { name: 'howto' | 'about'; from?: 'dungeon' } | { name: 'pick'; mode: Mode; dateKey?: string; seed?: string; hero?: HeroId; twists?: Twist[] } | { name: 'past'; month?: string } | { name: 'dungeon' | 'tutorial' | 'ready' } | { name: 'end'; feats?: FeatId[] };
 
 type Render = (root: HTMLElement) => void;
 const screens: Record<Screen['name'], Render> = {
-  home: home.render, howto: howto.render, about: about.render, gallery: gallery.render, whatsnew: whatsnew.render, pick: pick.render, past: past.render, dungeon: dungeon.render, end: end.render, tutorial: dungeon.render, ready: renderReady,
+  home: home.render, howto: howto.render, about: about.render, gallery: gallery.render, feats: feats.render, whatsnew: whatsnew.render, pick: pick.render, past: past.render, dungeon: dungeon.render, end: end.render, tutorial: dungeon.render, ready: renderReady,
 };
 
 let current: Screen = { name: 'home' };
@@ -59,8 +61,7 @@ export function setState(s: GameState | null): void {
   if (!s) { clearRun(); return; }
   saveRun(s);
   if (wasPlaying && s.status !== 'playing') {
-    recordResult(s);
-    go({ name: 'end' });
+    go({ name: 'end', feats: recordResult(s) });
   }
 }
 

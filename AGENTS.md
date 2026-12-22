@@ -15,6 +15,7 @@ The original build and every plan so far are done. Open only the row you need; p
 | Keyboard, controller | [spec](docs/FUTURE.md#11-keyboard-and-controller-play), [controls.ts](src/ui/controls.ts): it presses the buttons on the screen by their selectors, so a renamed class must change there too |
 | Themes, logo, icons | [brand kit](docs/brand/README.md), [themes.css](src/styles/themes.css), [mockups](docs/mockups/) |
 | Music, effects, sound settings | [sound and music](docs/superpowers/specs/2026-12-22-sound-and-music-design.md), [audio.ts](src/audio.ts), [settings.ts](src/ui/settings.ts) |
+| Feats | [spec](docs/FUTURE.md#9-feats), [feats.ts](src/rules/feats.ts) (ids are saved: never change or reuse one), [storage.ts](src/storage.ts) (`earnedFeats`) |
 | Saved runs and bests | [storage.ts](src/storage.ts) |
 | Offline and install | [sw.js](public/sw.js), [its cache version](scripts/stamp-sw.ts), [its test](tests/sw.test.ts) |
 | What's new page, releases, tags | [what's new](docs/superpowers/specs/2026-12-22-whats-new-design.md), [changelog.ts](src/changelog.ts) |
