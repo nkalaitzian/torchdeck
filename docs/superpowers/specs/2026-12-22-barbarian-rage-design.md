@@ -1,6 +1,6 @@
 # Barbarian's Rage - design
 
-Change to the Barbarian in the main design (`2026-12-21-torchdeck-design.md`, Heroes). Status: waiting for the owner's approval.
+Change to the Barbarian in the main design (`2026-12-21-torchdeck-design.md`, Heroes). Approved by the owner on 2026-12-22.
 
 ## Intent
 
