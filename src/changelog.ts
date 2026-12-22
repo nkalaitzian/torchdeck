@@ -4,6 +4,10 @@ export interface Release { version: string; date: string; title: string; items: 
 
 export const RELEASES: Release[] = [
   {
+    version: '1.24', date: '2026-12-23', title: 'Share where to play',
+    items: ["The image you share after a run now shows the game's address at the bottom."],
+  },
+  {
     version: '1.23', date: '2026-12-23', title: 'Endless waits for you',
     items: [
       'Endless now has its own save: play the daily or a Free Run and your Endless run stays where you left it.',
