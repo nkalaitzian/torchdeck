@@ -114,6 +114,7 @@ button:disabled { cursor: default; }
 @keyframes hurt { 0%, 100% { transform: none; } 20% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 80% { transform: translateX(-2px); } }
 @keyframes heal { 0%, 100% { filter: none; } 40% { filter: brightness(1.6); } }
 .meta { margin: -4px 0 0; font-size: 13px; text-align: center; opacity: 0.8; }
+.next { margin: -6px 0 0; font-size: 13px; text-align: center; color: var(--ranger); font-weight: 700; }
 
 .room { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-content: center; }
 .card {
@@ -201,6 +202,10 @@ button:disabled { cursor: default; }
 .hero-cleric { color: var(--cleric); }
 .hero-mage { color: var(--mage); }
 .hero-barbarian { color: var(--barbarian); }
+.hero-paladin { color: var(--paladin); }
+.hero-rogue { color: var(--rogue); }
+.hero-ranger { color: var(--ranger); }
+.hero-warlock { color: var(--warlock); }
 .good { color: var(--good); font-weight: 700; }
 .left { font-weight: 700; color: var(--left-start); color: color-mix(in srgb, var(--left-end) calc(var(--t, 0) * 100%), var(--left-start)); }
 
