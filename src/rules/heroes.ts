@@ -15,9 +15,22 @@ export interface Hero {
   fireballMax: number;
   weaponHitsEqual: boolean;
   secondPotionHalf: boolean;
+  /** Damage taken off the first monster fought in each room. */
+  firstFightReduction: number;
+  /** May flee with one card of the room already played. */
+  fleeAfterOne: boolean;
+  /** How many rooms in a row may be fled. */
+  maxFleeStreak: number;
+  /** The dungeon shows the deck's next card. */
+  seesNext: boolean;
+  /** Health back after each monster beaten, up to max. */
+  healPerKill: number;
 }
 
-const base = { startHealth: 20, canFlee: true, fireballs: 0, fireballMax: 0, weaponHitsEqual: false, secondPotionHalf: false };
+const base = {
+  startHealth: 20, canFlee: true, fireballs: 0, fireballMax: 0, weaponHitsEqual: false, secondPotionHalf: false,
+  firstFightReduction: 0, fleeAfterOne: false, maxFleeStreak: 1, seesNext: false, healPerKill: 0,
+};
 
 export const HEROES: Record<HeroId, Hero> = {
   knight: {
@@ -35,5 +48,21 @@ export const HEROES: Record<HeroId, Hero> = {
   barbarian: {
     ...base, id: 'barbarian', blurb: '26 health, can never flee', name: 'Barbarian', startHealth: 26, canFlee: false,
     ability: 'Unbowed: can never flee',
+  },
+  paladin: {
+    ...base, id: 'paladin', blurb: 'First fight each room −2', name: 'Paladin', firstFightReduction: 2,
+    ability: 'Aegis: the first monster fought in each room deals 2 less damage, whatever it is fought with',
+  },
+  rogue: {
+    ...base, id: 'rogue', blurb: 'Flee after a card, twice in a row', name: 'Rogue', fleeAfterOne: true, maxFleeStreak: 2,
+    ability: 'Slippery: may flee after playing one card of a room, and may flee two rooms in a row (not three)',
+  },
+  ranger: {
+    ...base, id: 'ranger', blurb: 'Sees the next card', name: 'Ranger', seesNext: true,
+    ability: 'Scout: always sees the next card of the deck',
+  },
+  warlock: {
+    ...base, id: 'warlock', blurb: '16 health; each kill heals 1', name: 'Warlock', startHealth: 16, healPerKill: 1,
+    ability: 'Drain: starts with 16 health; every monster beaten heals 1, up to 16',
   },
 };

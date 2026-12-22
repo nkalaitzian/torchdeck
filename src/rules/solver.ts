@@ -131,7 +131,7 @@ export function solve(start: GameState, budget: number): Move[] | null {
   const root: Node = {
     health: start.health, weapon: start.weapon?.card.value ?? 0, lastKill: start.weapon?.lastKill ?? 99,
     fireballs: start.fireballs, potionUsed: start.potionUsedInRoom, resolved: start.resolvedInRoom,
-    fledLast: start.fledLastRoom, finalRoom: start.finalRoom, room: start.room, deck: start.deck,
+    fledLast: start.fleeStreak > 0, finalRoom: start.finalRoom, room: start.room, deck: start.deck,
   };
   return search(root) ? path : null;
 }
