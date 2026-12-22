@@ -71,7 +71,8 @@ K:[78,'M0 0H18V41H26L54 0H78L44 50L78 100H54L26 59H18V100H0Z']};
 const GAP=16;let x=0;const parts=[];for(const ch of 'TORCHDECK'){const [w,d]=L[ch],x0=x;parts.push(fill=>`<path transform="translate(${x0} 0)" fill-rule="evenodd" d="${cut(fill,d,THIN.letter)}"/>`);x+=w+GAP;}
 const WW=x-GAP; // wordmark width at cap 100
 const word=(fill,s=1,tx=0,ty=0)=>`<g fill="${fill}" transform="translate(${tx} ${ty}) scale(${s})">${parts.map(p=>p(fill)).join('')}</g>`;
-const svg=(vb,body,bg)=>{vb=vb.split(" ").map(n=>Math.round(+n)).join(" ");return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"><title>Torchdeck</title>${bg?`<rect x="${vb.split(' ')[0]}" y="${vb.split(' ')[1]}" width="${vb.split(' ')[2]}" height="${vb.split(' ')[3]}" fill="${bg}"/>`:''}${body}</svg>`};
+// width and height matter: without them Firefox squeezes the logo when the share image draws it on a canvas
+const svg=(vb,body,bg)=>{vb=vb.split(" ").map(n=>Math.round(+n)).join(" ");return `<svg xmlns="http://www.w3.org/2000/svg" width="${vb.split(' ')[2]}" height="${vb.split(' ')[3]}" viewBox="${vb}"><title>Torchdeck</title>${bg?`<rect x="${vb.split(' ')[0]}" y="${vb.split(' ')[1]}" width="${vb.split(' ')[2]}" height="${vb.split(' ')[3]}" fill="${bg}"/>`:''}${body}</svg>`};
 const w=(f,s)=>fs.writeFileSync(path.join(OUT,f),s);
 // symbol variants
 w('symbol-char.svg',svg('0 0 256 256',sym(C.char)));
