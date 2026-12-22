@@ -1,6 +1,7 @@
 import { dailyHero, dailyNumber, localDateKey } from '../rules/daily';
 import type { RunResult } from '../rules/score';
 import { bestDaily, loadTheme, type ThemeId } from '../storage';
+import { twistText } from '../rules/twists';
 import { getState, go, setTheme } from './app';
 import { cardsLeft, good, heroName } from './accent';
 import { h } from './dom';
@@ -31,7 +32,7 @@ function continueCard(): HTMLElement | null {
   const where = s.mode === 'daily' && s.dateKey ? `Daily #${dailyNumber(s.dateKey)}` : 'Free';
   return h('button', { class: 'panel mode continue', onclick: () => go({ name: 'dungeon' }) },
     h('b', {}, h('span', { 'aria-hidden': 'true' }, '▶ '), 'Continue run'),
-    h('span', {}, `${where} · `, heroName(s.hero), ' · ', good(`${Math.max(0, s.health)} HP`), ' · ', cardsLeft(s.deck.length + s.room.length)),
+    h('span', {}, `${where} · `, heroName(s.hero), `${twistText(s.twists)} · `, good(`${Math.max(0, s.health)} HP`), ' · ', cardsLeft(s.deck.length + s.room.length)),
   );
 }
 

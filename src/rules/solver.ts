@@ -52,6 +52,7 @@ interface Node {
 
 /** One winning line, or null when none was found within `budget` search steps (or none exists). */
 export function solve(start: GameState, budget: number): Move[] | null {
+  if (start.twists.length > 0) throw new Error("The solver doesn't know twists");
   if (start.status !== 'playing') return null;
   const hero = HEROES[start.hero];
   const left = { steps: budget }; // shared by both searches

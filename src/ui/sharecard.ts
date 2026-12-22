@@ -4,6 +4,7 @@ import { HEROES } from '../rules/heroes';
 import { cardName } from '../rules/names';
 import { resultOf } from '../rules/score';
 import { formatCode } from '../rules/seed';
+import { twistText } from '../rules/twists';
 import { cardFace } from './cardface';
 import { bestText, themeLogo } from './home';
 
@@ -48,7 +49,7 @@ export async function runCard(s: GameState, rows: [string, string][]): Promise<B
   if (logo.naturalWidth) ctx.drawImage(logo, W / 2 - 155, 75, 310, 200);
   const mode = s.mode === 'daily' && s.dateKey ? `Daily #${dailyNumber(s.dateKey)}` : 'Free Run';
   const r = resultOf(s);
-  text(`${mode} · ${HEROES[s.hero].name}`, W / 2, 345, '700 38px', v(s.hero));
+  text(`${mode} · ${HEROES[s.hero].name}${twistText(s.twists)}`, W / 2, 345, '700 38px', v(s.hero));
   text(r.won ? 'Victory' : 'You fell', W / 2, 455, '700 104px');
   text(bestText(r), W / 2, 525, '700 48px', r.won ? v('good') : undefined);
 

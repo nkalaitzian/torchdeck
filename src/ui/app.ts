@@ -48,10 +48,10 @@ export function setState(s: GameState | null): void {
   }
 }
 
-/** Deals the current run again from the start: same mode, deck, hero and date. */
+/** Deals the current run again from the start: same mode, deck, hero, date and twists. */
 export function restartRun(): void {
   const s = state!;
-  setState(newGame({ mode: s.mode, code: s.code, hero: s.hero, dateKey: s.dateKey ?? undefined }));
+  setState(newGame({ mode: s.mode, code: s.code, hero: s.hero, dateKey: s.dateKey ?? undefined, twists: s.twists }));
   playEffect('deal');
   go({ name: 'dungeon' });
 }

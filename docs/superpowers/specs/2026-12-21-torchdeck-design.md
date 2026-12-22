@@ -91,6 +91,13 @@ The last four were added on 2026-12-22; see `2026-12-22-new-heroes-design.md`.
 
 Numbers are first guesses, tuned after play. Keep them in one constants file.
 
+### Twists (Free Run only)
+
+Optional rule changes, usable alone or together (added 2026-12-22; details in `2026-12-22-twists-design.md`):
+
+- **Darkness:** the last card dealt in each room is face down and unplayable until another card of the room is played. No Undo.
+- **The current:** flee any number of rooms in a row, for 2 health each; blocked at 2 health or less.
+
 ### Score
 
 - Victory: health left. Death: 0, plus "cards cleared: N/44" shown alongside.
@@ -111,13 +118,13 @@ Every run, daily or free, has a **seed**: a code that fully decides the deck ord
 ### Modes
 
 - **Daily Dungeon #N.** Date key = the player's local calendar date `YYYY-MM-DD`. N = days since launch date + 1. The date key gives the day's code (the deck) and the day's hero, so the hero rotates. Since 2026-12-22 the code comes from a pre-solved table so every daily is winnable; see `2026-12-22-winnable-dailies-design.md`. Unlimited replays; keep only the best score per date. Show "Your best today".
-- **Free Run.** A seed field, blank by default. Blank = a fresh random code; a typed seed = that deck. Any hero. This is also how a player replays any past daily with a hero of their choice: type the daily's code. Results here never count toward a daily's best. Keep the best score per seed and hero, and the best per hero overall.
+- **Free Run.** A seed field, blank by default. Blank = a fresh random code; a typed seed = that deck. Any hero. This is also how a player replays any past daily with a hero of their choice: type the daily's code. Results here never count toward a daily's best. Keep the best score per seed and hero, and the best per hero overall; runs with a twist keep their own.
 - **Past Dailies** (added 2026-12-22). A calendar to replay any earlier daily, from launch day to yesterday. It is a daily run with that date key, so the deck **and the hero stay locked** to what that day had; no free hero pick. (To play an old daily with another hero, use Free Run with its code.) A result played late counts toward that date's best the same as one played on the day *(builder's call)*.
 
 ## Screens
 
 1. **Home:** title, Daily card (number, today's hero, your best), Free Run card, Past Dailies card (greyed "Opens tomorrow" on launch day), How to play, theme switcher (3 dots).
-2. **Hero pick:** 8 hero tiles, each with its ability and an Easy, Medium or Hard label. Daily: only the day's hero is active, others greyed. Free: any, plus a seed field ("Seed (optional) - leave blank for random"); an invalid-looking entry is accepted and hashed, never rejected.
+2. **Hero pick:** 8 hero tiles, each with its ability and an Easy, Medium or Hard label. Daily: only the day's hero is active, others greyed. Free: any, plus two twist switches and a seed field ("Seed (optional)", blank for random); an invalid-looking entry is accepted and hashed, never rejected.
 3. **Dungeon:** seed code in the header (tap to copy), health bar with number, cards left, hero and ability charges, 2×2 room grid, equipped weapon with its limit, Undo button (shown only after the first card of a room), Flee button (greyed when not allowed; the reason floats above it for a moment after a flee and on every blocked tap). Cards keep their place in the grid: a played card leaves a gap, and new cards fill the gaps around the leftover. New cards drop in when a room is cleared and rush in from the side after a flee.
 4. **End:** victory or death, score, best, seed with Copy seed, Share, Play again (same seed), New run, Home.
 5. **How to play:** rules above in plain words, plus the credit line.
@@ -173,10 +180,7 @@ Approved colours, taken from `docs/mockups/themes.html` (that file is the source
 
 ## Ideas for later updates
 
-Twists considered and not picked for this version; each is one rule change:
-
-- **Darkness:** one card per room is dealt face down and flips only after another card in that room is resolved.
-- **The current:** flee any time, but each flee costs 2 health instead of the "not twice in a row" rule.
+None open. Darkness and The current shipped on 2026-12-22 as Free Run twists; see `2026-12-22-twists-design.md`.
 
 ## Source
 

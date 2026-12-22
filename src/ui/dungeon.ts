@@ -1,10 +1,11 @@
 import { playEffect, type EffectId } from '../audio';
 import type { Card } from '../rules/cards';
 import { dailyNumber } from '../rules/daily';
-import { canFlee, flee, options, resolve, type GameState, type How } from '../rules/game';
+import { canFlee, flee, isDark, options, resolve, type GameState, type How } from '../rules/game';
 import { HEROES } from '../rules/heroes';
 import { accessibleName, cardName } from '../rules/names';
 import { formatCode } from '../rules/seed';
+import { FLEE_COST } from '../rules/twists';
 import { cardsLeft, good, heroClass } from './accent';
 import { announce } from './announce';
 import { getState, go, restartRun, setState } from './app';
@@ -45,7 +46,9 @@ function describe(s: GameState, next: GameState, c: Card, how: How): string {
     : c.kind === 'potion' ? (healed > 0 ? `Healed ${healed}.` : `The ${cardName(c)} had no effect.`)
     : damage > 0 ? `Took ${damage} damage${drained}.` : `Beat the ${cardName(c)} with no damage${drained}.`;
   const room = next.status === 'playing' && next.resolvedInRoom === 0 ? ' New room.' : '';
-  return `${what} ${Math.max(0, next.health)} of ${next.maxHealth} health.${room}`;
+  const last = s.room.length - 1;
+  const flipped = isDark(s, last) ? ` The dark card is ${accessibleName(s.room[last])}.` : '';
+  return `${what} ${Math.max(0, next.health)} of ${next.maxHealth} health.${room}${flipped}`;
 }
 
 /** The sounds of a move: its own, then what it leads to. */
@@ -67,6 +70,13 @@ function weaponText(s: GameState): string {
   const { card, lastKill } = s.weapon;
   const limit = lastKill === null ? 'hits any' : HEROES[s.hero].weaponHitsEqual ? `hits ≤ ${lastKill}` : `hits < ${lastKill}`;
   return `⚔ ${cardName(card)} ${card.value} · ${limit}`;
+}
+
+/** Says why a tap did nothing: a sound, a spoken message and a floating one. */
+function blocked(root: HTMLElement, reason: string): void {
+  playEffect('blocked');
+  announce(reason);
+  fleeNotice(root, reason);
 }
 
 /** Floats the reason above the Flee button for a moment; a repeat tap starts it over. */
@@ -105,6 +115,13 @@ function cardButton(c: Card, i: number, s: GameState, rerender: () => void, kept
     'aria-expanded': c.kind === 'monster' ? String(chooserFor === i) : undefined,
     onclick: () => tapCard(s, i, rerender),
   }, ...cardFace(c));
+}
+
+function darkCard(root: HTMLElement): HTMLButtonElement {
+  return h('button', {
+    class: 'card dark', 'aria-label': 'Face-down card', 'aria-disabled': 'true',
+    onclick: () => blocked(root, 'Play another card first'),
+  }, h('span', { class: 'g', 'aria-hidden': 'true' }, '?'));
 }
 
 function act(s: GameState, i: number, how: How, rerender: () => void): void {
@@ -240,6 +257,7 @@ function draw(root: HTMLElement, s: GameState): void {
     hero.seesNext && s.deck[0] ? h('p', { class: 'next' }, `Next: ${cardName(s.deck[0])} ${s.deck[0].value}`) : null,
     h('div', { class: enter ? `room ${enter}` : 'room' }, ...[0, 1, 2, 3].map(slot => {
       const i = s.slots.indexOf(slot);
+      if (isDark(s, i)) return darkCard(root);
       // An empty place keeps its size, so the other cards don't move. After a deal, room[0] is the leftover.
       return s.room[i] ? cardButton(s.room[i], i, s, rerender, enter === 'dealt' && i === 0) : h('div', { class: 'gap' });
     })),
@@ -263,21 +281,19 @@ function draw(root: HTMLElement, s: GameState): void {
         'aria-describedby': fleeCheck.ok ? undefined : 'flee-reason',
         onclick: () => {
           if (!fleeCheck.ok) {
-            playEffect('blocked');
-            announce(fleeCheck.reason!);
-            fleeNotice(root, fleeCheck.reason!);
+            blocked(root, fleeCheck.reason!);
             return;
           }
-          chooserFor = null; pulse = null; focusTarget = { slot: 0 }; entrance = 'fled';
           const next = flee(s);
+          chooserFor = null; pulse = next.health < s.health ? 'hurt' : null; focusTarget = { slot: 0 }; entrance = 'fled';
           const { reason } = canFlee(next);
           setState(next);
           playEffect('flee');
-          announce(`Fled. New room.${reason ? ` ${reason}.` : ''}`);
+          announce(`Fled. New room.${next.health < s.health ? ` ${next.health} of ${next.maxHealth} health.` : ''}${reason ? ` ${reason}.` : ''}`);
           rerender();
           if (reason) fleeNotice(root, reason);
         },
-      }, 'Flee'),
+      }, s.twists.includes('current') ? `Flee −${FLEE_COST}` : 'Flee'),
     ),
     fleeCheck.ok ? null : h('p', { id: 'flee-reason', class: 'sr-only' }, fleeCheck.reason!),
     menuOpen ? menu(rerender) : null,

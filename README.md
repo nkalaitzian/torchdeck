@@ -15,6 +15,7 @@ A solo card dungeon crawler for the browser and phones. Each room deals four car
 - **Daily Dungeon:** the same deck and hero for everyone each day, checked by a solver so it can always be won.
 - **Past Dailies:** a calendar to replay any earlier day.
 - **Free Run:** any hero, with a random deck or a seed a friend sent you.
+- **Twists:** make a Free Run stranger with Darkness (one card per room is face down) or The current (flee room after room, for 2 health each).
 - **Forgiving runs:** undo the first card of a room, restart the run, or leave and continue later.
 - **End screen:** run stats, your best score, and a Share button that copies the run as an image.
 - **Three themes:** Parchment, Torchlit and Bold flat, each with its own music. Volumes and track are in Settings.
@@ -23,7 +24,7 @@ The full rules, including how to play with a real deck of cards, are in the game
 
 ## Heroes
 
-| Hero | Difficulty | Twist |
+| Hero | Difficulty | Ability |
 |------|------------|-------|
 | Knight | Easy | A weapon may also hit a monster equal to its last kill |
 | Cleric | Hard | The second potion in a room heals half its value |

@@ -2,6 +2,7 @@ import type { Card } from './cards';
 import { HEROES, type HeroId } from './heroes';
 import { cardName } from './names';
 import { shuffleDeck } from './seed';
+import { FLEE_COST, TWIST_ORDER, type Twist } from './twists';
 
 export type Mode = 'daily' | 'free';
 
@@ -35,6 +36,8 @@ export interface GameState {
   dateKey: string | null;
   code: string;
   hero: HeroId;
+  /** In TWIST_ORDER; always empty for a daily. */
+  twists: Twist[];
   health: number;
   maxHealth: number;
   deck: Card[];
@@ -68,7 +71,7 @@ function dealRoom(s: GameState): GameState {
   return { ...s, room, slots, deck, finalRoom: deck.length === 0, resolvedInRoom: 0, potionUsedInRoom: 0, foughtInRoom: false, undo: null };
 }
 
-export function newGame(opts: { mode: Mode; code: string; hero: HeroId; dateKey?: string }): GameState {
+export function newGame(opts: { mode: Mode; code: string; hero: HeroId; dateKey?: string; twists?: Twist[] }): GameState {
   const hero = HEROES[opts.hero];
   return dealRoom({
     v: 1,
@@ -76,6 +79,7 @@ export function newGame(opts: { mode: Mode; code: string; hero: HeroId; dateKey?
     dateKey: opts.dateKey ?? null,
     code: opts.code,
     hero: opts.hero,
+    twists: TWIST_ORDER.filter(t => opts.twists?.includes(t) && (t !== 'current' || hero.canFlee)),
     health: hero.startHealth,
     maxHealth: hero.startHealth,
     deck: shuffleDeck(opts.code),
@@ -96,12 +100,19 @@ export function newGame(opts: { mode: Mode; code: string; hero: HeroId; dateKey?
   });
 }
 
+/** Darkness: the room's last dealt card is face down until another card is played. A lone card never is. */
+export function isDark(s: GameState, i: number): boolean {
+  return s.twists.includes('darkness') && s.resolvedInRoom === 0 && s.room.length > 1 && i === s.room.length - 1;
+}
+
 export function canFlee(s: GameState): { ok: boolean; reason?: string } {
   const hero = HEROES[s.hero];
   if (!hero.canFlee) return { ok: false, reason: 'Barbarians never flee' };
   if (s.finalRoom) return { ok: false, reason: 'Last room' };
-  if (s.fleeStreak >= hero.maxFleeStreak) return { ok: false, reason: hero.maxFleeStreak > 1 ? 'You fled twice! Clear this room to flee again' : 'You fled! Clear this room to flee again' };
+  const current = s.twists.includes('current');
+  if (!current && s.fleeStreak >= hero.maxFleeStreak) return { ok: false, reason: hero.maxFleeStreak > 1 ? 'You fled twice! Clear this room to flee again' : 'You fled! Clear this room to flee again' };
   if (s.resolvedInRoom > (hero.fleeAfterOne ? 1 : 0)) return { ok: false, reason: 'Room already started' };
+  if (current && s.health <= FLEE_COST) return { ok: false, reason: `Fleeing costs ${FLEE_COST} health` };
   return { ok: true };
 }
 
@@ -109,8 +120,9 @@ export function canFlee(s: GameState): { ok: boolean; reason?: string } {
 export function flee(s: GameState): GameState {
   const check = canFlee(s);
   if (!check.ok) throw new Error(`Cannot flee: ${check.reason}`);
-  const stats = { ...s.stats, fled: s.stats.fled + 1 };
-  return dealRoom({ ...s, deck: [...s.deck, ...s.room], room: [], slots: [], fleeStreak: s.fleeStreak + 1, stats });
+  const cost = s.twists.includes('current') ? FLEE_COST : 0;
+  const stats = { ...s.stats, fled: s.stats.fled + 1, damageTaken: s.stats.damageTaken + cost };
+  return dealRoom({ ...s, health: s.health - cost, deck: [...s.deck, ...s.room], room: [], slots: [], fleeStreak: s.fleeStreak + 1, stats });
 }
 
 export type How = 'use' | 'bare' | 'weapon' | 'fireball';
@@ -118,7 +130,7 @@ export type How = 'use' | 'bare' | 'weapon' | 'fireball';
 /** What a monster at room[i] can be fought with. */
 export function options(s: GameState, i: number): { bare: boolean; weapon: boolean; weaponReason?: string; fireball: boolean } {
   const card = s.room[i];
-  if (!card || card.kind !== 'monster') return { bare: false, weapon: false, fireball: false };
+  if (!card || card.kind !== 'monster' || isDark(s, i)) return { bare: false, weapon: false, fireball: false };
   const hero = HEROES[s.hero];
   const fireball = s.fireballs > 0 && card.value <= hero.fireballMax;
   if (!s.weapon) return { bare: true, weapon: false, weaponReason: 'No weapon', fireball };
@@ -136,6 +148,7 @@ export function resolve(s: GameState, i: number, how: How): GameState {
   if (s.status !== 'playing') throw new Error('Game is over');
   const card = s.room[i];
   if (!card) throw new Error(`No card at ${i}`);
+  if (isDark(s, i)) throw new Error(`Card ${i} is face down`);
 
   let { health, weapon, fireballs, potionUsedInRoom, foughtInRoom } = s;
   const hero = HEROES[s.hero];
@@ -192,7 +205,8 @@ export function resolve(s: GameState, i: number, how: How): GameState {
     slots: s.slots.filter((_, k) => k !== i),
     cleared: s.cleared + 1,
     resolvedInRoom: s.resolvedInRoom + 1,
-    undo: s.resolvedInRoom === 0 ? s : null,
+    // No undo in Darkness: it would be a free look at the dark card.
+    undo: s.resolvedInRoom === 0 && !s.twists.includes('darkness') ? s : null,
   };
   if (health <= 0) return { ...next, status: 'dead', undo: null, killedBy: { card, damage: s.health - health } };
   const roomDone = s.finalRoom ? next.room.length === 0 : next.resolvedInRoom === 3;
