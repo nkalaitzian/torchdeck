@@ -11,7 +11,7 @@ A solo card dungeon crawler for the browser and phones, built as a fun weekend p
 
 ## Status
 
-Playable, installable, works offline, live on GitHub Pages. Everything planned has shipped (2026-12-22): the 11-task build, end-screen stats, the pause menu and About page, winnable dailies, and four more heroes. Shipped without a plan: the share image, Undo, Restart run and tap-to-copy seed. No plan is under way.
+Playable, installable, works offline, live on GitHub Pages. Everything planned has shipped (2026-12-22): the 11-task build, end-screen stats, the pause menu and About page, winnable dailies, and four more heroes. Shipped without a plan: the share image, Undo, Restart run, tap-to-copy seed and the Past Dailies calendar. No plan is under way.
 
 The owner chose **native execution** for plans: one AI implements every task in its own session with the `superpowers:executing-plans` skill (test-first per task), then one fresh reviewer checks the whole change at the end.
 
@@ -33,12 +33,12 @@ The owner chose **native execution** for plans: one AI implements every task in 
 
 - **Seeds are permanent and dailies are proven winnable.** The rule is in [AGENTS.md](../AGENTS.md), the reasons in the [winnable-dailies design](superpowers/specs/2026-12-22-winnable-dailies-design.md). Snapshot tests pin the seed contract; the winning lines are in `tests/fixtures/daily-solutions.json`, replayed by `npm test`.
 - **Free Run with a daily's code never counts toward that daily's best.**
+- **A past daily played late counts the same as one played on the day.** Bests don't record when they were set, so "won on the day" or streaks would need a new saved field and can't be filled in for older days.
 - **Offline cache:** the build names it after a hash of the shipped files (`scripts/stamp-sw.ts`), so never bump `CACHE` by hand. Opening the page waits 3 seconds for the network, then uses the saved copy. Only the install step saves the page, always with its own JS and CSS.
 - **`LAUNCH_DATE`** in `src/rules/daily.ts` is `2026-12-22` (owner's choice): Daily #1 is 22 December 2026.
 
 ## Later features (not in this version)
 
-- **Past Dailies calendar:** replay any earlier daily with that day's hero locked; each day shows its code. Bests are already stored by date for it.
 - Unused twist ideas: *Darkness* (one card per room face down) and *The current* (fleeing costs 2 health).
 
 ## Open items

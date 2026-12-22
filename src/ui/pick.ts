@@ -1,15 +1,18 @@
-import { dailyCode, dailyHero, dailyNumber, localDateKey } from '../rules/daily';
+import { dailyCode, dailyHero, dailyNumber, dateLabel, localDateKey } from '../rules/daily';
 import { newGame } from '../rules/game';
 import { HEROES, HERO_ORDER, type HeroId } from '../rules/heroes';
-import { parseSeedInput, randomCode } from '../rules/seed';
+import { formatCode, parseSeedInput, randomCode } from '../rules/seed';
+import { bestDaily } from '../storage';
 import { currentScreen, getState, go, setState } from './app';
 import { heroClass } from './accent';
 import { h } from './dom';
+import { resultText } from './home';
 
 export function render(root: HTMLElement): void {
   const screen = currentScreen();
   const daily = screen.name === 'pick' && screen.mode === 'daily';
-  const key = localDateKey(new Date());
+  const past = screen.name === 'pick' ? screen.dateKey : undefined;
+  const key = past ?? localDateKey(new Date());
   let chosen: HeroId = daily ? dailyHero(key) : 'knight';
 
   const tiles = HERO_ORDER.map(id => {
@@ -43,13 +46,15 @@ export function render(root: HTMLElement): void {
   root.append(h('main', { class: 'screen pick' },
     h('header', { class: 'pick-head' },
       h('h1', {}, daily ? `Daily #${dailyNumber(key)}` : 'Free Run'),
-      h('p', { class: 'sub' }, daily ? `Everyone plays this deck as the ${HEROES[chosen].name} today` : 'Pick your hero'),
+      h('p', { class: 'sub' }, past ? `${dateLabel(past)} · everyone plays the ${HEROES[chosen].name}`
+        : daily ? `Everyone plays this deck as the ${HEROES[chosen].name} today` : 'Pick your hero'),
+      !!past && h('p', { class: 'sub' }, 'Seed ', h('b', { class: 'code' }, formatCode(dailyCode(past))), ' · Your best: ', resultText(bestDaily(past))),
     ),
     h('div', { class: 'hero-grid' }, ...tiles),
     h('div', { class: 'spacer' }),
     seed && h('label', { for: 'seed', class: 'seed-label' }, 'Seed (optional)'),
     seed,
     h('button', { class: 'btn primary', onclick: enter }, 'Enter the dungeon'),
-    h('button', { class: 'link back', onclick: () => go({ name: 'home' }) }, 'Back'),
+    h('button', { class: 'link back', onclick: () => go(past ? { name: 'past', month: past.slice(0, 7) } : { name: 'home' }) }, 'Back'),
   ));
 }

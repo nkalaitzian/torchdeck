@@ -7,14 +7,15 @@ import * as dungeon from './dungeon';
 import * as end from './end';
 import * as howto from './howto';
 import { installInputLock, lockInput } from './inputlock';
+import * as past from './past';
 import * as pick from './pick';
 
-/** `from: 'dungeon'` sends Back to the paused run instead of Home. */
-export type Screen = { name: 'home' } | { name: 'howto' | 'about'; from?: 'dungeon' } | { name: 'pick'; mode: Mode } | { name: 'dungeon' } | { name: 'end' };
+/** `from: 'dungeon'` sends Back to the paused run instead of Home. A pick's `dateKey` is a past daily; `month` is YYYY-MM. */
+export type Screen = { name: 'home' } | { name: 'howto' | 'about'; from?: 'dungeon' } | { name: 'pick'; mode: Mode; dateKey?: string } | { name: 'past'; month?: string } | { name: 'dungeon' } | { name: 'end' };
 
 type Render = (root: HTMLElement) => void;
 const screens: Record<Screen['name'], Render> = {
-  home: home.render, howto: howto.render, about: about.render, pick: pick.render, dungeon: dungeon.render, end: end.render,
+  home: home.render, howto: howto.render, about: about.render, pick: pick.render, past: past.render, dungeon: dungeon.render, end: end.render,
 };
 
 let current: Screen = { name: 'home' };

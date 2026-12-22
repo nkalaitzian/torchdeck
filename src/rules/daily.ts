@@ -18,6 +18,14 @@ function utcDay(dateKey: string): number {
   return Date.UTC(y, m - 1, d) / 86_400_000; // UTC, so DST cannot shift it
 }
 
+/** "Thu, 24 December 2026" for a date key, "December 2026" for a month (YYYY-MM). */
+export function dateLabel(key: string): string {
+  const day = key.length > 7;
+  return new Date(day ? key : `${key}-01`).toLocaleDateString('en-GB', {
+    ...(day && { weekday: 'short', day: 'numeric' }), month: 'long', year: 'numeric', timeZone: 'UTC',
+  });
+}
+
 /** Days since LAUNCH_DATE + 1. */
 export function dailyNumber(dateKey: string): number {
   return utcDay(dateKey) - utcDay(LAUNCH_DATE) + 1;

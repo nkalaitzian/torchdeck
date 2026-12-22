@@ -18,7 +18,7 @@ The core loop is borrowed from a published tabletop solitaire (rooms of four car
 
 ## Non-goals (this version)
 
-- Past Dailies calendar. Planned next; the design below must not block it.
+- ~~Past Dailies calendar~~: shipped 2026-12-22, see Modes and Screens.
 - Paywalls or paid features: every feature is free (owner's decision, 2026-12-22). Ko-fi tips are optional.
 - Accounts, servers, online leaderboards, multiplayer.
 - Card illustrations. Cards are CSS + suit glyphs + a name.
@@ -113,15 +113,16 @@ Every run, daily or free, has a **seed**: a code that fully decides the deck ord
 
 - **Daily Dungeon #N.** Date key = the player's local calendar date `YYYY-MM-DD`. N = days since launch date + 1. The date key gives the day's code (the deck) and the day's hero, so the hero rotates. Since 2026-12-22 the code comes from a pre-solved table so every daily is winnable; see `2026-12-22-winnable-dailies-design.md`. Unlimited replays; keep only the best score per date. Show "Your best today".
 - **Free Run.** A seed field, blank by default. Blank = a fresh random code; a typed seed = that deck. Any hero. This is also how a player replays any past daily with a hero of their choice: type the daily's code. Results here never count toward a daily's best. Keep the best score per seed and hero, and the best per hero overall.
-- **Past Dailies (later).** A calendar to replay any earlier daily. Will reuse the daily seed function with that date key, so the deck **and the hero stay locked** to what that day had; no free hero pick. (To play an old daily with another hero, use Free Run with its code.) Each calendar day shows its code. Store bests keyed by date key now, so the calendar can read them.
+- **Past Dailies** (added 2026-12-22). A calendar to replay any earlier daily, from launch day to yesterday. It is a daily run with that date key, so the deck **and the hero stay locked** to what that day had; no free hero pick. (To play an old daily with another hero, use Free Run with its code.) A result played late counts toward that date's best the same as one played on the day *(builder's call)*.
 
 ## Screens
 
-1. **Home:** title, Daily card (number, today's hero, your best), Free Run card, greyed "Past Dailies - coming later", How to play, theme switcher (3 dots).
+1. **Home:** title, Daily card (number, today's hero, your best), Free Run card, Past Dailies card (greyed "Opens tomorrow" on launch day), How to play, theme switcher (3 dots).
 2. **Hero pick:** 8 hero tiles, each with its ability and an Easy, Medium or Hard label. Daily: only the day's hero is active, others greyed. Free: any, plus a seed field ("Seed (optional) - leave blank for random"); an invalid-looking entry is accepted and hashed, never rejected.
 3. **Dungeon:** seed code in the header (tap to copy), health bar with number, cards left, hero and ability charges, 2×2 room grid, equipped weapon with its limit, Undo button (shown only after the first card of a room), Flee button (greyed when not allowed; the reason floats above it for a moment after a flee and on every blocked tap). Cards keep their place in the grid: a played card leaves a gap, and new cards fill the gaps around the leftover. New cards drop in when a room is cleared and rush in from the side after a flee.
 4. **End:** victory or death, score, best, seed with Copy seed, Share, Play again (same seed), New run, Home.
 5. **How to play:** rules above in plain words, plus the credit line.
+6. **Past Dailies:** one month at a time, weeks starting on Monday, with previous and next buttons that stop at the launch month and yesterday's month. A played day shows its best: health left after a win, cards cleared (`31/44`) after a fall. Days that can't be replayed are greyed. Tapping a day opens the hero pick with that day's number, date, code, best and locked hero (an 8-character code doesn't fit a 45 px calendar cell). Back, and New run on the end screen, return to that day's month.
 
 Approved mockups (source HTML next to each image in `docs/mockups/`):
 

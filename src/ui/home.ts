@@ -37,6 +37,7 @@ function continueCard(): HTMLElement | null {
 export function render(root: HTMLElement): void {
   const key = localDateKey(new Date());
   const theme = loadTheme();
+  const hasPast = dailyNumber(key) > 1;
 
   root.append(h('main', { class: 'screen home' },
     h('header', { class: 'title' },
@@ -53,9 +54,9 @@ export function render(root: HTMLElement): void {
       h('b', {}, h('span', { 'aria-hidden': 'true' }, '🎲 '), 'Free Run'),
       h('span', {}, 'Any hero · random deck or type a seed'),
     ),
-    h('button', { class: 'panel mode', disabled: true },
+    h('button', { class: 'panel mode', disabled: !hasPast, onclick: () => go({ name: 'past' }) },
       h('b', {}, h('span', { 'aria-hidden': 'true' }, '📅 '), 'Past Dailies'),
-      h('span', {}, 'Coming later: replay any earlier day'),
+      h('span', {}, hasPast ? 'Replay any earlier day' : 'Opens tomorrow: replay any earlier day'),
     ),
     h('div', { class: 'spacer' }),
     h('footer', { class: 'home-foot' },
