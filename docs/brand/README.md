@@ -69,7 +69,7 @@ Contrast: Ember on Char 10.3:1, Cream on Char 14.5:1, Char on the Parchment them
 - **Squint and one-colour:** the card silhouette and flame survive blur, greyscale, black-only and white-only.
 - **Shelf test** against flame and gaming marks (Firebase, Inferno, Prometheus, SparkPost, Lit, Steam): no look-alike; it is the only upright card shape among round flame marks. Sheets are kept locally in `tests/` (git-ignored: they embed third-party logos).
 - **Rotated 180°:** the upside-down flame reads a little like a map pin. Harmless for a mark that is never shown rotated.
-- **Not done:** the optical thinning of the light-on-dark version (light shapes on dark look slightly heavier). Minor at the sizes the game uses.
+- **Light on dark** (2026-12-22): light shapes on dark look heavier, so `gen-logo.js` thins every `-ember`, `-cream`, `-white` and `-dark` file and both app icons by about 4 % of stroke weight. The `-char` files are the untouched originals. The small-size cut and favicons are not thinned: under 48 px the difference is a few hundredths of a pixel. So don't recolour a `-char` file for a dark background: use the file made for it.
 
 ## Open items
 
