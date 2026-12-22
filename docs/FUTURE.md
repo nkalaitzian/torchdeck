@@ -14,6 +14,8 @@ In suggested build order. Each feature keeps its number, so references stay vali
 - [x] [3. Challenge link](#3-challenge-link) (shipped 2026-12-22, v1.12)
 - [x] [8. Deck view](#8-deck-view) (shipped 2026-12-22, v1.13)
 - [x] [4. Guided first room](#4-guided-first-room) (shipped 2026-12-22, v1.14; tutorial and highlights v1.15)
+- [x] [12. Bold flat colours](#12-bold-flat-colours) (shipped 2026-12-22)
+- [ ] [13. Card gallery](#13-card-gallery)
 - [ ] [11. Keyboard play](#11-keyboard-play)
 - [ ] [9. Feats](#9-feats)
 - [ ] [5. Could I have won?](#5-could-i-have-won)
@@ -421,3 +423,40 @@ First set, all visible from the start:
 
 - [ ] A whole run can be played with these keys alone.
 - [ ] Tests cover: blocked moves, empty places, open sheets, held keys, the off switch.
+
+---
+
+## 12. Bold flat colours
+
+**Shipped 2026-12-22.** This section is its spec.
+
+**Why:** Bold flat had red monsters, while red marks good cards in the other two themes (potions in both, weapons too in Parchment).
+
+**Behaviour:** monsters are slate (`#56607f`), potions red (`#d63d50`), weapons stay gold. White text on both new colours has a contrast of at least 4.5:1. Nothing else in the theme changes.
+
+---
+
+## 13. Card gallery
+
+**Why:** players can look at every card, and what it does, without starting a run.
+
+**What the player sees** *(owner's request, 2026-12-22)*: the deck view opens from the main menu (Home) too. It shows all the cards, and selecting one shows a brief description of it.
+
+**Before building:** show the owner mockups first and get one approved.
+
+**Behaviour** *(proposal)*
+
+- All 44 cards, sorted by suit and value as in the [deck view](#8-deck-view), none greyed: no run is involved.
+- The description gives the card's name, type and value, and what it does in one or two lines, e.g. "Goblin, monster 9. Hits you for 9, less your weapon's value."
+- The deck view inside a run stays as it is.
+
+**Data and constraints**
+
+- Nothing to save, and no rule changes.
+- Here the cards are buttons, so they need at least 44 px to tap; the deck view's are 30 px wide on a 360 px screen. The layout has to solve this.
+- The selected card is marked by more than colour, and its description is read out by screen readers.
+
+**Open decisions**
+
+- Where it goes on Home, which is already full at 360x740 for a new player.
+- Whether descriptions are only rules, or also a line of flavour text for each card.

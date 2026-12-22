@@ -141,11 +141,11 @@ Logo: the *Flame card* (a playing card with a flame cut out of it). All logo fil
 
 ## Themes
 
-Parchment (light, serif, playing-card look), Torchlit (dark, warm glow, **default**), Bold flat (colour by card type: red monster, blue potion, gold weapon). Implemented as CSS custom properties under a `data-theme` attribute; the choice persists.
+Parchment (light, serif, playing-card look), Torchlit (dark, warm glow, **default**), Bold flat (colour by card type: slate monster, red potion, gold weapon; until 2026-12-22 monsters were red and potions blue, as the picture below still shows). Implemented as CSS custom properties under a `data-theme` attribute; the choice persists.
 
 ![The dungeon screen in all three themes](../../mockups/themes.png)
 
-Approved colours, taken from `docs/mockups/themes.html` (that file is the source of truth for borders, shadows and fonts):
+Approved colours, taken from `docs/mockups/themes.html` (that file is the source of truth for borders, shadows and fonts; Bold flat's monster and potion colours changed on 2026-12-22 so that red means something good in every theme):
 
 | Token | Parchment | Torchlit | Bold flat |
 |-------|-----------|----------|-----------|
@@ -153,8 +153,8 @@ Approved colours, taken from `docs/mockups/themes.html` (that file is the source
 | Text | `#3b2a17` | `#f3dcb0` | `#ffffff` |
 | Font | Georgia, serif | system-ui | system-ui |
 | Card face | `#fbf5e6`, 2px `#7a5a32` border, hard offset shadow | `#2b2119` to `#1a130e`, 1px `#8a6a3c` border, warm glow | fill by type, no border |
-| Monster | `#2b2b2b` glyph | `#d8d0c4` glyph | `#e04f5f` card |
-| Potion | `#a2342b` glyph | `#ff6b6b` glyph | `#3b82f6` card |
+| Monster | `#2b2b2b` glyph | `#d8d0c4` glyph | `#56607f` card |
+| Potion | `#a2342b` glyph | `#ff6b6b` glyph | `#d63d50` card |
 | Weapon | `#a2342b` glyph | `#f5b041` glyph | `#f2b33d` card, dark text |
 | Health bar | `#a2342b` on `#cdb88f` | `#c0392b` to `#f39c12` on `#2a1c12` | `#34d399` on `#39405a` |
 | Buttons | `#7a5a32` fill, light text | `#8a6a3c` fill, dark text (primary: `#f5b041`) | white pill, dark text |
