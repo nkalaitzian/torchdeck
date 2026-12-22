@@ -1,6 +1,7 @@
 import { newGame, type GameState, type Mode } from '../rules/game';
 import { clearRun, loadRun, loadTheme, recordResult, saveRun, saveTheme, type ThemeId } from '../storage';
 import * as about from './about';
+import { announce } from './announce';
 import * as home from './home';
 import * as dungeon from './dungeon';
 import * as end from './end';
@@ -63,6 +64,7 @@ export function setTheme(t: ThemeId): void {
 export function start(): void {
   applyTheme(loadTheme());
   installInputLock();
+  announce(''); // the live region must exist before its first message, or that one may go unspoken
   const saved = loadRun();
   try {
     if (saved?.status === 'playing') {

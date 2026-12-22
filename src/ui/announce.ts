@@ -9,5 +9,6 @@ export function announce(text: string): void {
     el.setAttribute('aria-live', 'polite');
     document.body.append(el);
   }
-  el.textContent = text;
+  // Screen readers skip a message that hasn't changed: a repeat gets an invisible, unspoken space.
+  el.textContent = text && el.textContent === text ? `${text}\u00A0` : text;
 }

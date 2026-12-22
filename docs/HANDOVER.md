@@ -45,9 +45,6 @@ The owner chose **native execution** for plans: one AI implements every task in 
 
 ### Deferred fixes (from the final reviews; checked against the code 2026-12-22)
 
-Players could notice:
-- Copying the seed twice in the dungeon may not be announced again to screen readers (`src/ui/announce.ts` sets the same text).
-
 Code upkeep:
 - Hero blurbs and abilities repeat numbers from the fields beside them and can drift when tuned (`src/rules/heroes.ts`).
 - Old saved runs keep a stale `fledLastRoom` key (`src/storage.ts`).
