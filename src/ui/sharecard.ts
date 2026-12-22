@@ -87,7 +87,11 @@ export async function runCard(s: GameState, rows: [string, string][]): Promise<B
   // Not the theme font: Georgia's old-style 0 looks like an o in seed codes.
   ctx.font = '700 44px system-ui, sans-serif';
   ctx.fillStyle = v('text');
-  ctx.fillText(`Seed ${formatCode(s.code)}`, W / 2, 1310);
+  ctx.fillText(`Seed ${formatCode(s.code)}`, W / 2, 1290);
+  // Where to play: this page's address, as short as it reads.
+  ctx.font = '32px system-ui, sans-serif';
+  ctx.fillStyle = v('accent');
+  ctx.fillText((location.host + import.meta.env.BASE_URL).replace(/\/$/, ''), W / 2, 1342, INNER);
 
   return new Promise((resolve, reject) =>
     canvas.toBlob(b => b ? resolve(b) : reject(new Error('no image')), 'image/png'));
