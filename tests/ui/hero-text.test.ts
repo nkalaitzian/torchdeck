@@ -8,7 +8,7 @@ const word = (n: number) => ['zero', 'one', 'two', 'three'][n];
 test('hero tiles state the numbers the rules use', () => {
   expect(mage.blurb).toBe(`Fireball ×${mage.fireballs}: destroy a monster ≤ ${mage.fireballMax}`);
   expect(barbarian.blurb).toBe(`${barbarian.startHealth} health, can't flee; Rage: ${barbarian.fireballs} free kill`);
-  expect(barbarian.fireballMax).toBe(14);
+  expect(barbarian.fireballMax).toBe(Infinity); // any monster, however grown
   expect(paladin.blurb).toBe(`First fight each room −${paladin.firstFightReduction}`);
   expect(warlock.blurb).toBe(`${warlock.startHealth} health; first kill each room heals ${warlock.firstKillHeal}`);
 });

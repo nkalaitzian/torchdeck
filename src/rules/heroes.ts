@@ -14,6 +14,8 @@ export interface Hero {
   canFlee: boolean;
   fireballs: number;
   fireballMax: number;
+  /** Charges at the start of an Endless run and after each of its shuffles. */
+  endlessFireballs: number;
   /** What this hero's Fireballs are called. */
   charge: 'Fireball' | 'Rage';
   weaponHitsEqual: boolean;
@@ -31,7 +33,7 @@ export interface Hero {
 }
 
 const base = {
-  startHealth: 20, canFlee: true, fireballs: 0, fireballMax: 0, charge: 'Fireball' as const, weaponHitsEqual: false, secondPotionHalf: false,
+  startHealth: 20, canFlee: true, fireballs: 0, fireballMax: 0, endlessFireballs: 0, charge: 'Fireball' as const, weaponHitsEqual: false, secondPotionHalf: false,
   firstFightReduction: 0, fleeAfterOne: false, maxFleeStreak: 1, seesNext: false, firstKillHeal: 0,
 };
 
@@ -43,11 +45,11 @@ export const HEROES: Record<HeroId, Hero> = {
     ...base, id: 'cleric', difficulty: 'Hard', blurb: '2nd potion in a room heals half', name: 'Cleric', secondPotionHalf: true,
   },
   mage: {
-    ...base, id: 'mage', difficulty: 'Medium', blurb: 'Fireball ×2: destroy a monster ≤ 7', name: 'Mage', fireballs: 2, fireballMax: 7,
+    ...base, id: 'mage', difficulty: 'Medium', blurb: 'Fireball ×2: destroy a monster ≤ 7', name: 'Mage', fireballs: 2, fireballMax: 7, endlessFireballs: 2,
   },
   barbarian: {
     ...base, id: 'barbarian', difficulty: 'Easy', blurb: "26 health, can't flee; Rage: 1 free kill", name: 'Barbarian', startHealth: 26, canFlee: false,
-    fireballs: 1, fireballMax: 14, charge: 'Rage',
+    fireballs: 1, fireballMax: Infinity, endlessFireballs: 4, charge: 'Rage',
   },
   paladin: {
     ...base, id: 'paladin', difficulty: 'Medium', blurb: 'First fight each room −1', name: 'Paladin', firstFightReduction: 1,
