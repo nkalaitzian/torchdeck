@@ -116,6 +116,7 @@ button:disabled { cursor: default; }
 }
 #seed::placeholder { color: var(--text); opacity: 0.5; letter-spacing: 0.02em; }
 .back { align-self: center; }
+.pick .spacer { margin-bottom: -12px; } /* an empty spacer costs no gap, so a lost day with its extra button still fits */
 
 /* Past Dailies: seven 44px columns only just fit at 360px, so the grid has no padding */
 .month-nav { display: flex; justify-content: space-between; align-items: center; }
@@ -198,6 +199,7 @@ button:disabled { cursor: default; }
 
 /* Winning run: room for two lines of text, so the buttons never move between steps */
 .move { display: grid; place-content: center; margin: 0; min-height: 2.7em; line-height: 1.35; text-align: center; font-weight: 700; }
+.watch .btn:disabled { opacity: 0.45; }
 .watch .wpn { flex: none; min-height: 40px; }
 .watch .card, .watch .gap { max-height: min(32dvh, (100dvh - 374px) / 2); } /* leaves room for the text and buttons */
 

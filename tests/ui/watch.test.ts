@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { dailyNumber, localDateKey } from '../../src/rules/daily';
+import { dailyCode, dailyHero, dailyNumber, localDateKey } from '../../src/rules/daily';
 import solutions from '../../src/rules/daily-solutions.json';
 import { newGame } from '../../src/rules/game';
 import { winningRun } from '../../src/rules/winning';
@@ -130,4 +130,55 @@ test('a held Enter does not run on, and Escape closes', async () => {
   expect(key('Enter', true).defaultPrevented).toBe(true);
   key('Escape');
   expect(currentScreen().name).toBe('past');
+});
+
+const SHOW = 'Show a winning run';
+/** Plays a daily to its end; the end screen opens by itself. */
+function finish(dateKey: string, status: 'dead' | 'won', code = dailyCode(dateKey)): void {
+  setState(newGame({ mode: 'daily', code, hero: dailyHero(dateKey), dateKey }));
+  setState({ ...getState()!, status, health: status === 'won' ? 5 : 0, cleared: status === 'won' ? 44 : 12 });
+}
+const dayPage = (dateKey: string) => go({ name: 'pick', mode: 'daily', dateKey });
+
+test('a lost past daily offers it, asks first, and Close returns to the end screen', async () => {
+  finish(DAY, 'dead');
+  press(SHOW);
+  expect(root().textContent).toContain('This shows how to beat this deck. Continue?');
+  expect(fetch).not.toHaveBeenCalled();
+  press('Show it');
+  await settle();
+  expect(root().textContent).toContain('Move 1 of');
+  press('Close');
+  expect(currentScreen().name).toBe('end');
+  expect(root().textContent).toContain('You fell');
+});
+test("not after a win, for today's daily, a Free Run or a replaced deck", () => {
+  finish(DAY, 'won');
+  expect(button(SHOW)).toBeUndefined();
+  finish(TODAY, 'dead');
+  expect(button(SHOW)).toBeUndefined();
+  finish(DAY, 'dead', '7K3Q92XM');
+  expect(button(SHOW)).toBeUndefined();
+  setState(newGame({ mode: 'free', code: dailyCode(DAY), hero: dailyHero(DAY) }));
+  setState({ ...getState()!, status: 'dead', health: 0 });
+  expect(button(SHOW)).toBeUndefined();
+});
+test("today's daily lost after midnight offers it", () => {
+  setState(newGame({ mode: 'daily', code: dailyCode(TODAY), hero: dailyHero(TODAY), dateKey: TODAY, onTime: true }));
+  at(addDays(TODAY, 1), 0);
+  setState({ ...getState()!, status: 'dead', health: 0 });
+  expect(button(SHOW)).toBeTruthy();
+});
+test("a day's page offers it only when finished and never won", () => {
+  dayPage(DAY);
+  expect(button(SHOW)).toBeUndefined();
+  finish(DAY, 'dead');
+  dayPage(DAY);
+  expect(button(SHOW)).toBeTruthy();
+  finish(DAY, 'won');
+  dayPage(DAY);
+  expect(button(SHOW)).toBeUndefined();
+  finish(TODAY, 'dead');
+  go({ name: 'pick', mode: 'daily' });
+  expect(button(SHOW)).toBeUndefined();
 });

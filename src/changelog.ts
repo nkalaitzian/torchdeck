@@ -4,6 +4,13 @@ export interface Release { version: string; date: string; title: string; items: 
 
 export const RELEASES: Release[] = [
   {
+    version: '1.20', date: '2026-12-22', title: 'Could I have won?',
+    items: [
+      'Lost a past daily? Tap Show a winning run to see one way to beat it, move by move.',
+      "It is also on that day's page in Past Dailies, once you have finished the day without winning.",
+    ],
+  },
+  {
     version: '1.19', date: '2026-12-22', title: 'Feats',
     items: [
       'Eight goals beyond the score, from winning without fleeing to beating an Ace with a weapon. Find them under Feats on Home.',

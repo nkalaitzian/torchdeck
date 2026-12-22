@@ -1,4 +1,4 @@
-import { dailyNumber, localDateKey } from '../rules/daily';
+import { dailyCode, dailyNumber, localDateKey } from '../rules/daily';
 import { FEATS } from '../rules/feats';
 import type { GameState } from '../rules/game';
 import { challengeHash } from '../rules/link';
@@ -16,6 +16,7 @@ import { h } from './dom';
 import { heroName } from './accent';
 import { resultText, streakText } from './home';
 import { runCard } from './sharecard';
+import { watchButton } from './watch';
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const join = (parts: (string | false)[]) => parts.filter(Boolean).join(' · ');
@@ -56,6 +57,8 @@ export function render(root: HTMLElement): void {
   const daily = s.mode === 'daily' && s.dateKey !== null;
   const past = daily && s.dateKey !== localDateKey(new Date());
   const best = daily ? bestDaily(s.dateKey!) : bestFree(s.code, s.hero, s.twists);
+  // An old saved run may hold a deck the table has since replaced: the saved winning run is not for that one.
+  const beatable = daily && s.status === 'dead' && s.dateKey! < localDateKey(new Date()) && s.code === dailyCode(s.dateKey!);
   const streak = s.onTime && streakText();
   const code = formatCode(s.code);
   const screen = currentScreen();
@@ -123,6 +126,7 @@ export function render(root: HTMLElement): void {
     ),
     status,
     fallback,
+    beatable && watchButton(s.dateKey!),
     h('button', { class: 'btn primary', onclick: restartRun }, 'Play again'),
     h('div', { class: 'end-nav' },
       h('button', { class: 'btn', onclick: () => go(past ? { name: 'past', month: s.dateKey!.slice(0, 7) } : daily ? { name: 'home' } : { name: 'pick', mode: 'free' }) }, 'New run'),

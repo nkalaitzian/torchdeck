@@ -1,5 +1,7 @@
 # Could I have won? - implementation plan
 
+**Status: done (2026-12-22).** History only: do not execute it. The code and spec win where they differ.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (the owner chose native execution). Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** After losing a past daily, the player can step through one winning run.

@@ -9,6 +9,16 @@ import { cardFace, KIND_CLASS } from './cardface';
 import { h } from './dom';
 import { weaponText } from './dungeon';
 import { lockInput } from './inputlock';
+import { ask } from './sheet';
+
+/** Opens the winning run of a day that is over, after a warning. The caller decides when to offer it. */
+export function watchButton(dateKey: string): HTMLButtonElement {
+  const from = currentScreen();
+  const button = h('button', {
+    class: 'btn', onclick: () => ask(button, 'This shows how to beat this deck. Continue?', 'Show it', () => go({ name: 'watch', dateKey, from })),
+  }, 'Show a winning run');
+  return button;
+}
 
 /** Steps through one winning run of a past daily. It holds its own states and never touches the player's run. */
 export function render(root: HTMLElement): void {

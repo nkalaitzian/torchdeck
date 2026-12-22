@@ -19,7 +19,7 @@ The game hasn't been shared yet, so Daily #1 (2026-12-22) is included: its deck 
 - Free Run seeds stay unchecked: a random or typed seed can still be unwinnable.
 - Difficulty tuning. "Winnable" means at least one winning line, not easy.
 - Changing the day's hero: the table stores the original rotation's hero for every day.
-- Showing the winning line to players.
+- ~~Showing the winning line to players.~~ Reversed 2026-12-22: [Could I have won?](2026-12-22-winning-run-design.md)
 
 ## Anti-goals
 
@@ -63,6 +63,8 @@ The first candidate the solver proves winnable with `dailyHero(D)` becomes that 
 `dailyHero`, `dailyNumber`, `LAUNCH_DATE` and everything in `seed.ts` stay as they are.
 
 ### The proofs (tests only)
+
+**Since v1.20** the file is `src/rules/daily-solutions.json` and ships separately, fetched only by the winning run screen. As first built:
 
 `tests/fixtures/daily-solutions.json`: date to the winning line, as a compact list of moves (resolve card at room index `i` with `use`/`bare`/`weapon`/`fireball`, or `flee`). Not imported by the app, so it doesn't ship.
 

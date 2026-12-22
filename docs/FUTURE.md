@@ -18,7 +18,7 @@ In suggested build order. Each feature keeps its number, so references stay vali
 - [x] [13. Card gallery](#13-card-gallery) (shipped 2026-12-22, v1.16)
 - [x] [11. Keyboard and controller play](#11-keyboard-and-controller-play) (shipped 2026-12-22, v1.18; real controller check open)
 - [x] [9. Feats](#9-feats) (shipped 2026-12-22, v1.19)
-- [ ] [5. Could I have won?](#5-could-i-have-won)
+- [x] [5. Could I have won?](#5-could-i-have-won) (shipped 2026-12-22, v1.20)
 - [ ] [14. Endless](#14-endless)
 - [ ] [6. Weekly twisted daily](#6-weekly-twisted-daily)
 
@@ -185,6 +185,8 @@ Each hint appears once, the first time it is useful:
 
 ## 5. Could I have won?
 
+**Shipped 2026-12-22, v1.20:** [spec](superpowers/specs/2026-12-22-winning-run-design.md).
+
 **Why:** a loss feels fairer when you can see that the deck was beatable, and it teaches better play.
 
 **What the player sees:** after a loss on a past daily, a **Show a winning run** button on the end screen, and on that day's page in Past Dailies.
@@ -207,13 +209,13 @@ Each hint appears once, the first time it is useful:
 
 **Open decisions**
 
-- [ ] Confirm reversing the non-goal.
-- [ ] Offer it after a win too? Suggested: no.
+- [x] Confirm reversing the non-goal. Confirmed 2026-12-22.
+- [x] Offer it after a win too? No.
 
 **Done when**
 
-- [ ] Every step matches what the real engine does, for all eight heroes.
-- [ ] Today's daily never offers it.
+- [x] Every step matches what the real engine does, for all eight heroes.
+- [x] Today's daily never offers it.
 
 ---
 
