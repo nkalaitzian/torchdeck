@@ -1,6 +1,6 @@
 /// <reference types="node" />
 // `npm run dailies`: extends src/rules/dailies.json with proven-winnable daily codes (and their winning
-// lines in tests/fixtures/daily-solutions.json). Existing entries are never changed, except with
+// lines in src/rules/daily-solutions.json). Existing entries are never changed, except with
 // `--redo-from YYYY-MM-DD` for dates at least 3 days ahead (after a rules change).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { localDateKey, type Daily } from '../src/rules/daily';
@@ -17,7 +17,7 @@ const AHEAD = 365;
 const ATTEMPTS = 200;
 const BUDGET = 2_000_000;
 const TABLE = 'src/rules/dailies.json';
-const SOLUTIONS = 'tests/fixtures/daily-solutions.json';
+const SOLUTIONS = 'src/rules/daily-solutions.json';
 
 export const addDays = (key: string, n: number): string =>
   new Date(Date.parse(key + 'T00:00:00Z') + n * 86_400_000).toISOString().slice(0, 10);

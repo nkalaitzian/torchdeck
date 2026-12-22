@@ -1,4 +1,4 @@
-// Finds one winning line for a run. Used offline by `npm run dailies` and by tests; the app never imports it.
+// Finds one winning line for a run. Used offline by `npm run dailies` and by tests; the app only reads saved lines (`decodeMoves`).
 // The search runs on a compact copy of the rules for speed; every line it returns is meant to be checked
 // with `replay`, which goes through the real engine, so a mismatch shows up as an error, not a bad daily.
 import type { Card } from './cards';

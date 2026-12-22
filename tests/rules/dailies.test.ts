@@ -3,7 +3,7 @@ import table from '../../src/rules/dailies.json';
 import { newGame } from '../../src/rules/game';
 import { HERO_ORDER, codeFromString, hash32 } from '../../src/rules/seed';
 import { decodeMoves, replay } from '../../src/rules/solver';
-import solutions from '../fixtures/daily-solutions.json';
+import solutions from '../../src/rules/daily-solutions.json';
 import { HEROES_INSERTED_FROM, HEROES_INSERTED_UNTIL, addDays } from '../../scripts/dailies';
 
 const today = localDateKey(new Date());

@@ -10,6 +10,7 @@ import { good, heroClass } from './accent';
 import { h } from './dom';
 import { resultText } from './home';
 import { ask } from './sheet';
+import { watchButton } from './watch';
 
 export function render(root: HTMLElement): void {
   const screen = currentScreen();
@@ -93,6 +94,7 @@ export function render(root: HTMLElement): void {
     h('div', { class: 'spacer' }),
     seed && h('label', { for: 'seed', class: 'sr-only' }, 'Seed (optional)'),
     seed,
+    !!past && past < localDateKey(new Date()) && bestDaily(past)?.won === false && watchButton(past),
     h('button', { class: 'btn primary', onclick: enter }, 'Enter the dungeon'),
     h('button', { class: 'btn back', onclick: () => go(past ? { name: 'past', month: past.slice(0, 7) } : { name: 'home' }) }, 'Back'),
   ));
