@@ -7,6 +7,7 @@ import { shareLine } from '../rules/share';
 import { bestDaily, bestFree } from '../storage';
 import { getState, go, setState } from './app';
 import { cardFace, KIND_CLASS } from './cardface';
+import { copyText } from './copy';
 import { h } from './dom';
 import { heroName } from './accent';
 import { resultText } from './home';
@@ -57,22 +58,9 @@ export function render(root: HTMLElement): void {
   const status = h('p', { class: 'copy-status', role: 'status' });
   const fallback = h('div', { class: 'copy-fallback', hidden: true });
 
-  // Clipboard needs https and a recent browser; otherwise show the text to copy by hand.
   async function copy(text: string): Promise<void> {
-    fallback.hidden = true;
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error('no clipboard');
-      await navigator.clipboard.writeText(text);
-      status.textContent = 'Copied';
-    } catch {
-      status.textContent = '';
-      const box = h('textarea', { readonly: true, rows: 2, 'aria-label': 'Text to copy' });
-      box.value = text;
-      fallback.replaceChildren(h('p', {}, 'Copy this text'), box);
-      fallback.hidden = false;
-      box.focus();
-      box.select();
-    }
+    status.textContent = '';
+    if (await copyText(text, fallback)) status.textContent = 'Copied';
   }
 
   // The image alone goes on the clipboard: with text beside it, some apps paste only the text.

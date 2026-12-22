@@ -8,7 +8,8 @@ import { cardsLeft, good, heroClass } from './accent';
 import { announce } from './announce';
 import { getState, go, setState } from './app';
 import { cardFace, KIND_CLASS } from './cardface';
-import { h } from './dom';
+import { copyText } from './copy';
+import { h, icon } from './dom';
 import { lockInput } from './inputlock';
 
 // Screen-local UI state, reset whenever the dungeon is entered from elsewhere.
@@ -21,6 +22,10 @@ let menuOpen = false;
 let entrance: 'dealt' | 'fled' | null = null;
 const NOTICE_MS = 2500;
 let noticeTimer = 0;
+const COPIED_MS = 1500;
+let copiedTimer = 0;
+const COPY_PATH = 'M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11z';
+const CHECK_PATH = 'M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z';
 
 /** What just happened, in words, for the live region. */
 function describe(s: GameState, next: GameState, c: Card, how: How): string {
@@ -47,6 +52,25 @@ function fleeNotice(root: HTMLElement, reason: string): void {
   const el = h('div', { class: 'flee-notice', 'aria-hidden': 'true' }, reason); // spoken through announce()
   root.querySelector('.dungeon .row')!.append(el);
   noticeTimer = window.setTimeout(() => el.remove(), NOTICE_MS);
+}
+
+/** The seed as a button that copies it; the icon turns into a check for a moment. */
+function seedButton(code: string, fallback: HTMLElement): HTMLButtonElement {
+  const btn = h('button', {
+    class: 'seed-copy', 'aria-label': `Copy seed ${code}`, title: 'Copy seed',
+    onclick: async () => {
+      if (!await copyText(code, fallback)) return;
+      announce('Seed copied');
+      clearTimeout(copiedTimer);
+      btn.classList.add('copied');
+      btn.lastElementChild!.replaceWith(icon(CHECK_PATH));
+      copiedTimer = window.setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.lastElementChild!.replaceWith(icon(COPY_PATH));
+      }, COPIED_MS);
+    },
+  }, h('span', { class: 'code' }, code), icon(COPY_PATH));
+  return btn;
 }
 
 function cardButton(c: Card, i: number, s: GameState, rerender: () => void, kept: boolean): HTMLButtonElement {
@@ -156,17 +180,19 @@ function draw(root: HTMLElement, s: GameState): void {
   const pct = Math.round((health / s.maxHealth) * 100);
   if (chooserFor !== null && !s.room[chooserFor]) chooserFor = null;
 
+  const copyFallback = h('div', { class: 'copy-fallback', hidden: true });
   root.append(h('main', { class: 'screen dungeon' },
     h('header', { class: 'top' },
       h('b', { class: heroClass(s.hero) }, hero.fireballMax > 0 ? `${hero.name} · Fireball ×${s.fireballs}`
         : hero.firstFightReduction > 0 && !s.foughtInRoom ? `${hero.name} · Shield ready` : hero.name),
       h('span', {}, `${s.mode === 'daily' && s.dateKey ? `Daily #${dailyNumber(s.dateKey)}` : 'Free'} · `,
-        h('span', { class: 'code' }, formatCode(s.code))),
+        seedButton(formatCode(s.code), copyFallback)),
       h('button', {
         class: 'menu-btn', 'aria-label': 'Menu', 'aria-expanded': String(menuOpen),
         onclick: () => { menuOpen = true; chooserFor = null; focusTarget = 'menu'; rerender(); },
       }, '☰'),
     ),
+    copyFallback,
     h('div', {
       class: `hp${pulse ? ' ' + pulse : ''}`, role: 'progressbar', 'aria-label': 'Health',
       'aria-valuemin': 0, 'aria-valuemax': s.maxHealth, 'aria-valuenow': health,
