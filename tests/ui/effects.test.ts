@@ -27,10 +27,13 @@ test('each kind of move has its effect', () => {
   expect(heard(state(monster(8), 'knight', { weapon: sword(6) }), 'weapon')).toEqual(['slash']);
   expect(heard(state(monster(5)), 'bare')).toEqual(['hurt']);
 });
-test("the Warlock's heal does not hide a hit, and the Paladin's shield makes a clean kill", () => {
+test("a Warlock's hit is heard, then the heal; the Paladin's shield makes a clean kill", () => {
   const warlock = state(monster(7), 'warlock', { health: 10, weapon: sword(6) });
   expect(resolve(warlock, 0, 'weapon').health).toBe(10);
-  expect(heard(warlock, 'weapon')).toEqual(['slash']);
+  expect(heard(warlock, 'weapon')).toEqual(['slash', 'heal']);
+  expect(heard({ ...warlock, resolvedInRoom: 2 }, 'weapon')).toEqual(['slash', 'heal', 'deal']);
+  expect(heard({ ...warlock, foughtInRoom: true }, 'weapon')).toEqual(['slash']); // only the first kill in a room heals
+  expect(heard(state(monster(5), 'warlock', { weapon: sword(6) }), 'weapon')).toEqual(['clean']); // already at full health
   expect(heard(state(monster(7), 'paladin', { weapon: sword(6) }), 'weapon')).toEqual(['clean']);
 });
 test('a finished room adds the deal, a won run the win; death stands alone', () => {
@@ -58,6 +61,21 @@ describe('on screen', () => {
     played.mockClear();
     button('Weapon (take').click();
     expect(played.mock.calls).toEqual([['slash']]);
+  });
+  test("a Warlock's hit and heal are both told, even when they cancel out", () => {
+    const told = () => document.getElementById('announce')!.textContent;
+    const fight = (over: Partial<GameState>) => {
+      show(state(monster(7), 'warlock', { health: 10, weapon: sword(6), ...over }));
+      card(0).click();
+      button('Weapon (take').click();
+    };
+    fight({});
+    expect(told()).toContain('Took 1 damage, then healed 1. 10 of 16 health.');
+    expect(root().querySelector('.hp')!.classList.contains('hurt')).toBe(true);
+    fight({ weapon: sword(4) });
+    expect(told()).toContain('Took 3 damage, then healed 1. 8 of 16 health.');
+    fight({ weapon: sword(9) });
+    expect(told()).toMatch(/^Beat the .+ with no damage, then healed 1\. 11 of 16 health\./);
   });
   test('undo, flee and a blocked flee', () => {
     show(state(weapon(5)));

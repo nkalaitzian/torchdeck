@@ -29,13 +29,20 @@ let copiedTimer = 0;
 const COPY_PATH = 'M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11z';
 const CHECK_PATH = 'M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z';
 
+/** Damage and healing of one move, apart: the Warlock can take a hit and heal at once, so the change in health hides both. */
+const outcome = (s: GameState, next: GameState) => ({
+  damage: next.stats.damageTaken - s.stats.damageTaken,
+  healed: next.stats.healed - s.stats.healed,
+});
+
 /** What just happened, in words, for the live region. */
 function describe(s: GameState, next: GameState, c: Card, how: How): string {
-  const lost = s.health - next.health;
+  const { damage, healed } = outcome(s, next);
+  const drained = healed > 0 ? `, then healed ${healed}` : '';
   const what = how === 'fireball' ? `Fireball destroyed the ${cardName(c)}.`
     : c.kind === 'weapon' ? `Equipped the ${cardName(c)}.`
-    : c.kind === 'potion' ? (lost < 0 ? `Healed ${-lost}.` : `The ${cardName(c)} had no effect.`)
-    : lost > 0 ? `Took ${lost} damage.` : `Beat the ${cardName(c)} with no damage.`;
+    : c.kind === 'potion' ? (healed > 0 ? `Healed ${healed}.` : `The ${cardName(c)} had no effect.`)
+    : damage > 0 ? `Took ${damage} damage${drained}.` : `Beat the ${cardName(c)} with no damage${drained}.`;
   const room = next.status === 'playing' && next.resolvedInRoom === 0 ? ' New room.' : '';
   return `${what} ${Math.max(0, next.health)} of ${next.maxHealth} health.${room}`;
 }
@@ -43,14 +50,15 @@ function describe(s: GameState, next: GameState, c: Card, how: How): string {
 /** The sounds of a move: its own, then what it leads to. */
 export function effectsFor(s: GameState, next: GameState, c: Card, how: How): EffectId[] {
   if (next.status === 'dead') return ['death'];
-  // Not the change in health: the Warlock's heal can hide a hit.
-  const hit = next.stats.damageTaken > s.stats.damageTaken;
+  const { damage, healed } = outcome(s, next);
   const own: EffectId = how === 'fireball' ? 'fireball'
     : c.kind === 'weapon' ? 'equip'
-    : c.kind === 'potion' ? (next.health > s.health ? 'heal' : 'waste')
-    : !hit ? 'clean' : how === 'weapon' ? 'slash' : 'hurt';
-  if (next.status === 'won') return [own, 'win'];
-  return next.resolvedInRoom === 0 ? [own, 'deal'] : [own];
+    : c.kind === 'potion' ? (healed > 0 ? 'heal' : 'waste')
+    : damage === 0 ? 'clean' : how === 'weapon' ? 'slash' : 'hurt';
+  const effects: EffectId[] = c.kind === 'monster' && healed > 0 ? [own, 'heal'] : [own];
+  if (next.status === 'won') effects.push('win');
+  else if (next.resolvedInRoom === 0) effects.push('deal');
+  return effects;
 }
 
 function weaponText(s: GameState): string {
@@ -101,7 +109,8 @@ function cardButton(c: Card, i: number, s: GameState, rerender: () => void, kept
 function act(s: GameState, i: number, how: How, rerender: () => void): void {
   const next = resolve(s, i, how);
   chooserFor = null;
-  pulse = next.health < s.health ? 'hurt' : next.health > s.health ? 'heal' : null;
+  const { damage, healed } = outcome(s, next);
+  pulse = damage > 0 ? 'hurt' : healed > 0 ? 'heal' : null;
   if (next.resolvedInRoom === 0) entrance = 'dealt';
   focusTarget = { slot: s.slots[i] };
   announce(describe(s, next, s.room[i], how));
