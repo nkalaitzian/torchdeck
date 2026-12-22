@@ -21,7 +21,7 @@ The design wins any disagreement with a plan. While a plan is under way, `.super
 
 ## Rules
 
-- Work directly on `main`: one person, linear history, no feature branches. After **every** plan task, run the per-task routine below; the owner approved its commit and push for every task, so don't ask each time.
+- Features go on their own branch and reach `main` through a pull request, which the owner approves before it is merged. Small fixes and docs go directly on `main`. Keep history linear. After **every** plan task, run the per-task routine below; the owner approved its commit and push for every task, so don't ask each time.
 - Ask before anything else hard to undo or outward-facing: publishing, deleting files, history rewrites, force pushes. A history rewrite deletes ignored-but-previously-tracked files from disk: back them up first.
 - Explain choices plainly with a recommendation; keep answers short and action-first.
 - Follow the current plan task by task, test first; the design doc is the authority when the plan is unclear. Mark the plan `Status: done` under its title when it ships.
@@ -37,8 +37,8 @@ The design wins any disagreement with a plan. While a plan is under way, `.super
 After each plan task, before starting the next one:
 
 1. **Verify:** `npm run check` passes (lint, type check, tests), `npm run build` exits 0, and the dev server page loads, and the changed screen looks right at 360x740 (Playwright screenshot). If the owner's dev server is already running (usually :5173; Vite refuses a second one), use it and leave it running; otherwise start `npx vite --port 5179` and stop it afterwards.
-2. **Commit** the task on `main` (plan's commit message) and add its line to the progress ledger.
-3. **Push:** `git push origin main`. If it is rejected, stop and ask; never force-push.
+2. **Commit** the task on the feature branch (plan's commit message) and add its line to the progress ledger.
+3. **Push** the feature branch; after the last task, open the pull request. If a push is rejected, stop and ask; never force-push.
 4. **Report** to the owner what now works, then start the next task.
 
 ## Commands

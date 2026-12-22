@@ -7,7 +7,7 @@ Status, machine quirks, past rulings and open items. The rules for working here,
 A solo card dungeon crawler for the browser and phones, built as a fun weekend project. Rooms of four cards, flee, one potion per room, a weapon that weakens; eight heroes (Knight, Cleric, Mage, Barbarian, Paladin, Rogue, Ranger, Warlock) each bending one rule; a Daily Dungeon (same deck and hero for everyone each day) and a seeded Free Run; three visual themes. TypeScript + Vite, plain DOM and CSS, static site, no server.
 
 - Local: `D:\Development\torchdeck`
-- GitHub (public): https://github.com/nkalaitzian/torchdeck - all work goes directly on `main`.
+- GitHub (public): https://github.com/nkalaitzian/torchdeck - features arrive by pull request, small fixes and docs go directly on `main`.
 
 ## Status
 
