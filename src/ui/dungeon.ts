@@ -181,6 +181,16 @@ function draw(root: HTMLElement, s: GameState): void {
     chooserFor !== null ? chooser(s, chooserFor, rerender) : null,
     h('div', { class: 'row' },
       h('div', { class: 'wpn' }, weaponText(s)),
+      s.undo && h('button', {
+        class: 'btn undo',
+        onclick: () => {
+          const before = s.undo!;
+          chooserFor = null; pulse = null; focusTarget = { slot: 0 };
+          setState(before);
+          announce(`Move undone. ${before.health} of ${before.maxHealth} health.`);
+          rerender();
+        },
+      }, 'Undo'),
       h('button', {
         // Not `disabled`: a blocked tap must still land, to say why.
         class: 'btn flee', 'aria-disabled': fleeCheck.ok ? undefined : 'true',

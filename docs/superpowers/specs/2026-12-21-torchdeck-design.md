@@ -63,6 +63,7 @@ Each card shows its value, suit glyph and a themed name (e.g. ♣9 "Goblin", ♦
 1. **Room:** top up to 4 face-up cards (the leftover from the last room plus new draws).
 2. **Flee:** allowed only before touching any card in the room, and never in two rooms in a row. All 4 cards go to the bottom of the deck in their current order; deal a fresh room.
 3. **Resolve 3 of 4:** the player taps cards one at a time. After the third, the fourth stays as the leftover and the next room is dealt.
+   - **Undo:** after the first card of a room (and only then) the player may take it back, which restores the run exactly as it was, so Flee is open again if it was before. A flee, or a card that ends the run, cannot be undone. *(Added 2026-12-22.)*
 4. **Last room:** when the deck can no longer fill 4, the remaining cards form the final room and all of them must be resolved. *(Builder's call - not covered by the source.)*
 5. **End:** health 0 or below = death. All cards resolved = victory.
 
@@ -118,7 +119,7 @@ Every run, daily or free, has a **seed**: a code that fully decides the deck ord
 
 1. **Home:** title, Daily card (number, today's hero, your best), Free Run card, greyed "Past Dailies - coming later", How to play, theme switcher (3 dots).
 2. **Hero pick:** 4 hero tiles with ability text. Daily: only the day's hero is active, others greyed. Free: any, plus a seed field ("Seed (optional) - leave blank for random"); an invalid-looking entry is accepted and hashed, never rejected.
-3. **Dungeon:** seed code in the header, health bar with number, cards left, hero and ability charges, 2×2 room grid, equipped weapon with its limit, Flee button (greyed when not allowed; the reason floats above it for a moment after a flee and on every blocked tap). Cards keep their place in the grid: a played card leaves a gap, and new cards fill the gaps around the leftover. New cards drop in when a room is cleared and rush in from the side after a flee.
+3. **Dungeon:** seed code in the header, health bar with number, cards left, hero and ability charges, 2×2 room grid, equipped weapon with its limit, Undo button (shown only after the first card of a room), Flee button (greyed when not allowed; the reason floats above it for a moment after a flee and on every blocked tap). Cards keep their place in the grid: a played card leaves a gap, and new cards fill the gaps around the leftover. New cards drop in when a room is cleared and rush in from the side after a flee.
 4. **End:** victory or death, score, best, seed with Copy seed, Share, Play again (same seed), New run, Home.
 5. **How to play:** rules above in plain words, plus the credit line.
 

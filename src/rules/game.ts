@@ -54,6 +54,8 @@ export interface GameState {
   status: 'playing' | 'won' | 'dead';
   stats: RunStats;
   killedBy: { card: Card; damage: number } | null;
+  /** The run before this room's first card; null at any other moment. */
+  undo: GameState | null;
 }
 
 /** Top the room up to 4 from the deck; when the deck runs dry this is the final room. */
@@ -63,7 +65,7 @@ function dealRoom(s: GameState): GameState {
   const deck = s.deck.slice(take);
   const free = [0, 1, 2, 3].filter(p => !s.slots.includes(p));
   const slots = [...s.slots, ...free].slice(0, room.length);
-  return { ...s, room, slots, deck, finalRoom: deck.length === 0, resolvedInRoom: 0, potionUsedInRoom: 0, foughtInRoom: false };
+  return { ...s, room, slots, deck, finalRoom: deck.length === 0, resolvedInRoom: 0, potionUsedInRoom: 0, foughtInRoom: false, undo: null };
 }
 
 export function newGame(opts: { mode: Mode; code: string; hero: HeroId; dateKey?: string }): GameState {
@@ -90,6 +92,7 @@ export function newGame(opts: { mode: Mode; code: string; hero: HeroId; dateKey?
     status: 'playing',
     stats: emptyStats(),
     killedBy: null,
+    undo: null,
   });
 }
 
@@ -189,10 +192,11 @@ export function resolve(s: GameState, i: number, how: How): GameState {
     slots: s.slots.filter((_, k) => k !== i),
     cleared: s.cleared + 1,
     resolvedInRoom: s.resolvedInRoom + 1,
+    undo: s.resolvedInRoom === 0 ? s : null,
   };
-  if (health <= 0) return { ...next, status: 'dead', killedBy: { card, damage: s.health - health } };
+  if (health <= 0) return { ...next, status: 'dead', undo: null, killedBy: { card, damage: s.health - health } };
   const roomDone = s.finalRoom ? next.room.length === 0 : next.resolvedInRoom === 3;
   if (!roomDone) return next;
   const cleared = { ...next, fleeStreak: 0 };
-  return s.finalRoom ? { ...cleared, status: 'won' } : dealRoom(cleared);
+  return s.finalRoom ? { ...cleared, status: 'won', undo: null } : dealRoom(cleared);
 }

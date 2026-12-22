@@ -77,3 +77,14 @@ test('a run saved before stats existed loads with defaults and keeps playing', a
   expect(s.slots).toEqual([0, 1, 2, 3]);
   expect(() => resolve(s, 1, s.room[1].kind === 'monster' ? 'bare' : 'use')).not.toThrow();
 });
+test('undo survives a reload; a save without one, or with a broken one, still loads', async () => {
+  const { resolve } = await import('../src/rules/game');
+  const s = free();
+  const next = resolve(s, 0, s.room[0].kind === 'monster' ? 'bare' : 'use');
+  saveRun(next);
+  expect(loadRun()).toEqual(next);
+  for (const undo of [undefined, 42, { v: 1 }]) {
+    localStorage.setItem('torchdeck:run', JSON.stringify({ ...next, undo }));
+    expect(loadRun()).toEqual({ ...next, undo: null });
+  }
+});
