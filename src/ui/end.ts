@@ -1,14 +1,15 @@
 import { dailyCode, dailyNumber, localDateKey } from '../rules/daily';
+import { roomsText } from '../rules/endless';
 import { FEATS } from '../rules/feats';
 import type { GameState } from '../rules/game';
 import { HEROES } from '../rules/heroes';
 import { challengeHash } from '../rules/link';
 import { cardName } from '../rules/names';
-import { resultOf } from '../rules/score';
+import { resultOf, type RunResult } from '../rules/score';
 import { formatCode } from '../rules/seed';
 import { shareLine } from '../rules/share';
 import { twistText } from '../rules/twists';
-import { bestDaily, bestFree } from '../storage';
+import { bestDaily, bestEndless, bestFree } from '../storage';
 import { announce } from './announce';
 import { currentScreen, getState, go, restartRun } from './app';
 import { cardFace, KIND_CLASS } from './cardface';
@@ -36,7 +37,7 @@ export function statRows(s: GameState): [string, string][] {
       String(t.monstersBeaten),
       `${t.strengthBeaten} strength`,
       !!t.biggestBeaten && `biggest ${cardName(t.biggestBeaten)} ${t.biggestBeaten.value}`,
-      t.fireballsUsed > 0 && (HEROES[s.hero].charge === 'Rage' ? 'Rage used' : plural(t.fireballsUsed, 'fireball')),
+      t.fireballsUsed > 0 && (HEROES[s.hero].charge !== 'Rage' ? plural(t.fireballsUsed, 'fireball') : t.fireballsUsed > 1 ? `Rage ×${t.fireballsUsed}` : 'Rage used'),
     ])],
     ['Weapon', t.weaponKills === 0 ? '' : join([
       plural(t.weaponKills, 'kill'),
@@ -46,6 +47,12 @@ export function statRows(s: GameState): [string, string][] {
     ['Healing', join([
       t.healed > 0 && `${t.healed} healed`,
       t.potionsWasted > 0 && `${plural(t.potionsWasted, 'potion')} wasted`,
+    ])],
+    // What the upgrades added, not the hero's own rules.
+    ['Upgrades', join([
+      s.upgrades.health > 0 && `+${s.upgrades.health} health`,
+      s.upgrades.flee > 0 && `+${s.upgrades.flee} flee`,
+      s.upgrades.armor > 0 && `${s.upgrades.armor} armor`,
     ])],
   ];
   return rows.filter(([, text]) => text !== '');
@@ -57,7 +64,9 @@ export function render(root: HTMLElement): void {
   const r = resultOf(s);
   const daily = s.mode === 'daily' && s.dateKey !== null;
   const past = daily && s.dateKey !== localDateKey(new Date());
-  const best = daily ? bestDaily(s.dateKey!) : bestFree(s.code, s.hero, s.twists);
+  const endless = s.mode === 'endless';
+  const best = daily ? bestDaily(s.dateKey!) : endless ? bestEndless(s.hero) : bestFree(s.code, s.hero, s.twists);
+  const score = (result: RunResult | null) => endless ? roomsText((result?.cleared ?? 0) / 3) : resultText(result);
   // An old saved run may hold a deck the table has since replaced: the saved winning run is not for that one.
   const beatable = daily && s.status === 'dead' && s.dateKey! < localDateKey(new Date()) && s.code === dailyCode(s.dateKey!);
   const streak = s.onTime && streakText();
@@ -98,10 +107,10 @@ export function render(root: HTMLElement): void {
 
   root.append(h('main', { class: 'screen end' },
     h('header', { class: 'end-head' },
-      h('p', { class: 'sub' }, `${daily ? `Daily #${dailyNumber(s.dateKey!)}` : 'Free Run'} · `, heroName(s.hero), twistText(s.twists)),
+      h('p', { class: 'sub' }, `${daily ? `Daily #${dailyNumber(s.dateKey!)}` : endless ? 'Endless' : 'Free Run'} · `, heroName(s.hero), twistText(s.twists)),
       h('h1', {}, r.won ? 'Victory' : 'You fell'),
-      h('p', { class: 'score' }, resultText(r)),
-      h('p', { class: 'best' }, `${past ? 'Your best for this day' : daily ? 'Your best today' : s.twists.length > 0 ? 'Best with this seed, hero and twists' : 'Best with this seed and hero'}: `, resultText(best)),
+      h('p', { class: 'score' }, score(r)),
+      h('p', { class: 'best' }, `${past ? 'Your best for this day' : daily ? 'Your best today' : s.twists.length > 0 ? 'Best with this seed, hero and twists' : endless ? 'Best with this hero' : 'Best with this seed and hero'}: `, score(best)),
       streak && h('p', { class: 'best' }, streak),
       news && h('p', { class: 'new-feats' }, h('span', { 'aria-hidden': 'true' }, '🏆 '), news),
     ),
@@ -130,7 +139,7 @@ export function render(root: HTMLElement): void {
     beatable && watchButton(s.dateKey!),
     h('button', { class: 'btn primary', onclick: restartRun }, 'Play again'),
     h('div', { class: 'end-nav' },
-      h('button', { class: 'btn', onclick: () => go(past ? { name: 'past', month: s.dateKey!.slice(0, 7) } : daily ? { name: 'home' } : { name: 'pick', mode: 'free' }) }, 'New run'),
+      h('button', { class: 'btn', onclick: () => go(past ? { name: 'past', month: s.dateKey!.slice(0, 7) } : daily ? { name: 'home' } : { name: 'pick', mode: endless ? 'endless' : 'free' }) }, 'New run'),
       h('button', { class: 'btn', onclick: () => go({ name: 'home' }) }, 'Home'),
     ),
   ));

@@ -1,4 +1,5 @@
 import { dailyNumber } from '../rules/daily';
+import { roomsText } from '../rules/endless';
 import type { GameState } from '../rules/game';
 import { HEROES } from '../rules/heroes';
 import { cardName } from '../rules/names';
@@ -47,11 +48,11 @@ export async function runCard(s: GameState, rows: [string, string][]): Promise<B
 
   ctx.textAlign = 'center';
   if (logo.naturalWidth) ctx.drawImage(logo, W / 2 - 155, 75, 310, 200);
-  const mode = s.mode === 'daily' && s.dateKey ? `Daily #${dailyNumber(s.dateKey)}` : 'Free Run';
+  const mode = s.mode === 'daily' && s.dateKey ? `Daily #${dailyNumber(s.dateKey)}` : s.mode === 'endless' ? 'Endless' : 'Free Run';
   const r = resultOf(s);
   text(`${mode} · ${HEROES[s.hero].name}${twistText(s.twists)}`, W / 2, 345, '700 38px', v(s.hero));
   text(r.won ? 'Victory' : 'You fell', W / 2, 455, '700 104px');
-  text(bestText(r), W / 2, 525, '700 48px', r.won ? v('good') : undefined);
+  text(s.mode === 'endless' ? roomsText(r.cleared / 3) : bestText(r), W / 2, 525, '700 48px', r.won ? v('good') : undefined);
 
   const killer = r.won ? null : s.killedBy;
   if (killer) {
@@ -74,11 +75,12 @@ export async function runCard(s: GameState, rows: [string, string][]): Promise<B
   // Stats sit in the middle of the space left above the seed.
   ctx.textAlign = 'left';
   const top = killer ? 850 : 560;
-  let y = top + (1235 - top - rows.length * 92) / 2;
+  const row = Math.min(92, (1235 - top) / rows.length); // 5 rows must not run into the killer card
+  let y = top + (1235 - top - rows.length * row) / 2;
   for (const [label, value] of rows) {
     text(label, LEFT, y + 34, '700 32px', v('accent'));
     text(value, LEFT, y + 74, '32px');
-    y += 92;
+    y += row;
   }
 
   ctx.textAlign = 'center';

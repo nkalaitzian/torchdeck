@@ -142,3 +142,40 @@ test('the end screen shows the streak after a daily played on its day, and only 
   expect(play(true)).toBe('🔥 1-day streak');
   expect(play(false)).toBeUndefined();
 });
+
+const fell = (rooms: number, over: Partial<GameState> = {}) => {
+  setState(newGame({ mode: 'endless', code: '7K3Q92XM', hero: 'knight' }));
+  setState({ ...getState()!, status: 'dead', health: 0, rooms, ...over });
+};
+const stats = () => [...root().querySelectorAll('.stats dt')].map((dt, i) => [dt.textContent, root().querySelectorAll('.stats dd')[i].textContent]);
+test('a fallen Endless run shows the rooms, the best with this hero and the upgrades', () => {
+  fell(37, { upgrades: { health: 6, flee: 1, armor: 2 } });
+  expect(root().querySelector('.sub')!.textContent).toBe('Endless · Knight');
+  expect(root().querySelector('.score')!.textContent).toBe('37 rooms');
+  expect(root().textContent).toContain('Best with this hero: 37 rooms');
+  expect(stats()).toContainEqual(['Upgrades', '+6 health · +1 flee · 2 armor']);
+  expect(root().textContent).not.toContain('cards cleared');
+  expect(button('Watch a winning run')).toBeUndefined();
+});
+test('upgrade parts that are zero are dropped', () => {
+  fell(1, { upgrades: { health: 0, flee: 0, armor: 1 } });
+  expect(root().querySelector('.score')!.textContent).toBe('1 room');
+  expect(stats()).toContainEqual(['Upgrades', '1 armor']);
+  fell(1);
+  expect(stats().map(r => r[0])).not.toContain('Upgrades');
+});
+test('Rage used more than once is counted', () => {
+  const s = newGame({ mode: 'endless', code: '7K3Q92XM', hero: 'barbarian' });
+  const beaten = (fireballsUsed: number) => statRows({ ...s, stats: { ...emptyStats(), monstersBeaten: 6, fireballsUsed } })[0][1];
+  expect(beaten(5)).toContain('Rage ×5');
+  expect(beaten(1)).toContain('Rage used');
+});
+test('Endless: Play again keeps the seed and hero, New run opens the Endless pick', () => {
+  fell(3);
+  button('Play again').click();
+  const s = getState()!;
+  expect([s.mode, s.code, s.hero, s.rooms, s.status]).toEqual(['endless', '7K3Q92XM', 'knight', 0, 'playing']);
+  fell(3);
+  button('New run').click();
+  expect(root().querySelector('h1')!.textContent).toBe('Endless');
+});
