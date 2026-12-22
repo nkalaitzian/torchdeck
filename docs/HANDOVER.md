@@ -4,14 +4,14 @@ Status, machine quirks, past rulings and open items. The rules for working here,
 
 ## What it is
 
-A solo card dungeon crawler for the browser and phones, built as a fun weekend project. Rooms of four cards, flee, one potion per room, a weapon that weakens; eight heroes (Knight, Cleric, Mage, Barbarian, Paladin, Rogue, Ranger, Warlock) each bending one rule; a Daily Dungeon (same deck and hero for everyone each day) and a seeded Free Run; three visual themes. TypeScript + Vite, plain DOM and CSS, static site, no server.
+A solo card dungeon crawler for the browser and phones, built as a fun weekend project. Rooms of four cards, flee, one potion per room, a weapon that weakens; eight heroes (Knight, Cleric, Mage, Barbarian, Paladin, Rogue, Ranger, Warlock) each bending one rule; a Daily Dungeon (same deck and hero for everyone each day) and a seeded Free Run; three visual themes, each with its own music. TypeScript + Vite, plain DOM and CSS, static site, no server.
 
 - Local: `D:\Development\torchdeck`
 - GitHub (public): https://github.com/nkalaitzian/torchdeck - features arrive by pull request, small fixes and docs go directly on `main`.
 
 ## Status
 
-Playable, installable, works offline, live on GitHub Pages. Everything planned has shipped (2026-12-22): the 11-task build, end-screen stats, the pause menu and About page, winnable dailies, and four more heroes. Shipped without a plan: the share image, Undo, Restart run, tap-to-copy seed and the Past Dailies calendar. No plan is under way.
+Playable, installable, works offline, live on GitHub Pages. Everything planned has shipped (2026-12-22): the 11-task build, end-screen stats, the pause menu and About page, winnable dailies, four more heroes, and sound and music. Shipped without a plan: the share image, Undo, Restart run, tap-to-copy seed and the Past Dailies calendar. No plan is under way.
 
 The owner chose **native execution** for plans: one AI implements every task in its own session with the `superpowers:executing-plans` skill (test-first per task), then one fresh reviewer checks the whole change at the end.
 
@@ -35,6 +35,7 @@ The owner chose **native execution** for plans: one AI implements every task in 
 - **Free Run with a daily's code never counts toward that daily's best.**
 - **A past daily played late counts the same as one played on the day.** Bests don't record when they were set, so "won on the day" or streaks would need a new saved field and can't be filled in for older days.
 - **Offline cache:** the build names it after a hash of the shipped files (`scripts/stamp-sw.ts`), so never bump `CACHE` by hand. Opening the page waits 3 seconds for the network, then uses the saved copy. Only the install step saves the page, always with its own JS and CSS.
+- **Sound is generated, not recorded** (`src/audio.ts`): no audio files, so nothing extra to license or cache. After changing a sound, check that it does not clip with both volumes at 100: render it through `createEngine(new OfflineAudioContext(...))` in the browser.
 - **`LAUNCH_DATE`** in `src/rules/daily.ts` is `2026-12-22` (owner's choice): Daily #1 is 22 December 2026.
 
 ## Later features (not in this version)

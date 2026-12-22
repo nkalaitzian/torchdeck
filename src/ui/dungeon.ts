@@ -12,6 +12,7 @@ import { cardFace, KIND_CLASS } from './cardface';
 import { copyText } from './copy';
 import { h, icon } from './dom';
 import { lockInput } from './inputlock';
+import { openSettings } from './settings';
 
 // Screen-local UI state, reset whenever the dungeon is entered from elsewhere.
 let chooserFor: number | null = null;
@@ -166,6 +167,7 @@ function abandon(): void {
 /** The pause menu: a bottom sheet over the dimmed room. The run is already saved, so leaving loses nothing. */
 function menu(rerender: () => void): HTMLElement {
   const resume = () => { menuOpen = false; focusTarget = 'menu-button'; rerender(); };
+  const settings = h('button', { class: 'link', onclick: () => openSettings(settings) }, 'Settings');
   return h('div', { class: 'menu-layer', onkeydown: (e: KeyboardEvent) => { if (e.key === 'Escape') resume(); } },
     h('div', { class: 'menu-backdrop', onclick: resume }),
     h('div', { class: 'panel menu-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Menu' },
@@ -175,6 +177,7 @@ function menu(rerender: () => void): HTMLElement {
       h('div', { class: 'menu-links' },
         h('button', { class: 'link', onclick: () => go({ name: 'howto', from: 'dungeon' }) }, 'How to play'),
         h('button', { class: 'link', onclick: () => go({ name: 'about', from: 'dungeon' }) }, 'About'),
+        settings,
       ),
       h('p', { class: 'menu-note' }, 'Your run is saved. Continue it from Home.'),
       h('button', { class: 'link abandon', onclick: abandon }, 'Abandon run'),
