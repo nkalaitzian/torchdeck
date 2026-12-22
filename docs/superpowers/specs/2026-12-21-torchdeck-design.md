@@ -107,7 +107,7 @@ Every run, daily or free, has a **seed**: a code that fully decides the deck ord
 - **Typed text:** anything that is not a valid code (e.g. `pizza`) is accepted too: it is hashed into a code, and the run shows that code. *(Builder's call.)*
 - **Deck:** `shuffle(prng(hash(code)))`. One path for every mode, so a daily's code typed into Free Run gives exactly that daily's deck.
 - **Daily code:** derived from the date key (`code = encode(hash("daily:" + YYYY-MM-DD))`). The hero for the day is derived from the date key too, not from the code.
-- **Visible everywhere it matters:** the dungeon screen header, the end screen (with a Copy seed button) and the share image.
+- **Visible everywhere it matters:** the dungeon screen header (tap it to copy), the end screen (with a Copy seed button) and the share image.
 
 ### Modes
 
@@ -119,7 +119,7 @@ Every run, daily or free, has a **seed**: a code that fully decides the deck ord
 
 1. **Home:** title, Daily card (number, today's hero, your best), Free Run card, greyed "Past Dailies - coming later", How to play, theme switcher (3 dots).
 2. **Hero pick:** 4 hero tiles with ability text. Daily: only the day's hero is active, others greyed. Free: any, plus a seed field ("Seed (optional) - leave blank for random"); an invalid-looking entry is accepted and hashed, never rejected.
-3. **Dungeon:** seed code in the header, health bar with number, cards left, hero and ability charges, 2×2 room grid, equipped weapon with its limit, Undo button (shown only after the first card of a room), Flee button (greyed when not allowed; the reason floats above it for a moment after a flee and on every blocked tap). Cards keep their place in the grid: a played card leaves a gap, and new cards fill the gaps around the leftover. New cards drop in when a room is cleared and rush in from the side after a flee.
+3. **Dungeon:** seed code in the header (tap to copy), health bar with number, cards left, hero and ability charges, 2×2 room grid, equipped weapon with its limit, Undo button (shown only after the first card of a room), Flee button (greyed when not allowed; the reason floats above it for a moment after a flee and on every blocked tap). Cards keep their place in the grid: a played card leaves a gap, and new cards fill the gaps around the leftover. New cards drop in when a room is cleared and rush in from the side after a flee.
 4. **End:** victory or death, score, best, seed with Copy seed, Share, Play again (same seed), New run, Home.
 5. **How to play:** rules above in plain words, plus the credit line.
 

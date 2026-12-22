@@ -146,3 +146,21 @@ test('cards stay in their place in the grid when others are played and when new 
   cardBtn('S4').click();
   expect(grid()).toEqual(['S2', 'H6', null, 'H5']);
 });
+test('tapping the seed copies it without touching the run', async () => {
+  const writeText = vi.fn<(text: string) => Promise<void>>(() => Promise.resolve());
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+  show();
+  const before = getState();
+  root().querySelector<HTMLButtonElement>('.seed-copy')!.click();
+  await vi.waitFor(() => expect(document.getElementById('announce')!.textContent).toBe('Seed copied'));
+  expect(writeText).toHaveBeenCalledWith('7K3Q-92XM');
+  expect(root().querySelector('.seed-copy.copied')).toBeTruthy();
+  expect(getState()).toBe(before);
+});
+test('without a clipboard, tapping the seed shows it to copy by hand', async () => {
+  Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+  show();
+  root().querySelector<HTMLButtonElement>('.seed-copy')!.click();
+  await vi.waitFor(() => expect(root().querySelector('textarea')!.value).toBe('7K3Q-92XM'));
+  expect(root().querySelector('.seed-copy.copied')).toBeNull();
+});
