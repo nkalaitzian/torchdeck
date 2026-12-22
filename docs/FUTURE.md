@@ -6,13 +6,18 @@ Features we want but haven't built. Each section describes how the feature shoul
 
 ## Checklist
 
-In suggested build order:
+In suggested build order. Each feature keeps its number, so references stay valid:
 
+- [ ] [7. Hero bests](#7-hero-bests)
 - [ ] [1. Daily streak and win record](#1-daily-streak-and-win-record)
 - [ ] [2. Export and import progress](#2-export-and-import-progress)
 - [ ] [3. Challenge link](#3-challenge-link)
+- [ ] [8. Deck view](#8-deck-view)
 - [ ] [4. Guided first room](#4-guided-first-room)
+- [ ] [11. Keyboard play](#11-keyboard-play)
+- [ ] [9. Feats](#9-feats)
 - [ ] [5. Could I have won?](#5-could-i-have-won)
+- [ ] [10. Gauntlet](#10-gauntlet)
 - [ ] [6. Weekly twisted daily](#6-weekly-twisted-daily)
 
 True for all of them: no server or accounts, works offline unless stated, the seed contract is untouched, and saved runs and bests from older versions still load.
@@ -229,3 +234,175 @@ Each hint appears once, the first time it is useful:
 
 - [ ] The solver and the engine agree on both twists, for every hero.
 - [ ] CI replays a winning line for every twisted day, and a comparison shows no ordinary day changed.
+
+---
+
+## 7. Hero bests
+
+**Why:** the game already saves your best for each hero but never shows it. Seeing the gaps is a reason to try all eight.
+
+**What the player sees:** on the Free Run hero pick, each tile has a line like `Best: 14 HP` or `Best: 31/44`. A hero never finished shows `Best: —`.
+
+**Behaviour** *(proposal)*
+
+- The best is over every Free Run with that hero, whatever the seed. Dailies don't count, as today.
+- Twisted runs keep their own bests, so turning a twist switch on or off updates the tiles to match.
+- The daily hero pick is unchanged: it is about the day's deck, not the hero.
+
+**Data and constraints**
+
+- Nothing new to save, and bests from before the update show at once. `bestHero` in `storage.ts` exists but no screen uses it, and it needs to accept twists.
+- Wins use the same green as other results, and the tile's spoken name includes the best.
+
+**Done when**
+
+- [ ] All eight tiles, the twists, the seed field and "Enter the dungeon" still work well at 360x740 in all three themes.
+- [ ] Tests cover: no best, a win, a loss, each twist choice.
+
+---
+
+## 8. Deck view
+
+**Why:** planning around what is still to come is a big part of the game, and today you must memorise what has gone.
+
+**What the player sees** *(owner's design, 2026-12-22)*: tapping "cards left" in the dungeon shows the **entire 44-card deck, with the cards already played greyed out**.
+
+Sketch, with `·` standing for a greyed card:
+
+```
+31 cards left
+
+♣  2  3  ·  5  6  7  ·  9 10  J  Q  ·  A
+♠  2  ·  4  5  6  ·  8  9  ·  J  Q  K  A
+♥  2  3  ·  5  6  ·  8  9  ·
+♦  ·  3  4  5  ·  7  8  ·  ·
+                                 [ Close ]
+```
+
+**Behaviour** *(proposal, except the design above)*
+
+- Cards are sorted by suit and value, never in deck order, so the view gives nothing away about what comes next.
+- **Greyed = played:** beaten monsters, used or wasted potions, and every weapon picked up, including the one in hand.
+- **Not greyed = still to play:** cards in the deck, cards in the current room, and cards from rooms you fled. The number of bright cards always equals "cards left".
+- Cards in the current room get no special mark. In Darkness the face-down card therefore looks like any other unplayed card, and the view can't reveal it.
+- It opens as a sheet over the room, like the pause menu, and closes with Close, Escape or a tap outside. Looking costs nothing and changes nothing. Undo brings the card back to bright.
+- Available with every hero and in every mode.
+
+**Data and constraints**
+
+- Nothing new to save: played cards are the full deck minus `deck` and `room`.
+- "Cards left" must look tappable and be at least 44 px high. The small cards in the view are not buttons.
+- Grey can't be the only sign: also dim and strike through the played cards, and give screen readers a summary per suit, e.g. "Clubs, 10 left: 2, 3, 5…".
+- 13 cards in a row leaves about 25 px each on a 360 px screen. If that is too small to read, wrap the monsters onto two rows.
+
+**Done when**
+
+- [ ] Tests cover: start of a run, after a flee, after Undo, a replaced weapon, Darkness, the last room.
+- [ ] Greyed and bright cards are easy to tell apart in all three themes.
+
+---
+
+## 9. Feats
+
+**Why:** goals beyond the score, and a reason to play differently.
+
+**What the player sees:** a Feats screen, reached from Home, listing each feat as done or not. A new one is announced on the end screen: "New feat: Never look back".
+
+**Behaviour** *(proposal)*
+
+First set, all visible from the start:
+
+| Feat (draft name) | Goal |
+|-------------------|------|
+| First light | Win a run |
+| Full party | Win with all eight heroes; shows progress, e.g. 3/8 |
+| Never look back | Win without fleeing (not the Barbarian, who never can) |
+| Giant slayer | Beat an Ace with a weapon |
+| Untouched | Win with full health |
+| Not a drop wasted | Win without wasting a potion |
+| Into the dark | Win in Darkness |
+| Against the current | Win in The current, having fled at least once |
+
+- Earned when a run ends, in dailies and Free Runs alike. An abandoned run earns nothing.
+- Once earned, a feat is never lost. Feats give no advantage in the game.
+
+**Data and constraints**
+
+- One new saved list of earned feats. Include it in the progress export (feature 2); an import adds feats and never removes any.
+- On first launch, credit what saved bests prove: First light, Full party, and the twist feats where possible. The rest start from zero.
+- Most goals can be read from the finished run. Giant slayer needs a new counter in the run's stats, and older saved runs must still load without it.
+
+**Open decisions**
+
+- [ ] Approve the list and names.
+- [ ] Where on Home? Suggested: a link in the footer, since Home already has five rows.
+
+**Done when**
+
+- [ ] Each feat has a test that earns it and one that just misses it.
+
+---
+
+## 10. Gauntlet
+
+**Why:** a longer game for players who beat single decks.
+
+**What the player sees:** a new mode. Clear a deck, carry on into the next one with what you have left, and see how many decks you survive.
+
+**Behaviour** *(proposal)*
+
+- Pick any hero and, if you like, a seed. One seed decides every deck of the gauntlet, so friends can compare.
+- **Carried over:** health, and the weapon with its last kill.
+- **Between decks:** heal 5, up to the hero's maximum, and refill the Mage's Fireballs. A short screen shows decks cleared and offers Continue or Save & Exit.
+- It ends at death. **Score:** decks cleared, then cards cleared in the last deck, e.g. `2 decks + 17/44`.
+- It has its own bests per hero. It never affects dailies, the streak or Free Run bests.
+- No twists at first.
+
+**Data and constraints**
+
+- Deck 1 is the seed's normal deck. Later decks need a new fixed way to derive their code from the seed. It adds to the seed contract without changing it, and is itself permanent once shipped: pin it with tests.
+- Decks aren't checked, so one may be unwinnable, as in Free Run.
+- A saved run must remember the deck number and totals. The end screen, share image, share line, Continue run and progress export need to know the mode.
+
+**Open decisions**
+
+- [ ] How much healing between decks? 5 is a guess. Simulate or playtest first: if nearly everyone dies in deck 2, the mode isn't fun.
+- [ ] Keep the weapon, or start each deck bare-handed? Suggested: keep it.
+
+**Done when**
+
+- [ ] A run survives closing the game, both in the middle of a deck and between two decks.
+- [ ] Playtests regularly reach deck 2, and sometimes deck 3.
+
+---
+
+## 11. Keyboard play
+
+**Why:** faster play on a computer. Tab and Enter already work, but take many presses.
+
+**What the player sees:** nothing on phones. On a computer, the keys are listed in How to play.
+
+**Behaviour** *(proposal)*
+
+| Key | Does |
+|-----|------|
+| `1` `2` `3` `4` | Play the card in that place: top left, top right, bottom left, bottom right |
+| `W` / `B` / `M` | When asked how to fight: weapon, bare hands, Fireball (magic) |
+| `F` | Flee |
+| `U` | Undo |
+| `D` | Deck view, once feature 8 ships |
+| `Esc` | Cancel the choice, close a sheet, or open the menu |
+
+- A key does exactly what a tap would, including sounds, spoken messages and the reason when a move is blocked. An empty place does nothing.
+- Keys are ignored while a sheet is open (except `Esc`), while typing, and when Ctrl, Alt or Cmd is held, so browser shortcuts keep working.
+- Holding a key down plays one card, not several.
+
+**Data and constraints**
+
+- Reuse the existing tap handlers and the input lock that guards against double taps.
+- Single-key shortcuts can clash with screen readers and voice control, so Settings needs an on/off switch, saved and exported with the other settings.
+
+**Done when**
+
+- [ ] A whole run can be played with these keys alone.
+- [ ] Tests cover: blocked moves, empty places, open sheets, held keys, the off switch.

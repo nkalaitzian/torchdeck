@@ -41,7 +41,7 @@ The owner chose **native execution** for plans: one AI implements every task in 
 
 ## Later features (not in this version)
 
-- Six features with their intended behaviour and a checklist: [future designs](FUTURE.md).
+- Eleven features with their intended behaviour and a checklist: [future designs](FUTURE.md).
 
 ## Open items
 
