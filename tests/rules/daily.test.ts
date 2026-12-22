@@ -16,8 +16,8 @@ test('CONTRACT: daily code and hero pinned', () => {
   `);
   expect([dailyCode('2027-01-01'), dailyHero('2027-01-01')]).toMatchInlineSnapshot(`
     [
-      "P8213WNN",
-      "knight",
+      "A5XWDC9Y",
+      "warlock",
     ]
   `);
 });
@@ -37,14 +37,14 @@ test('CONTRACT: daily decks pinned', () => {
   `);
   expect(shuffleDeck(dailyCode('2027-01-01')).slice(0, 8).map(c => c.id)).toMatchInlineSnapshot(`
     [
-      "D10",
-      "D5",
-      "C3",
-      "H2",
-      "C13",
-      "C4",
-      "H6",
+      "S5",
       "D4",
+      "C4",
+      "C3",
+      "H8",
+      "C6",
+      "C12",
+      "C5",
     ]
   `);
 });

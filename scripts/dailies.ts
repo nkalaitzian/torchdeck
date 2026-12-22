@@ -29,8 +29,10 @@ type Solve = (date: string, hero: HeroId, used: ReadonlySet<string>) => Solved;
 /** Heroes for dates added after the new heroes shipped: all eight (the app's failsafe keeps the first four). */
 export const appendHero = (date: string): HeroId => HERO_ORDER[hash32('hero:' + date) % 8];
 
-/** The new-hero days were inserted from this date on (`--insert-heroes`). */
-export const HEROES_INSERTED_FROM = '';
+/** `--insert-heroes` laid the old days out on every other date from HEROES_INSERTED_FROM, with new-hero
+ * days in between, through the new-hero day after HEROES_INSERTED_UNTIL (the last moved old day). */
+export const HEROES_INSERTED_FROM = '2026-12-25';
+export const HEROES_INSERTED_UNTIL = '2028-12-18';
 
 /** The first unused candidate code proven winnable with the hero: seedText, then seedText#1, #2 ... */
 export function solveDate(date: string, hero: HeroId, used: ReadonlySet<string>, seedText = 'daily:' + date): Solved {
@@ -115,7 +117,10 @@ export function main(argv: string[]): void {
     : mergeDailies(read<Table>(TABLE), read<Lines>(SOLUTIONS), {
       from: FIRST, to: addDays(today, AHEAD), today, redoFrom, solve: (d, hero, used) => solveDate(d, hero, used), log,
     });
-  if (argv.includes('--insert-heroes')) console.log(`Set HEROES_INSERTED_FROM to ${addDays(today, 3)}.`);
+  if (argv.includes('--insert-heroes')) {
+    const last = Object.keys(out.table).at(-1)!;
+    console.log(`Set HEROES_INSERTED_FROM = '${addDays(today, 3)}' and HEROES_INSERTED_UNTIL = '${addDays(last, -1)}'.`);
+  }
   // One date per line, so diffs show exactly which days changed.
   writeFileSync(TABLE, `{\n${Object.entries(out.table).map(([d, e]) => `  ${JSON.stringify(d)}: ${JSON.stringify(e)}`).join(',\n')}\n}\n`);
   writeFileSync(SOLUTIONS, JSON.stringify(out.solutions, null, 2) + '\n');

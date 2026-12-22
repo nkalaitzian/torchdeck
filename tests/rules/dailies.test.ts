@@ -4,6 +4,7 @@ import { newGame } from '../../src/rules/game';
 import { HERO_ORDER, codeFromString, hash32 } from '../../src/rules/seed';
 import { decodeMoves, replay } from '../../src/rules/solver';
 import solutions from '../fixtures/daily-solutions.json';
+import { HEROES_INSERTED_FROM, HEROES_INSERTED_UNTIL } from '../../scripts/dailies';
 
 const DAY = 86_400_000;
 const addDays = (key: string, n: number) => new Date(Date.parse(key + 'T00:00:00Z') + n * DAY).toISOString().slice(0, 10);
@@ -27,11 +28,33 @@ test('the table wins when it has the date', () => {
   expect(dailyHero('2026-12-25', t)).toBe('barbarian');
   expect(derivedHero('2026-12-25')).toBe('cleric');
 });
-test('every entry names a real hero, and the first year keeps the original rotation', () => {
-  const all = Object.entries(entries);
-  expect(all.filter(([, e]) => !HERO_ORDER.includes(e.hero))).toEqual([]);
-  const firstYear = all.filter(([d]) => d <= '2027-12-22');
-  expect(firstYear.map(([d, e]) => [d, e.hero])).toEqual(firstYear.map(([d]) => [d, derivedHero(d)]));
+test('every entry names a real hero, and every code is used once', () => {
+  const all = Object.values(entries);
+  expect(all.filter(e => !HERO_ORDER.includes(e.hero))).toEqual([]);
+  expect(new Set(all.map(e => e.code)).size).toBe(all.length);
+});
+test('days before the new heroes keep the original rotation', () => {
+  const before = Object.keys(entries).filter(d => d < HEROES_INSERTED_FROM);
+  expect(before.length).toBeGreaterThan(0);
+  expect(before.map(d => [d, entries[d].hero])).toEqual(before.map(d => [d, derivedHero(d)]));
+});
+// Proven from the codes themselves: each moved day is the original entry of from+k, and each new day was
+// solved for its own hero.
+const madeFrom = (seedText: string, code: string) => Array.from({ length: 200 }, (_, n) => codeFromString(seedText + (n ? '#' + n : ''))).includes(code);
+test('from the insert on, original days (in order) alternate with Paladin, Rogue, Ranger and Warlock days', () => {
+  const NEW = ['paladin', 'rogue', 'ranger', 'warlock'];
+  const bad: string[] = [];
+  let k = 0;
+  for (let d = HEROES_INSERTED_FROM; d <= HEROES_INSERTED_UNTIL; d = addDays(d, 2), k++) {
+    const orig = addDays(HEROES_INSERTED_FROM, k);
+    const old = entries[d];
+    if (!old || old.hero !== derivedHero(orig) || !madeFrom('daily:' + orig, old.code)) bad.push(`${d} (was ${orig})`);
+    const nd = addDays(d, 1);
+    const fresh = entries[nd];
+    if (!fresh || fresh.hero !== NEW[k % 4] || !madeFrom(`daily:${nd}:${fresh.hero}`, fresh.code)) bad.push(nd);
+  }
+  expect(bad).toEqual([]);
+  expect(k).toBeGreaterThan(300);
 });
 test('the table covers every day from Daily #1 to 60 days ahead', () => {
   const missing: string[] = [];
