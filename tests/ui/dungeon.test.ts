@@ -66,11 +66,47 @@ test('mage gets a fireball option', () => {
   expect(getState()!.health).toBe(20);
   expect(root().textContent).toContain('Fireball ×1');
 });
-test('flee after fleeing shows the reason and the button is disabled', () => {
-  show();
+const notices = () => [...root().querySelectorAll('.flee-notice')].map(n => n.textContent);
+test('after fleeing, a notice says why Flee is locked, then goes away; each blocked tap shows it again', () => {
+  vi.useFakeTimers();
+  try {
+    const text = 'You fled! Clear this room to flee again';
+    show();
+    button('Flee')!.click();
+    expect(button('Flee')!.getAttribute('aria-disabled')).toBe('true');
+    expect(notices()).toEqual([text]);
+    vi.advanceTimersByTime(2000);
+    const before = getState();
+    button('Flee')!.click();
+    expect(getState()).toBe(before); // nothing played, nothing fled
+    vi.advanceTimersByTime(2000);
+    expect(notices()).toEqual([text]); // one notice, its time restarted by the tap
+    vi.advanceTimersByTime(1000);
+    expect(notices()).toEqual([]);
+    button('Flee')!.click();
+    expect(notices()).toEqual([text]);
+  } finally { vi.useRealTimers(); }
+});
+test('a started room shows its notice only when Flee is tapped', () => {
+  show({ room: cards(['C2', 'C3', 'C4', 'H5']) });
+  cardBtn('C2').click();
+  expect(notices()).toEqual([]);
   button('Flee')!.click();
-  expect(button('Flee')!.disabled).toBe(true);
-  expect(root().textContent).toContain('Already fled last room');
+  expect(notices()).toEqual(['Room already started']);
+});
+test('a cleared room and a fled room animate differently, once', () => {
+  const room = () => root().querySelector('.room')!.className;
+  show({ room: cards(['C2', 'C3', 'C4', 'C5']) });
+  expect(room()).toBe('room');
+  cardBtn('C2').click(); cardBtn('C3').click();
+  expect(room()).toBe('room');
+  cardBtn('C4').click();
+  expect(room()).toBe('room dealt');
+  button('☰')!.click();
+  expect(room()).toBe('room');
+  button('Resume')!.click();
+  button('Flee')!.click();
+  expect(room()).toBe('room fled');
 });
 test('resolving the third card renders a new room of 4', () => {
   show({ room: cards(['C2', 'C3', 'C4', 'H5']) });

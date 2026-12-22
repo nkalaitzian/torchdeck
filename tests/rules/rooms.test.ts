@@ -11,7 +11,7 @@ test('flee moves the room to the bottom and blocks a second flee', () => {
   const s = g(); const fled = flee(s);
   expect(fled.deck.slice(-4)).toEqual(s.room);
   expect(fled.room).toEqual(s.deck.slice(0, 4));
-  expect(canFlee(fled)).toEqual({ ok: false, reason: 'Already fled last room' });
+  expect(canFlee(fled)).toEqual({ ok: false, reason: 'You fled! Clear this room to flee again' });
 });
 test('barbarian can never flee', () => {
   expect(canFlee(newGame({ mode: 'free', code: '7K3Q92XM', hero: 'barbarian' })).reason).toBe('Barbarians never flee');

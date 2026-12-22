@@ -112,7 +112,7 @@ Every run, daily or free, has a **seed**: a code that fully decides the deck ord
 
 1. **Home:** title, Daily card (number, today's hero, your best), Free Run card, greyed "Past Dailies - coming later", How to play, theme switcher (3 dots).
 2. **Hero pick:** 4 hero tiles with ability text. Daily: only the day's hero is active, others greyed. Free: any, plus a seed field ("Seed (optional) - leave blank for random"); an invalid-looking entry is accepted and hashed, never rejected.
-3. **Dungeon:** seed code in the header, health bar with number, cards left, hero and ability charges, 2×2 room grid, equipped weapon with its limit, Flee button (disabled with reason when not allowed).
+3. **Dungeon:** seed code in the header, health bar with number, cards left, hero and ability charges, 2×2 room grid, equipped weapon with its limit, Flee button (greyed when not allowed; the reason floats above it for a moment after a flee and on every blocked tap). New cards drop in when a room is cleared and rush in from the side after a flee.
 4. **End:** victory or death, score, best, seed with Copy seed, Share, Play again (same seed), New run, Home.
 5. **How to play:** rules above in plain words, plus the credit line.
 
