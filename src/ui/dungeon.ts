@@ -13,16 +13,15 @@ import { cardFace, KIND_CLASS } from './cardface';
 import { copyText } from './copy';
 import { openDeckView } from './deckview';
 import { h, icon } from './dom';
-import { hintFor, markSeen, skipHints } from './hints';
 import { lockInput } from './inputlock';
 import { openSettings } from './settings';
-import { markStep, stepFor, tutorialDeck, type TutorialHint } from './tutorial';
+import { markStep, stepFor, tutorialDeck, type TutorialStep } from './tutorial';
 
 // Screen-local UI state, reset whenever the dungeon is entered from elsewhere.
 let chooserFor: number | null = null;
 let pulse: 'hurt' | 'heal' | null = null;
 // Where keyboard focus goes after the next redraw, so it never drops to the top of the page.
-let focusTarget: { slot: number } | 'chooser' | 'menu' | 'menu-button' | 'hint' | null = null;
+let focusTarget: { slot: number } | 'chooser' | 'menu' | 'menu-button' | null = null;
 let menuOpen = false;
 // How the room just changed: plays that entrance on the next redraw only.
 let entrance: 'dealt' | 'fled' | null = null;
@@ -70,25 +69,21 @@ export function effectsFor(s: GameState, next: GameState, c: Card, how: How): Ef
 
 const inTutorial = (): boolean => currentScreen().name === 'tutorial';
 const leaveTutorial = (): void => go({ name: 'home' });
-/** The hint on the screen: the tutorial's step, or a first-run hint. */
-const hintNow = (s: GameState) => inTutorial() ? stepFor(s, chooserFor !== null) : hintFor(s);
-const seenHint = (id: string | undefined): void => inTutorial() ? markStep(id) : markSeen(id as Parameters<typeof markSeen>[0]);
-
-/** The next hint, to be spoken after whatever else is said. */
-function spokenHint(s: GameState): string {
-  const hint = hintNow(s);
-  if (!hint) return '';
-  return 'more' in hint ? ` ${hint.text} ${hint.more}` : ` Hint: ${hint.text}`;
+/** The tutorial's step to be spoken after whatever else is said; nothing in a real run. */
+function spokenStep(s: GameState): string {
+  if (!inTutorial()) return '';
+  const step = stepFor(s, chooserFor !== null);
+  return ` ${step.text} ${step.more}`;
 }
 
 /** The tutorial's panel. Got it only when there is nothing to tap. */
-function stepPanel(s: GameState, step: TutorialHint, rerender: () => void): HTMLElement {
+function stepPanel(s: GameState, step: TutorialStep, rerender: () => void): HTMLElement {
   return h('div', { class: 'panel hint', role: 'group', 'aria-label': 'Tutorial' },
     h('p', {}, h('b', {}, step.text), h('br', {}), step.more),
     h('div', { class: 'hint-row' },
       h('button', { class: 'link', onclick: leaveTutorial }, 'Leave tutorial'),
       !!step.step && h('span', { class: 'step' }, step.step),
-      !!step.look && h('button', { class: 'btn primary', onclick: () => { markStep(step.id); announce(spokenHint(s).trim()); rerender(); } }, 'Got it')),
+      !!step.look && h('button', { class: 'btn primary', onclick: () => { markStep(step.id); announce(spokenStep(s).trim()); rerender(); } }, 'Got it')),
   );
 }
 
@@ -99,20 +94,6 @@ function spotlight(root: HTMLElement, target: HTMLElement): void {
   for (let el: HTMLElement = target; el !== main; el = el.parentElement!) {
     for (const other of el.parentElement!.children) if (other !== el && !other.matches('.hint')) other.setAttribute('inert', '');
   }
-}
-
-/** A hint for a first run. It never blocks a move: playing on dismisses it. */
-function hintPanel(s: GameState, root: HTMLElement, rerender: () => void): HTMLElement | null {
-  const hint = hintFor(s);
-  if (!hint) return null;
-  const next = () => { focusTarget = 'hint'; announce(spokenHint(s).trim()); rerender(); };
-  return h('div', { class: 'panel hint', role: 'group', 'aria-label': 'Hint' },
-    h('p', {}, hint.text),
-    h('div', { class: 'hint-row' },
-      h('button', { class: 'link', onclick: () => { skipHints(); next(); } }, 'Skip hints'),
-      !!hint.opens && h('button', { class: 'btn', onclick: () => root.querySelector<HTMLButtonElement>(hint.target!)!.click() }, 'Show me'),
-      h('button', { class: 'btn primary', onclick: () => { markSeen(hint.id); next(); } }, 'Got it')),
-  );
 }
 
 function weaponText(s: GameState): string {
@@ -176,13 +157,12 @@ function darkCard(root: HTMLElement): HTMLButtonElement {
 
 function act(s: GameState, i: number, how: How, rerender: () => void): void {
   const next = resolve(s, i, how);
-  seenHint(hintNow(s)?.id);
   chooserFor = null;
   const { damage, healed } = outcome(s, next);
   pulse = damage > 0 ? 'hurt' : healed > 0 ? 'heal' : null;
   if (next.resolvedInRoom === 0) entrance = 'dealt';
   focusTarget = { slot: s.slots[i] };
-  announce(describe(s, next, s.room[i], how) + spokenHint(next));
+  announce(describe(s, next, s.room[i], how) + spokenStep(next));
   playEffect(...effectsFor(s, next, s.room[i], how));
   setState(next); // an ended run switches to the end screen inside setState
   if (next.status === 'playing') rerender();
@@ -198,7 +178,7 @@ function tapCard(s: GameState, i: number, rerender: () => void): void {
   if (chooserFor !== null) playEffect('tap');
   focusTarget = chooserFor === null ? { slot: s.slots[i] } : 'chooser';
   pulse = null;
-  if (inTutorial()) announce(spokenHint(s).trim());
+  if (inTutorial()) announce(spokenStep(s).trim());
   rerender();
 }
 
@@ -231,7 +211,7 @@ export function render(root: HTMLElement): void {
   menuOpen = false;
   entrance = null;
   draw(root, s);
-  if (hintNow(s)) announce(spokenHint(s).trim());
+  if (inTutorial()) announce(spokenStep(s).trim());
 }
 
 function restart(): void {
@@ -284,7 +264,6 @@ function draw(root: HTMLElement, s: GameState): void {
     if (step) step.focus();
     else if (target === 'chooser') root.querySelector<HTMLButtonElement>('.chooser button')?.focus();
     else if (target === 'menu') root.querySelector<HTMLButtonElement>('.menu-sheet button')?.focus();
-    else if (target === 'hint') root.querySelector<HTMLButtonElement>('.hint .primary, .room .card')?.focus();
     else if (target === 'menu-button') root.querySelector<HTMLButtonElement>('.menu-btn')?.focus();
     else if (target) {
       // The card in that place, else the next one along, else the last.
@@ -301,25 +280,17 @@ function draw(root: HTMLElement, s: GameState): void {
   if (chooserFor !== null && !s.room[chooserFor]) chooserFor = null;
 
   const lesson = inTutorial();
-  const hint = hintNow(s);
-  /** Without a redraw, so the sheet can return focus to the button that opened it. */
-  const hideHint = () => {
-    root.querySelector('.hint')?.remove();
-    root.querySelector('.hint-target')?.classList.remove('hint-target');
-    root.querySelector('.dungeon')?.classList.remove('hinted');
-  };
+  const step = lesson ? stepFor(s, chooserFor !== null) : null;
   const left = cardsLeft(s.deck.length + s.room.length, lesson ? tutorialDeck().length : undefined);
   const deck = h('button', {
     class: 'link deck-open', 'aria-label': `${left.textContent}, show the deck`, onclick: () => {
-      seenHint('deck');
       // The next step is drawn first, under the sheet; closing it lands there.
-      if (lesson) { rerender(); openDeckView(root.querySelector<HTMLElement>('.hint-target') ?? root.querySelector<HTMLElement>('.deck-open')!, s, tutorialDeck()); return; }
-      if (hint?.id === 'deck') hideHint();
+      if (lesson) { markStep('deck'); rerender(); openDeckView(root.querySelector<HTMLElement>('.hint-target') ?? root.querySelector<HTMLElement>('.deck-open')!, s, tutorialDeck()); return; }
       openDeckView(deck, s);
     },
   }, left);
   const copyFallback = h('div', { class: 'copy-fallback', hidden: true });
-  root.append(h('main', { class: hint ? 'screen dungeon hinted' : 'screen dungeon' },
+  root.append(h('main', { class: step ? 'screen dungeon hinted' : 'screen dungeon' },
     h('header', { class: 'top' },
       h('b', { class: heroClass(s.hero) }, hero.fireballMax > 0 ? `${hero.name} · Fireball ×${s.fireballs}`
         : hero.firstFightReduction > 0 && !s.foughtInRoom ? `${hero.name} · Shield ready` : hero.name),
@@ -327,7 +298,7 @@ function draw(root: HTMLElement, s: GameState): void {
         seedButton(formatCode(s.code), copyFallback)),
       h('button', {
         class: 'menu-btn', 'aria-label': 'Menu', 'aria-expanded': String(menuOpen),
-        onclick: () => { seenHint('menu'); menuOpen = true; chooserFor = null; focusTarget = 'menu'; rerender(); },
+        onclick: () => { markStep('menu'); menuOpen = true; chooserFor = null; focusTarget = 'menu'; rerender(); },
       }, icon(MENU_PATH)),
     ),
     copyFallback,
@@ -337,7 +308,7 @@ function draw(root: HTMLElement, s: GameState): void {
     }, h('i', { style: `width:${pct}%` })),
     h('p', { class: 'meta' }, good(`${health} / ${s.maxHealth}`), ' health · ', deck),
     hero.seesNext && s.deck[0] ? h('p', { class: 'next' }, `Next: ${cardName(s.deck[0])} ${s.deck[0].value}`) : null,
-    hint && 'more' in hint ? stepPanel(s, hint, rerender) : hintPanel(s, root, rerender),
+    step && stepPanel(s, step, rerender),
     h('div', { class: enter ? `room ${enter}` : 'room' }, ...[0, 1, 2, 3].map(slot => {
       const i = s.slots.indexOf(slot);
       if (isDark(s, i)) return darkCard(root);
@@ -351,11 +322,10 @@ function draw(root: HTMLElement, s: GameState): void {
         class: 'btn undo',
         onclick: () => {
           const before = s.undo!;
-          seenHint(hint?.id);
           chooserFor = null; pulse = null; focusTarget = { slot: 0 };
           setState(before);
           playEffect('undo');
-          announce(`Move undone. ${before.health} of ${before.maxHealth} health.${spokenHint(before)}`);
+          announce(`Move undone. ${before.health} of ${before.maxHealth} health.${spokenStep(before)}`);
           rerender();
         },
       }, 'Undo'),
@@ -369,12 +339,11 @@ function draw(root: HTMLElement, s: GameState): void {
             return;
           }
           const next = flee(s);
-          seenHint(hint?.id);
           chooserFor = null; pulse = next.health < s.health ? 'hurt' : null; focusTarget = { slot: 0 }; entrance = 'fled';
           const { reason } = canFlee(next);
           setState(next);
           playEffect('flee');
-          announce(`Fled. New room.${next.health < s.health ? ` ${next.health} of ${next.maxHealth} health.` : ''}${reason ? ` ${reason}.` : ''}${spokenHint(next)}`);
+          announce(`Fled. New room.${next.health < s.health ? ` ${next.health} of ${next.maxHealth} health.` : ''}${reason ? ` ${reason}.` : ''}${spokenStep(next)}`);
           rerender();
           if (reason) fleeNotice(root, reason);
         },
@@ -383,8 +352,8 @@ function draw(root: HTMLElement, s: GameState): void {
     fleeCheck.ok ? null : h('p', { id: 'flee-reason', class: 'sr-only' }, fleeCheck.reason!),
     menuOpen ? menu(rerender) : null,
   ));
-  const target = hint?.target && root.querySelector<HTMLElement>(hint.target);
+  const target = step?.target && root.querySelector<HTMLElement>(step.target);
   if (!target) return;
   target.classList.add('hint-target');
-  if (lesson) spotlight(root, target);
+  spotlight(root, target);
 }

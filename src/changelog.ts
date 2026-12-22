@@ -4,6 +4,13 @@ export interface Release { version: string; date: string; title: string; items: 
 
 export const RELEASES: Release[] = [
   {
+    version: '1.17', date: '2026-12-22', title: 'The tutorial for everyone',
+    items: [
+      'Learn to play is on Home for anyone who has not finished it yet. Not for you? Tap its ✕.',
+      'The tutorial replaces the hints during a run, so real runs are free of pop-ups.',
+    ],
+  },
+  {
     version: '1.16', date: '2026-12-22', title: 'Card gallery',
     items: [
       'Cards on Home shows all 44 cards. Tap one to read what it does, and a little about it.',

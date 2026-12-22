@@ -39,21 +39,9 @@ export function isNewPlayer(): boolean {
   try { return !Object.keys(localStorage).some(k => k.startsWith(P)); } catch { return true; }
 }
 
-/** Someone with a run or a result, not only settings. */
-export function hasPlayed(): boolean {
-  try { return Object.keys(localStorage).some(k => k === P + 'run' || k.startsWith(P + 'best:')); } catch { return true; }
-}
-/** Hints already seen; null when that was never saved. */
-export function loadHints(): string[] | null {
-  const seen = getJson('hints');
-  return Array.isArray(seen) ? seen as string[] : null;
-}
-/** Offered on Home until the tutorial or any run has been finished. */
-export function offerTutorial(): boolean {
-  try { return !Object.keys(localStorage).some(k => k === P + 'tutorial' || k.startsWith(P + 'best:')); } catch { return true; }
-}
-export function finishTutorial(): void { set('tutorial', 'done'); }
-export function saveHints(seen: string[]): void { set('hints', JSON.stringify(seen)); }
+/** Home offers the tutorial until it has been finished or dismissed. */
+export const offerTutorial = (): boolean => get('tutorial') === null;
+export function hideTutorial(): void { set('tutorial', 'done'); }
 
 export type TrackId = 'torch' | 'lute' | 'deep';
 export type MusicChoice = 'match' | TrackId | 'off';

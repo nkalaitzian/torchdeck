@@ -4,19 +4,18 @@ import { newGame, type GameState, type Mode } from '../rules/game';
 import type { HeroId } from '../rules/heroes';
 import { readChallenge } from '../rules/link';
 import type { Twist } from '../rules/twists';
-import { clearRun, loadRun, loadTheme, recordResult, saveRun, saveTheme, type ThemeId } from '../storage';
+import { clearRun, hideTutorial, loadRun, loadTheme, recordResult, saveRun, saveTheme, type ThemeId } from '../storage';
 import * as about from './about';
 import { announce } from './announce';
 import * as home from './home';
 import * as dungeon from './dungeon';
 import * as end from './end';
-import { startHints } from './hints';
 import * as gallery from './gallery';
 import * as howto from './howto';
 import { installInputLock, lockInput } from './inputlock';
 import * as past from './past';
 import * as pick from './pick';
-import { completeTutorial, newTutorial, renderReady } from './tutorial';
+import { newTutorial, renderReady } from './tutorial';
 import * as whatsnew from './whatsnew';
 
 /** `from: 'dungeon'` sends Back to the paused run instead of Home. A pick's `dateKey` is a past daily; its
@@ -51,7 +50,7 @@ export function go(screen: Screen): void {
 export function setState(s: GameState | null): void {
   if (current.name === 'tutorial') {
     lesson = s;
-    if (s?.status === 'won') { completeTutorial(); go({ name: 'ready' }); }
+    if (s?.status === 'won') { hideTutorial(); go({ name: 'ready' }); }
     return;
   }
   const wasPlaying = state?.status === 'playing';
@@ -103,7 +102,6 @@ export function start(): void {
   installInputLock();
   announce(''); // the live region must exist before its first message, or that one may go unspoken
   whatsnew.unread(); // before anything is saved, even when a link skips Home: it tells a new player by that
-  startHints();
   window.addEventListener('hashchange', openLink);
   const saved = loadRun();
   try {

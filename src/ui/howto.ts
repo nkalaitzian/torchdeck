@@ -1,7 +1,5 @@
-import { announce } from './announce';
 import { back, startTutorial } from './app';
 import { h } from './dom';
-import { resetHints } from './hints';
 
 export const CREDIT = 'Room rules inspired by the solitaire card game Scoundrel by Zach Gage and Kurt Bieg.';
 
@@ -9,9 +7,6 @@ const p = (text: string) => h('p', {}, text);
 const li = (...parts: (string | Node)[]) => h('li', {}, ...parts);
 
 export function render(root: HTMLElement): void {
-  const hints = h('button', {
-    class: 'btn', onclick: () => { resetHints(); hints.textContent = 'Hints are on again'; announce('Hints are on again'); },
-  }, 'Show hints again');
   root.append(h('main', { class: 'screen howto' },
     h('h1', {}, 'How to play'),
     p('Get through the whole deck alive. The deck has 44 cards: monsters, potions and weapons.'),
@@ -63,7 +58,6 @@ export function render(root: HTMLElement): void {
         li('Used potions and monsters beaten bare-handed go to a discard pile.'),
       ),
     ),
-    hints,
     h('p', { class: 'credit' }, CREDIT),
     h('div', { class: 'float-foot' }, h('button', { class: 'btn primary', onclick: back }, 'Back')),
   ));

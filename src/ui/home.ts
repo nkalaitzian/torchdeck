@@ -1,8 +1,9 @@
 import { dailyHero, dailyNumber, localDateKey } from '../rules/daily';
 import type { RunResult } from '../rules/score';
-import { bestDaily, dailyRecord, dailyStreak, loadTheme, offerTutorial, type ThemeId } from '../storage';
+import { bestDaily, dailyRecord, dailyStreak, hideTutorial, loadTheme, offerTutorial, type ThemeId } from '../storage';
 import { twistText } from '../rules/twists';
 import { currentScreen, getState, go, setTheme, startTutorial } from './app';
+import { announce } from './announce';
 import { cardsLeft, good, heroName } from './accent';
 import { h } from './dom';
 import { openSettings } from './settings';
@@ -52,6 +53,24 @@ function continueCard(): HTMLElement | null {
   );
 }
 
+/** The tutorial, with an x of its own on top: a button can't hold another button. */
+function learnCard(root: HTMLElement): HTMLElement | null {
+  if (!offerTutorial()) return null;
+  const dismiss = () => {
+    hideTutorial();
+    go({ name: 'home' });
+    root.querySelector<HTMLButtonElement>('.mode')!.focus();
+    announce('Tutorial hidden. You can still start it from How to play.');
+  };
+  return h('div', { class: 'learn-card' },
+    h('button', { class: 'panel mode learn', onclick: startTutorial },
+      h('b', {}, h('span', { 'aria-hidden': 'true' }, '🎓 '), 'Learn to play'),
+      h('span', {}, 'A guided mini dungeon · 11 cards'),
+    ),
+    h('button', { class: 'dismiss', 'aria-label': 'Hide the tutorial', title: 'Hide the tutorial', onclick: dismiss }, '✕'),
+  );
+}
+
 export function render(root: HTMLElement): void {
   const news = unread(); // first: it tells a new player by nothing being saved yet
   const key = localDateKey(new Date());
@@ -72,10 +91,7 @@ export function render(root: HTMLElement): void {
     ),
     message ? h('p', { class: 'panel notice' }, message) : null, // spoken through announce()
     continueCard(),
-    offerTutorial() && h('button', { class: 'panel mode learn', onclick: startTutorial },
-      h('b', {}, h('span', { 'aria-hidden': 'true' }, '🎓 '), 'Learn to play'),
-      h('span', {}, 'A guided mini dungeon · 11 cards'),
-    ),
+    learnCard(root),
     h('button', { class: 'panel mode', onclick: () => go({ name: 'pick', mode: 'daily' }) },
       h('b', {}, h('span', { 'aria-hidden': 'true' }, '☀ '), `Daily Dungeon #${dailyNumber(key)}`),
       h('span', {}, "Today's deck · today's hero: ", heroName(dailyHero(key))),

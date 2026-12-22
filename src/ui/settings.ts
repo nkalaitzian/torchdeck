@@ -4,7 +4,6 @@ import { exportProgress, importProgress, readProgress, type MusicChoice, type Tr
 import { announce } from './announce';
 import { go, setTheme } from './app';
 import { h } from './dom';
-import { skipHints } from './hints';
 import { openSheet } from './sheet';
 
 const count = (n: number, what: string) => `${n} ${what}${n === 1 ? '' : 's'}`;
@@ -24,7 +23,6 @@ async function importFile(file: File): Promise<{ message: string; changed: boole
   if (!window.confirm(`Add ${p.daily} daily and ${p.free} Free Run results and replace your settings? Better results you already have are kept.${skipped}`)) return null;
   const done = importProgress(p);
   if (!done) return { message: "Nothing was imported: this browser couldn't save it.", changed: false };
-  if (p.bests.length > 0) skipHints(); // not a new player after all
   if (p.theme) setTheme(p.theme);
   if (p.sound) setSound(p.sound);
   return { message: `Imported: ${count(done.added, 'new result')}, ${done.better} better than yours.`, changed: true };

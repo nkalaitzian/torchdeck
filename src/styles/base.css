@@ -295,13 +295,13 @@ button:disabled { cursor: default; }
 .new-tag { padding: 1px 8px; border-radius: 999px; background: var(--accent); color: var(--bg-solid); font-weight: 700; }
 .earlier { margin: 0; text-align: center; font-size: 13px; opacity: 0.75; }
 
-/* First-run hints. The cards shrink a little, so the hint and Flee both stay on the screen. */
+/* The tutorial's panel. The cards shrink a little, so it and Flee both stay on the screen. */
 .hint { padding: 8px 12px 6px; border-color: var(--accent); font-size: 14px; }
 .hint p { margin: 0 0 4px; line-height: 1.35; }
 .hint-row { display: flex; align-items: center; gap: 8px; }
 .hint-row .link { margin-right: auto; }
 .hint-row .btn { padding: 0 14px; }
-/* What a hint or a tutorial step is about: a glowing ring (::before) and an arrow (::after). */
+/* What a tutorial step is about: a glowing ring (::before) and an arrow (::after). */
 .hint-target { position: relative; }
 .hint-target::before {
   content: ''; position: absolute; inset: -5px; pointer-events: none;
@@ -315,19 +315,23 @@ button:disabled { cursor: default; }
 /* Its tap area is taller than its line, so the ring goes around the words, and the arrow beside them. */
 .deck-open.hint-target::before { inset: 9px -4px; border-width: 2px; border-radius: 8px; }
 .deck-open.hint-target::after { content: '◀'; left: calc(100% + 8px); top: 50%; bottom: auto; translate: 0 -50%; font-size: 18px; }
-.room.hint-target::after { content: none; }
 @media (prefers-reduced-motion: no-preference) {
   .hint-target::before { outline: 2px solid var(--accent); animation: ring 1.4s ease-out infinite; }
   .hint-target::after { animation: point 0.7s ease-in-out infinite alternate; }
 }
 @keyframes ring { from { outline-offset: 0; } to { outline-offset: 9px; outline-color: transparent; } }
 @keyframes point { to { opacity: 0.45; } }
-/* The tutorial darkens the rest: the ring's shadow covers the screen, and the panel stays above it. */
+/* The rest goes dark: the ring's shadow covers the screen, and the panel stays above it. */
 .spot .hint-target, .spot .meta:has(.hint-target) { position: relative; z-index: 15; }
 .spot .hint-target::before { box-shadow: 0 0 16px 3px var(--accent), 0 0 0 200vmax rgba(0, 0, 0, 0.62); }
 .spot .hint { position: relative; z-index: 16; }
 .step { font-size: 13px; opacity: 0.75; }
-.home .learn { border-color: var(--accent); box-shadow: var(--accent-glow); }
+.home .learn { border-color: var(--accent); box-shadow: var(--accent-glow); padding-right: 56px; }
+.learn-card { position: relative; }
+.dismiss {
+  position: absolute; right: 4px; top: 50%; translate: 0 -50%; width: 44px; height: 44px; padding: 0;
+  background: none; border: none; font-size: 16px; opacity: 0.75;
+}
 .dungeon.hinted .card, .dungeon.hinted .gap { max-height: min(32dvh, (100dvh - 354px) / 2); }
 
 /* Deck view: nine in a row fits the potions and weapons exactly, and the monsters on two rows */
