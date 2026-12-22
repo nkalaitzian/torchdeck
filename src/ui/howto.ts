@@ -43,7 +43,7 @@ export function render(root: HTMLElement): void {
     ),
     h('h2', {}, 'Winning'),
     p('Health 0 means death; your score is the cards you cleared. Clear all 44 and your score is the health you have left.'),
-    p('Daily Dungeon: everyone gets the same deck and hero each day. Free Run: any hero, a random deck, or type a seed to play a friend\'s deck.'),
+    p('Daily Dungeon: everyone gets the same deck and hero each day. Free Run: any hero, a random deck, or type a seed. To send a friend your deck, tap Copy link when a run ends.'),
     h('details', { class: 'panel irl' },
       h('summary', {}, 'Play it with a real deck'),
       h('ul', {},

@@ -1,6 +1,9 @@
 import { playEffect, refreshMusic, startAudio } from '../audio';
 import { localDateKey } from '../rules/daily';
 import { newGame, type GameState, type Mode } from '../rules/game';
+import type { HeroId } from '../rules/heroes';
+import { readChallenge } from '../rules/link';
+import type { Twist } from '../rules/twists';
 import { clearRun, loadRun, loadTheme, recordResult, saveRun, saveTheme, type ThemeId } from '../storage';
 import * as about from './about';
 import { announce } from './announce';
@@ -13,8 +16,9 @@ import * as past from './past';
 import * as pick from './pick';
 import * as whatsnew from './whatsnew';
 
-/** `from: 'dungeon'` sends Back to the paused run instead of Home. A pick's `dateKey` is a past daily; `month` is YYYY-MM. */
-export type Screen = { name: 'home' | 'whatsnew' } | { name: 'howto' | 'about'; from?: 'dungeon' } | { name: 'pick'; mode: Mode; dateKey?: string } | { name: 'past'; month?: string } | { name: 'dungeon' } | { name: 'end' };
+/** `from: 'dungeon'` sends Back to the paused run instead of Home. A pick's `dateKey` is a past daily; its
+ * `seed`, `hero` and `twists` come from a challenge link. `month` is YYYY-MM. */
+export type Screen = { name: 'home'; message?: string } | { name: 'whatsnew' } | { name: 'howto' | 'about'; from?: 'dungeon' } | { name: 'pick'; mode: Mode; dateKey?: string; seed?: string; hero?: HeroId; twists?: Twist[] } | { name: 'past'; month?: string } | { name: 'dungeon' } | { name: 'end' };
 
 type Render = (root: HTMLElement) => void;
 const screens: Record<Screen['name'], Render> = {
@@ -67,17 +71,29 @@ export function setTheme(t: ThemeId): void {
   refreshMusic();
 }
 
+/** Opens the challenge in the page's address, if there is one. It is cleared, so a reload doesn't open it again. */
+export function openLink(): boolean {
+  const challenge = readChallenge(location.hash, localDateKey(new Date()));
+  if (!challenge) return false;
+  history.replaceState(null, '', location.pathname + location.search);
+  go(challenge);
+  if (challenge.name === 'home') announce(challenge.message);
+  return true;
+}
+
 export function start(): void {
   applyTheme(loadTheme());
   startAudio();
   installInputLock();
   announce(''); // the live region must exist before its first message, or that one may go unspoken
+  whatsnew.unread(); // before anything is saved, even when a link skips Home: it tells a new player by that
+  window.addEventListener('hashchange', openLink);
   const saved = loadRun();
   try {
-    if (saved?.status === 'playing') {
-      state = saved;
-      go({ name: 'dungeon' });
-    } else go({ name: 'home' });
+    if (saved?.status === 'playing') state = saved;
+    if (openLink()) return; // the saved run waits on Home
+    if (state) go({ name: 'dungeon' });
+    else go({ name: 'home' });
   } catch {
     // A saved run that passed the checks but still can't be drawn: drop it rather than show a blank page.
     setState(null);

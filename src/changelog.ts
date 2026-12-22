@@ -4,6 +4,13 @@ export interface Release { version: string; date: string; title: string; items: 
 
 export const RELEASES: Release[] = [
   {
+    version: '1.12', date: '2026-12-22', title: 'Challenge a friend',
+    items: [
+      'Copy link on the end screen: your friend opens the same deck, hero and twists with one tap.',
+      'Links to a daily work too, also after that day is over.',
+    ],
+  },
+  {
     version: '1.11', date: '2026-12-22', title: "What's new page",
     items: [
       'See what changed since you last looked. The button on Home lights up when there is something new.',
