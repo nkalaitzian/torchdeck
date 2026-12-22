@@ -45,7 +45,8 @@ interface Node {
   fireballs: number;
   potionUsed: number;
   resolved: number;
-  fledLast: boolean;
+  fleeStreak: number;
+  fought: boolean;
   finalRoom: boolean;
   room: Card[];
   deck: Card[];
@@ -61,23 +62,28 @@ export function solve(start: GameState, budget: number): Move[] | null {
   let steps = 0;
   const path: Move[] = [];
 
-  const key = (n: Node) => `${n.weapon}.${n.lastKill}.${n.fireballs}.${n.potionUsed}.${n.resolved}.${+n.fledLast}|${n.room.map(c => c.id).join(',')}|${n.deck.map(c => c.id).join(',')}`;
+  const key = (n: Node) => `${n.weapon}.${n.lastKill}.${n.fireballs}.${n.potionUsed}.${n.resolved}.${n.fleeStreak}.${+n.fought}|${n.room.map(c => c.id).join(',')}|${n.deck.map(c => c.id).join(',')}`;
 
   function deal(n: Node): Node {
     const take = Math.max(0, 4 - n.room.length);
     const deck = n.deck.slice(take);
-    return { ...n, room: [...n.room, ...n.deck.slice(0, take)], deck, finalRoom: deck.length === 0, resolved: 0, potionUsed: 0 };
+    return { ...n, room: [...n.room, ...n.deck.slice(0, take)], deck, finalRoom: deck.length === 0, resolved: 0, potionUsed: 0, fought: false };
   }
 
   /** The state after a move, 'won', or null when the move kills you. */
   function after(n: Node, i: number, how: How): Node | 'won' | null {
     const c = n.room[i];
-    let { health, weapon, lastKill, fireballs, potionUsed } = n;
+    let { health, weapon, lastKill, fireballs, potionUsed, fought } = n;
     if (c.kind === 'monster') {
+      let damage = 0;
       if (how === 'fireball') fireballs -= 1;
-      else if (how === 'weapon') { health -= Math.max(0, c.value - weapon); lastKill = c.value; }
-      else health -= c.value;
+      else if (how === 'weapon') { damage = Math.max(0, c.value - weapon); lastKill = c.value; }
+      else damage = c.value;
+      if (!fought) damage = Math.max(0, damage - hero.firstFightReduction);
+      fought = true;
+      health -= damage;
       if (health <= 0) return null;
+      health = Math.min(max, health + hero.healPerKill);
     } else if (c.kind === 'weapon') { weapon = c.value; lastKill = 99; }
     else {
       const heal = potionUsed === 0 ? c.value : potionUsed === 1 && hero.secondPotionHalf ? Math.floor(c.value / 2) : 0;
@@ -85,11 +91,11 @@ export function solve(start: GameState, budget: number): Move[] | null {
       potionUsed += 1;
     }
     const room = n.room.filter((_, k) => k !== i);
-    const next: Node = { ...n, health, weapon, lastKill, fireballs, potionUsed, room, resolved: n.resolved + 1 };
+    const next: Node = { ...n, health, weapon, lastKill, fireballs, potionUsed, fought, room, resolved: n.resolved + 1 };
     const done = n.finalRoom ? room.length === 0 : next.resolved === 3;
     if (!done) return next;
     if (n.finalRoom) return 'won';
-    return deal({ ...next, fledLast: false });
+    return deal({ ...next, fleeStreak: 0 });
   }
 
   function moves(n: Node): [Move, Node | 'won'][] {
@@ -101,8 +107,8 @@ export function solve(start: GameState, budget: number): Move[] | null {
       if (n.weapon > 0 && (c.value < n.lastKill || (hero.weaponHitsEqual && c.value === n.lastKill))) add(i, 'weapon');
       add(i, 'bare');
     });
-    if (hero.canFlee && !n.finalRoom && !n.fledLast && n.resolved === 0) {
-      out.push([{ flee: true }, deal({ ...n, deck: [...n.deck, ...n.room], room: [], fledLast: true })]);
+    if (hero.canFlee && !n.finalRoom && n.fleeStreak < hero.maxFleeStreak && n.resolved <= (hero.fleeAfterOne ? 1 : 0)) {
+      out.push([{ flee: true }, deal({ ...n, deck: [...n.deck, ...n.room], room: [], fleeStreak: n.fleeStreak + 1 })]);
     }
     // Most health first; a win beats everything.
     const score = (r: Node | 'won') => (r === 'won' ? Infinity : r.health);
@@ -131,7 +137,7 @@ export function solve(start: GameState, budget: number): Move[] | null {
   const root: Node = {
     health: start.health, weapon: start.weapon?.card.value ?? 0, lastKill: start.weapon?.lastKill ?? 99,
     fireballs: start.fireballs, potionUsed: start.potionUsedInRoom, resolved: start.resolvedInRoom,
-    fledLast: start.fleeStreak > 0, finalRoom: start.finalRoom, room: start.room, deck: start.deck,
+    fleeStreak: start.fleeStreak, fought: start.foughtInRoom, finalRoom: start.finalRoom, room: start.room, deck: start.deck,
   };
   return search(root) ? path : null;
 }

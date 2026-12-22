@@ -1,6 +1,7 @@
 import { buildDeck } from '../../src/rules/cards';
-import { newGame, type GameState } from '../../src/rules/game';
-import { codeFromString, type HeroId } from '../../src/rules/seed';
+import { canFlee, flee, newGame, options, resolve, type GameState } from '../../src/rules/game';
+import { HEROES } from '../../src/rules/heroes';
+import { codeFromString, hash32, mulberry32, type HeroId } from '../../src/rules/seed';
 import { decodeMoves, encodeMoves, replay, solve, type Move } from '../../src/rules/solver';
 
 const byId = new Map(buildDeck().map(c => [c.id, c]));
@@ -39,3 +40,44 @@ test('solve proves a real daily deck and the line replays to a win', () => {
   expect(line).not.toBeNull();
   expect(replay(s, line!).status).toBe('won');
 }, 30_000);
+
+/** Exhaustive search through the real engine: the reference the solver must agree with. */
+function winnable(s: GameState): boolean {
+  if (s.status === 'won') return true;
+  if (s.status === 'dead') return false;
+  const next: GameState[] = [];
+  s.room.forEach((c, i) => {
+    if (c.kind !== 'monster') return next.push(resolve(s, i, 'use'));
+    const o = options(s, i);
+    if (o.fireball) next.push(resolve(s, i, 'fireball'));
+    if (o.weapon) next.push(resolve(s, i, 'weapon'));
+    next.push(resolve(s, i, 'bare'));
+  });
+  if (canFlee(s).ok) next.push(flee(s));
+  return next.some(winnable);
+}
+
+test.each(['paladin', 'rogue', 'ranger', 'warlock'] as const)('solver agrees with the engine on small %s positions', hero => {
+  const rand = mulberry32(hash32('agree:' + hero));
+  const pick = <T>(xs: T[]) => xs[Math.floor(rand() * xs.length)];
+  const all = buildDeck();
+  let wins = 0;
+  for (let t = 0; t < 300; t++) {
+    const pool = all.toSorted(() => rand() - 0.5).slice(0, 4 + Math.floor(rand() * 5));
+    const room = pool.slice(0, 4);
+    const deck = pool.slice(4);
+    const base = newGame({ mode: 'free', code: '7K3Q92XM', hero });
+    const w = pick([null, ...all.filter(c => c.kind === 'weapon')]);
+    const s: GameState = {
+      ...base, room, deck, finalRoom: deck.length === 0,
+      health: 1 + Math.floor(rand() * base.maxHealth),
+      weapon: w && { card: w, lastKill: pick([null, 5, 9, 12]), kills: 0 },
+      fleeStreak: Math.floor(rand() * (HEROES[hero].maxFleeStreak + 1)),
+    };
+    const line = solve(s, 1_000_000);
+    expect([t, line !== null]).toEqual([t, winnable(s)]);
+    if (line) wins++;
+    expect(line ? replay(s, line).status : 'won').toBe('won');
+  }
+  expect(wins).toBeGreaterThan(10);
+});
