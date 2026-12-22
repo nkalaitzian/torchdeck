@@ -2,6 +2,7 @@
 import { emptyStats, type GameState } from './rules/game';
 import { HEROES, type HeroId } from './rules/heroes';
 import { better, resultOf, type RunResult } from './rules/score';
+import { TWIST_ORDER, type Twist } from './rules/twists';
 
 export type ThemeId = 'parchment' | 'torchlit' | 'flat';
 const THEMES: ThemeId[] = ['parchment', 'torchlit', 'flat'];
@@ -62,9 +63,12 @@ export function loadRun(): GameState | null {
   if (!isRun(s)) { clearRun(); return null; }
   // Runs saved before the new heroes have one flee flag, which became a streak.
   const { fledLastRoom, ...run } = s as GameState & { fledLastRoom?: boolean };
+  // Runs saved before twists have none.
+  const twists = TWIST_ORDER.filter(t => Array.isArray(s.twists) && s.twists.includes(t));
   // Runs saved before stats existed: fill the new fields with defaults.
   return {
     ...run,
+    twists,
     stats: { ...emptyStats(), ...s.stats },
     killedBy: s.killedBy ?? null,
     fleeStreak: s.fleeStreak ?? (fledLastRoom ? 1 : 0),
@@ -72,7 +76,7 @@ export function loadRun(): GameState | null {
     // Runs saved before cards kept their place in the grid.
     slots: s.slots ?? s.room!.map((_, i) => i),
     weapon: s.weapon ? { ...s.weapon, kills: s.weapon.kills ?? 0 } : null,
-    undo: isRun(s.undo) ? s.undo : null,
+    undo: isRun(s.undo) ? { ...s.undo, twists } : null,
   };
 }
 
@@ -86,17 +90,20 @@ function offerBest(key: string, r: RunResult): void {
   if (!old || better(r, old)) set('best:' + key, JSON.stringify(r));
 }
 
+/** Twisted runs have their own bests; a run without twists keeps the plain key. */
+const twistKey = (twists: Twist[]) => twists.length > 0 ? `:${twists.join('+')}` : '';
+
 /** Store a finished run's result wherever it beats the best. Free runs never touch a daily's best. */
 export function recordResult(s: GameState): void {
   if (s.status === 'playing') return;
   const r = resultOf(s);
   if (s.mode === 'daily' && s.dateKey) offerBest(`daily:${s.dateKey}`, r);
   else if (s.mode === 'free') {
-    offerBest(`free:${s.code}:${s.hero}`, r);
-    offerBest(`hero:${s.hero}`, r);
+    offerBest(`free:${s.code}:${s.hero}${twistKey(s.twists)}`, r);
+    offerBest(`hero:${s.hero}${twistKey(s.twists)}`, r);
   }
 }
 
 export const bestDaily = (dateKey: string) => loadBest(`daily:${dateKey}`);
-export const bestFree = (code: string, hero: HeroId) => loadBest(`free:${code}:${hero}`);
+export const bestFree = (code: string, hero: HeroId, twists: Twist[] = []) => loadBest(`free:${code}:${hero}${twistKey(twists)}`);
 export const bestHero = (hero: HeroId) => loadBest(`hero:${hero}`);

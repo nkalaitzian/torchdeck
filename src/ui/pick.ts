@@ -3,6 +3,7 @@ import { dailyCode, dailyHero, dailyNumber, dateLabel, localDateKey } from '../r
 import { newGame } from '../rules/game';
 import { HEROES, HERO_ORDER, type HeroId } from '../rules/heroes';
 import { formatCode, parseSeedInput, randomCode } from '../rules/seed';
+import { TWISTS, TWIST_ORDER } from '../rules/twists';
 import { bestDaily } from '../storage';
 import { currentScreen, getState, go, setState } from './app';
 import { heroClass } from './accent';
@@ -25,21 +26,33 @@ export function render(root: HTMLElement): void {
       onclick: () => {
         chosen = id;
         tiles.forEach((t, i) => t.setAttribute('aria-pressed', String(HERO_ORDER[i] === id)));
+        const current = twists[TWIST_ORDER.indexOf('current')];
+        if (!hero.canFlee) current.setAttribute('aria-pressed', 'false');
+        current.disabled = !hero.canFlee;
       },
     }, h('b', { class: heroClass(id) }, hero.name), h('span', {}, hero.blurb),
       h('span', { class: `diff diff-${hero.difficulty.toLowerCase()}` }, hero.difficulty));
   });
 
+  const twists = TWIST_ORDER.map(id => {
+    const btn = h('button', {
+      class: 'panel twist', 'aria-pressed': 'false',
+      onclick: () => btn.setAttribute('aria-pressed', String(btn.getAttribute('aria-pressed') !== 'true')),
+    }, h('b', {}, TWISTS[id].name), h('span', {}, TWISTS[id].blurb));
+    return btn;
+  });
+
   const seed = daily ? null : h('input', {
     id: 'seed', type: 'text', inputmode: 'text', autocapitalize: 'characters', autocomplete: 'off',
-    autocorrect: 'off', spellcheck: 'false', maxlength: 64, placeholder: 'blank = random · e.g. 7K3Q-92XM',
+    autocorrect: 'off', spellcheck: 'false', maxlength: 64, placeholder: 'Seed (optional) · e.g. 7K3Q-92XM',
   });
 
   const enter = () => {
     if (getState()?.status === 'playing' && !window.confirm("Replace your saved run? It won't count toward your bests.")) return;
     const s = daily
       ? newGame({ mode: 'daily', code: dailyCode(key), hero: chosen, dateKey: key })
-      : newGame({ mode: 'free', code: parseSeedInput(seed!.value) ?? randomCode(), hero: chosen });
+      : newGame({ mode: 'free', code: parseSeedInput(seed!.value) ?? randomCode(), hero: chosen,
+        twists: TWIST_ORDER.filter((_, i) => twists[i].getAttribute('aria-pressed') === 'true') });
     setState(s);
     playEffect('deal');
     go({ name: 'dungeon' });
@@ -49,12 +62,13 @@ export function render(root: HTMLElement): void {
     h('header', { class: 'pick-head' },
       h('h1', {}, daily ? `Daily #${dailyNumber(key)}` : 'Free Run'),
       h('p', { class: 'sub' }, past ? `${dateLabel(past)} · everyone plays the ${HEROES[chosen].name}`
-        : daily ? `Everyone plays this deck as the ${HEROES[chosen].name} today` : 'Pick your hero'),
+        : daily ? `Everyone plays this deck as the ${HEROES[chosen].name} today` : 'Pick your hero, and a twist if you like'),
       !!past && h('p', { class: 'sub' }, 'Seed ', h('b', { class: 'code' }, formatCode(dailyCode(past))), ' · Your best: ', resultText(bestDaily(past))),
     ),
     h('div', { class: 'hero-grid' }, ...tiles),
+    !daily && h('div', { class: 'hero-grid', role: 'group', 'aria-label': 'Twists (optional)' }, ...twists),
     h('div', { class: 'spacer' }),
-    seed && h('label', { for: 'seed', class: 'seed-label' }, 'Seed (optional)'),
+    seed && h('label', { for: 'seed', class: 'sr-only' }, 'Seed (optional)'),
     seed,
     h('button', { class: 'btn primary', onclick: enter }, 'Enter the dungeon'),
     h('button', { class: 'link back', onclick: () => go(past ? { name: 'past', month: past.slice(0, 7) } : { name: 'home' }) }, 'Back'),
