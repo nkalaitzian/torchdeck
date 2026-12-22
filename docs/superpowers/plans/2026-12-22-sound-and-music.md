@@ -1,5 +1,7 @@
 # Sound and music - implementation plan
 
+**Status: done (2026-12-22).** History only: do not execute it. The code and specs win where they differ.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:executing-plans (native, one session), with the owner's per-task routine in `AGENTS.md`.
 
 **Goal:** Theme-matched music, an effect for every dungeon move, and a Settings modal for sound.
