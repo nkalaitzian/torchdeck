@@ -51,15 +51,15 @@ There is one sensible way, so this is the design rather than a choice:
 ### Heroes
 
 - `HeroId` and `HERO_ORDER` gain `'paladin' | 'rogue' | 'ranger' | 'warlock'`, appended after the current four in that order (so `derivedHero`'s `% 4` and the existing table are untouched).
-- `Hero` gains fields, defaulting off in `base`: `firstFightReduction: number` (Paladin 2), `fleeAfterOne: boolean` and `maxFleeStreak: number` (Rogue true, 2; everyone else false, 1), `seesNext: boolean` (Ranger), `healPerKill: number` (Warlock 1, with `startHealth: 16`).
+- `Hero` gains fields, defaulting off in `base`: `firstFightReduction: number` (Paladin 1), `fleeAfterOne: boolean` and `maxFleeStreak: number` (Rogue true, 2; everyone else false, 1), `seesNext: boolean` (Ranger), `firstKillHeal: number` (Warlock 1, with `startHealth: 16`).
 - Each hero's `ability` text and `blurb` as in the table above (the builder may polish wording; the blurb must fit a tile).
 
 ### Engine rules (`game.ts`)
 
-- **Paladin:** state tracks whether a monster has been fought in the current room (reset when a room is dealt). The first monster resolved in a room by any method deals `max(0, damage − 2)`; a Fireball deals 0 anyway.
+- **Paladin:** state tracks whether a monster has been fought in the current room (reset when a room is dealt). The first monster resolved in a room by any method deals `max(0, damage − 1)`; a Fireball deals 0 anyway.
 - **Rogue:** state tracks the flee streak (consecutive flees with no completed room). Rogue may flee when `resolvedInRoom <= 1` and the streak is below 2; the others when `resolvedInRoom === 0` and the streak is 0 (today's rule). Fleeing after one card sends the 3 untouched cards to the bottom of the deck in room order; the played card stays played. Completing a room resets the streak. The final room can never be fled. This also guarantees the run always progresses (two flees at most, then a room must be completed).
 - **Ranger:** no rule change; the dungeon shows the deck's top card.
-- **Warlock:** after a monster is beaten (health still above 0), heal `healPerKill` up to max. Counts in the `healed` stat.
+- **Warlock:** after the first monster beaten in a room (health still above 0), heal `firstKillHeal` up to max; later kills in that room heal nothing. Counts in the `healed` stat.
 - Flee reasons shown above the Flee button update to match ("You fled twice! Clear this room to flee again", "Room already started" when more than one card is played, etc.).
 
 ### Solver (`solver.ts`)
