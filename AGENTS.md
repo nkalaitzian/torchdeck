@@ -35,6 +35,7 @@ The design wins any disagreement with a plan. While a plan is under way, `.super
 - Seeds are permanent: don't change the code format, hash, PRNG, date-to-hero or shuffle. Each daily's code and hero come from `src/rules/dailies.json` (proven winnable); never edit an entry less than 3 days ahead. Extend it with `npm run dailies` (about 15 minutes for a year); after a rules change, `npm run dailies -- --redo-from <date>`; CI fails when fewer than 60 days remain. A date missing from the table falls back to the original derivation. Changing `LAUNCH_DATE` renumbers every daily. Heroes: append to `HERO_ORDER` only; every hero rule lives in both `src/rules/game.ts` and `src/rules/solver.ts` (the solver agreement test checks them).
 - `docs/source/` and `docs/brand/tests/` are local-only and git-ignored; keep them out of commits.
 - On Windows here, use `python3`, not `python`.
+- Keep the Playwright browser silent: it runs on the owner's computer while they do other things. Before the first `goto` of every session, and again after closing the browser, run `await page.context().addInitScript(() => { delete window.AudioContext; delete window.webkitAudioContext; })`. Skip it only to check the sound itself, and warn the owner first.
 - When opening a PR, always put screenshots of the change in its description. Upload them with `gh pr create --attach ./shot.png` (or `gh pr edit --attach`); a `![alt](./shot.png)` in the body is rewritten to the uploaded image. Don't commit them.
 
 ## Per-task routine (owner's standing instruction, 2026-12-21)
