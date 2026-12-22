@@ -4,9 +4,9 @@ import { newGame } from '../rules/game';
 import { HEROES, HERO_ORDER, type HeroId } from '../rules/heroes';
 import { formatCode, parseSeedInput, randomCode } from '../rules/seed';
 import { TWISTS, TWIST_ORDER } from '../rules/twists';
-import { bestDaily } from '../storage';
+import { bestDaily, bestHero } from '../storage';
 import { currentScreen, getState, go, setState } from './app';
-import { heroClass } from './accent';
+import { good, heroClass } from './accent';
 import { h } from './dom';
 import { resultText } from './home';
 
@@ -17,7 +17,8 @@ export function render(root: HTMLElement): void {
   const key = past ?? localDateKey(new Date());
   let chosen: HeroId = daily ? dailyHero(key) : 'knight';
 
-  const tiles = HERO_ORDER.map(id => {
+  const bests = HERO_ORDER.map(() => h('span', { class: 'hero-best' }));
+  const tiles = HERO_ORDER.map((id, at) => {
     const hero = HEROES[id];
     return h('button', {
       class: 'panel hero-tile',
@@ -29,18 +30,35 @@ export function render(root: HTMLElement): void {
         const current = twists[TWIST_ORDER.indexOf('current')];
         if (!hero.canFlee) current.setAttribute('aria-pressed', 'false');
         current.disabled = !hero.canFlee;
+        showBests();
       },
     }, h('b', { class: heroClass(id) }, hero.name), h('span', {}, hero.blurb),
-      h('span', { class: `diff diff-${hero.difficulty.toLowerCase()}` }, hero.difficulty));
+      h('span', { class: 'tile-foot' },
+        h('span', { class: `diff diff-${hero.difficulty.toLowerCase()}` }, hero.difficulty),
+        !daily && bests[at]));
   });
 
   const twists = TWIST_ORDER.map(id => {
     const btn = h('button', {
       class: 'panel twist', 'aria-pressed': 'false',
-      onclick: () => btn.setAttribute('aria-pressed', String(btn.getAttribute('aria-pressed') !== 'true')),
+      onclick: () => {
+        btn.setAttribute('aria-pressed', String(btn.getAttribute('aria-pressed') !== 'true'));
+        showBests();
+      },
     }, h('b', {}, TWISTS[id].name), h('span', {}, TWISTS[id].blurb));
     return btn;
   });
+
+  const chosenTwists = () => TWIST_ORDER.filter((_, i) => twists[i].getAttribute('aria-pressed') === 'true');
+
+  /** Each hero's best with the twists now switched on. The Barbarian never plays The current. */
+  function showBests(): void {
+    HERO_ORDER.forEach((id, i) => {
+      const r = bestHero(id, chosenTwists().filter(t => t !== 'current' || HEROES[id].canFlee));
+      bests[i].replaceChildren('Best: ', !r ? '—' : r.won ? good(`${r.health} HP`) : `${r.cleared}/44`);
+    });
+  }
+  showBests();
 
   const seed = daily ? null : h('input', {
     id: 'seed', type: 'text', inputmode: 'text', autocapitalize: 'characters', autocomplete: 'off',
@@ -52,7 +70,7 @@ export function render(root: HTMLElement): void {
     const s = daily
       ? newGame({ mode: 'daily', code: dailyCode(key), hero: chosen, dateKey: key })
       : newGame({ mode: 'free', code: parseSeedInput(seed!.value) ?? randomCode(), hero: chosen,
-        twists: TWIST_ORDER.filter((_, i) => twists[i].getAttribute('aria-pressed') === 'true') });
+        twists: chosenTwists() });
     setState(s);
     playEffect('deal');
     go({ name: 'dungeon' });
