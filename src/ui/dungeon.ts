@@ -44,7 +44,7 @@ const outcome = (s: GameState, next: GameState) => ({
 function describe(s: GameState, next: GameState, c: Card, how: How): string {
   const { damage, healed } = outcome(s, next);
   const drained = healed > 0 ? `, then healed ${healed}` : '';
-  const what = how === 'fireball' ? `Fireball destroyed the ${cardName(c)}.`
+  const what = how === 'fireball' ? `${HEROES[s.hero].charge} destroyed the ${cardName(c)}.`
     : c.kind === 'weapon' ? `Equipped the ${cardName(c)}.`
     : c.kind === 'potion' ? (healed > 0 ? `Healed ${healed}.` : `The ${cardName(c)} had no effect.`)
     : damage > 0 ? `Took ${damage} damage${drained}.` : `Beat the ${cardName(c)} with no damage${drained}.`;
@@ -58,7 +58,7 @@ function describe(s: GameState, next: GameState, c: Card, how: How): string {
 export function effectsFor(s: GameState, next: GameState, c: Card, how: How): EffectId[] {
   if (next.status === 'dead') return ['death'];
   const { damage, healed } = outcome(s, next);
-  const own: EffectId = how === 'fireball' ? 'fireball'
+  const own: EffectId = how === 'fireball' ? (HEROES[s.hero].charge === 'Rage' ? 'slash' : 'fireball')
     : c.kind === 'weapon' ? 'equip'
     : c.kind === 'potion' ? (healed > 0 ? 'heal' : 'waste')
     : damage === 0 ? 'clean' : how === 'weapon' ? 'slash' : 'hurt';
@@ -195,7 +195,7 @@ function chooser(s: GameState, i: number, rerender: () => void): HTMLElement {
   return h('div', { class: 'panel chooser', role: 'group', 'aria-label': `Fight ${cardName(c)}` },
     o.weapon && h('button', { class: 'btn primary', 'data-how': 'weapon', onclick: pick('weapon') },
       `Weapon ${take('weapon', Math.max(0, c.value - s.weapon!.card.value))}`),
-    o.fireball && h('button', { class: 'btn primary', 'data-how': 'fireball', onclick: pick('fireball') }, 'Fireball'),
+    o.fireball && h('button', { class: 'btn primary', 'data-how': 'fireball', onclick: pick('fireball') }, HEROES[s.hero].charge),
     h('button', { class: 'btn', 'data-how': 'bare', onclick: pick('bare') },
       `Bare hands ${take('bare', c.value)}`,
       !o.weapon && s.weapon && o.weaponReason ? h('small', {}, o.weaponReason) : null),
@@ -294,7 +294,7 @@ function draw(root: HTMLElement, s: GameState): void {
   const copyFallback = h('div', { class: 'copy-fallback', hidden: true });
   root.append(h('main', { class: step ? 'screen dungeon hinted' : 'screen dungeon' },
     h('header', { class: 'top' },
-      h('b', { class: heroClass(s.hero) }, hero.fireballMax > 0 ? `${hero.name} · Fireball ×${s.fireballs}`
+      h('b', { class: heroClass(s.hero) }, hero.fireballMax > 0 ? `${hero.name} · ${hero.charge} ×${s.fireballs}`
         : hero.firstFightReduction > 0 && !s.foughtInRoom ? `${hero.name} · Shield ready` : hero.name),
       lesson ? h('span', {}, 'Tutorial') : h('span', {}, `${s.mode === 'daily' && s.dateKey ? `Daily #${dailyNumber(s.dateKey)}` : 'Free'} · `,
         seedButton(formatCode(s.code), copyFallback)),

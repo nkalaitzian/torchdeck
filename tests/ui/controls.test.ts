@@ -47,6 +47,12 @@ describe('keyboard', () => {
     key('4');
     expect(ids()).toEqual(['H5', 'H7']);
   });
+  test("M uses the Barbarian's Rage", () => {
+    enter(['C14', 'D6', 'C7', 'C4'], {}, 'barbarian');
+    key('1');
+    key('m');
+    expect(getState()).toMatchObject({ fireballs: 0, health: 26 });
+  });
   test('W, B and M choose how to fight; Escape cancels', () => {
     enter(['C5', 'D6', 'C7', 'C4'], {}, 'mage');
     key('w');

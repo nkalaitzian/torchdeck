@@ -32,7 +32,7 @@ export function render(root: HTMLElement): void {
       li(h('b', {}, 'Knight'), ': a weapon may also hit a monster equal to its last kill.'),
       li(h('b', {}, 'Cleric'), ': the second potion in a room heals half its value.'),
       li(h('b', {}, 'Mage'), ': two Fireballs per run, each destroys a monster of 7 or lower.'),
-      li(h('b', {}, 'Barbarian'), ': starts with 26 health but can never flee.'),
+      li(h('b', {}, 'Barbarian'), ': starts with 26 health and can never flee. Once per run, Rage beats any monster without damage.'),
       li(h('b', {}, 'Paladin'), ': the first monster fought in each room deals 1 less damage.'),
       li(h('b', {}, 'Rogue'), ': may flee after playing one card of a room, and two rooms in a row (not three).'),
       li(h('b', {}, 'Ranger'), ': always sees the next card of the deck.'),

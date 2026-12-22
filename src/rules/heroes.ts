@@ -46,7 +46,7 @@ export const HEROES: Record<HeroId, Hero> = {
     ...base, id: 'mage', difficulty: 'Medium', blurb: 'Fireball ×2: destroy a monster ≤ 7', name: 'Mage', fireballs: 2, fireballMax: 7,
   },
   barbarian: {
-    ...base, id: 'barbarian', difficulty: 'Easy', blurb: '26 health, never flees; Rage ×1 beats any monster', name: 'Barbarian', startHealth: 26, canFlee: false,
+    ...base, id: 'barbarian', difficulty: 'Easy', blurb: "26 health, can't flee; Rage: 1 free kill", name: 'Barbarian', startHealth: 26, canFlee: false,
     fireballs: 1, fireballMax: 14, charge: 'Rage',
   },
   paladin: {

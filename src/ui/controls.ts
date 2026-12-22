@@ -172,7 +172,7 @@ export const controlsHelp = (): HTMLElement[] => [
   h('h2', { class: 'computer' }, 'Keyboard'),
   h('ul', { class: 'computer' },
     li('1 2 3 4', 'play the card in that place, from top left to bottom right.'),
-    li('W, B, M', 'fight with the weapon, bare hands or Fireball, when asked.'),
+    li('W, B, M', 'fight with the weapon, bare hands, or Fireball or Rage, when asked.'),
     li('F, U, D', 'flee, Undo, see the deck.'),
     li('Esc', 'cancel, close, go back, or open the menu.'),
     h('li', {}, 'Tab and Enter work everywhere. Settings can turn the letters and numbers off.'),

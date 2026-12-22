@@ -60,7 +60,7 @@ The owner chose "any monster" (2026-12-22). It makes the Barbarian the easiest h
 
 | Where | Text |
 |---|---|
-| Hero pick | `26 health, never flees; Rage ×1 beats any monster`, labelled Easy |
+| Hero pick | `26 health, can't flee; Rage: 1 free kill`, labelled Easy |
 | Dungeon header | `Barbarian · Rage ×1` |
 | Fight choice | A **Rage** button, where the Mage has Fireball |
 | Spoken after a move | `Rage destroyed the Dragon.` |
