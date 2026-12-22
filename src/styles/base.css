@@ -119,8 +119,8 @@ button:disabled { cursor: default; }
 .next { margin: -6px 0 0; font-size: 13px; text-align: center; color: var(--ranger); font-weight: 700; }
 
 .room { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-content: center; }
+.card, .gap { aspect-ratio: 5 / 7; width: 100%; max-height: 32dvh; justify-self: center; }
 .card {
-  aspect-ratio: 5 / 7; width: 100%; max-height: 32dvh; justify-self: center;
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   background: var(--card-bg); border: var(--card-border); box-shadow: var(--card-shadow); border-radius: var(--card-radius);
   padding: 0;
@@ -159,8 +159,8 @@ button:disabled { cursor: default; }
 }
 @keyframes notice { from { opacity: 0; transform: translateY(8px); } }
 
-/* Room cleared: new cards drop in around the leftover (always first). Room fled: all four rush in from the side. */
-.room.dealt .card:not(:first-child) { animation: dealt 0.28s ease-out backwards; }
+/* Room cleared: new cards drop in around the leftover, which stays put. Room fled: all four rush in from the side. */
+.room.dealt .card:not(.kept) { animation: dealt 0.28s ease-out backwards; }
 .room.fled .card { animation: fled 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
 .room.dealt .card:nth-child(3), .room.fled .card:nth-child(3) { animation-delay: 0.06s; }
 .room.dealt .card:nth-child(4), .room.fled .card:nth-child(4) { animation-delay: 0.12s; }
@@ -168,7 +168,7 @@ button:disabled { cursor: default; }
 @keyframes fled { from { opacity: 0; transform: translateX(-56px) skewX(8deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .hp.hurt, .hp.heal, .flee-notice, .room.dealt .card:not(:first-child), .room.fled .card { animation: none; }
+  .hp.hurt, .hp.heal, .flee-notice, .room.dealt .card:not(.kept), .room.fled .card { animation: none; }
   .hp i { transition: none; }
 }
 

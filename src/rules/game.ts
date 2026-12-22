@@ -39,6 +39,8 @@ export interface GameState {
   maxHealth: number;
   deck: Card[];
   room: Card[];
+  /** Where each room card sits in the 2×2 grid (0-3), in `room` order. Display only: no rule reads it. */
+  slots: number[];
   resolvedInRoom: number;
   potionUsedInRoom: number;
   /** Rooms fled in a row; a completed room resets it. */
@@ -59,7 +61,9 @@ function dealRoom(s: GameState): GameState {
   const take = Math.max(0, 4 - s.room.length);
   const room = [...s.room, ...s.deck.slice(0, take)];
   const deck = s.deck.slice(take);
-  return { ...s, room, deck, finalRoom: deck.length === 0, resolvedInRoom: 0, potionUsedInRoom: 0, foughtInRoom: false };
+  const free = [0, 1, 2, 3].filter(p => !s.slots.includes(p));
+  const slots = [...s.slots, ...free].slice(0, room.length);
+  return { ...s, room, slots, deck, finalRoom: deck.length === 0, resolvedInRoom: 0, potionUsedInRoom: 0, foughtInRoom: false };
 }
 
 export function newGame(opts: { mode: Mode; code: string; hero: HeroId; dateKey?: string }): GameState {
@@ -74,6 +78,7 @@ export function newGame(opts: { mode: Mode; code: string; hero: HeroId; dateKey?
     maxHealth: hero.startHealth,
     deck: shuffleDeck(opts.code),
     room: [],
+    slots: [],
     resolvedInRoom: 0,
     potionUsedInRoom: 0,
     fleeStreak: 0,
@@ -102,7 +107,7 @@ export function flee(s: GameState): GameState {
   const check = canFlee(s);
   if (!check.ok) throw new Error(`Cannot flee: ${check.reason}`);
   const stats = { ...s.stats, fled: s.stats.fled + 1 };
-  return dealRoom({ ...s, deck: [...s.deck, ...s.room], room: [], fleeStreak: s.fleeStreak + 1, stats });
+  return dealRoom({ ...s, deck: [...s.deck, ...s.room], room: [], slots: [], fleeStreak: s.fleeStreak + 1, stats });
 }
 
 export type How = 'use' | 'bare' | 'weapon' | 'fireball';
@@ -181,6 +186,7 @@ export function resolve(s: GameState, i: number, how: How): GameState {
   const next: GameState = {
     ...s, health, weapon, fireballs, potionUsedInRoom, foughtInRoom, stats,
     room: s.room.filter((_, k) => k !== i),
+    slots: s.slots.filter((_, k) => k !== i),
     cleared: s.cleared + 1,
     resolvedInRoom: s.resolvedInRoom + 1,
   };

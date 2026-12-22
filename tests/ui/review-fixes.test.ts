@@ -24,7 +24,7 @@ test('a second tap right after a redraw is ignored', () => {
   vi.advanceTimersByTime(1000);
   cardBtn('H6').click();
   expect(getState()!.health).toBe(16);
-  root().querySelectorAll<HTMLButtonElement>('.room .card')[0].click(); // the Goblin slid under the finger
+  cardBtn('C9').click(); // too soon after the redraw
   expect(getState()!.health).toBe(16);
   vi.advanceTimersByTime(400);
   cardBtn('C9').click();
