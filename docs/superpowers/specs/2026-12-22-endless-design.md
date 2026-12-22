@@ -119,9 +119,10 @@ Room 23 · shuffle after 3 rooms · Armor 2
 
 Facts about today's code that this design runs into:
 
-- **No pile and no room counter to save.** Every cleared room is exactly 3 cards, so rooms are `floor(cleared / 3)`. The deck is rebuilt from the full 44, so no card can get lost.
-- `cleared` also counts the card that killed you. Take it off for an Endless result, or dying on a room's third card counts that room.
-- The run needs three new things saved: the upgrades taken (health, flee, armor), and whether an upgrade is waiting. While one waits, no card can be played and no room fled. A reload returns to the same choice.
+- **No pile to save.** The deck is rebuilt from the full 44, so no card can get lost.
+- **Rooms must be counted and saved.** `cleared / 3` is wrong: a Rogue can play one card of a room and then flee, so cleared cards aren't 3 per room.
+- Count a room only when it is completed, so the room you die in is left out.
+- The run needs new things saved: the rooms cleared and the upgrades taken (health, flee, armor). An upgrade is waiting while a room has 3 cards resolved and the next isn't dealt. While one waits, no card can be played and no room fled. A reload returns to the same choice.
 - `canFlee` and `resolve` read `maxFleeStreak` and `firstFightReduction` from the hero. In Endless the upgrades are added. The "You fled twice!" message follows the total too.
 - `cardName` and `cardFace` look things up by `value`. With growth they must use `rank`, which equals `value` in every other mode. `stats.acesSlain` checks `value === 14` and must check the rank.
 - Rage's limit is `fireballMax: 14`: make it unlimited.
