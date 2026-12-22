@@ -57,6 +57,6 @@ export function render(root: HTMLElement): void {
       ...WEEKDAYS.map(d => h('span', { class: 'weekday', 'aria-hidden': 'true' }, d)),
       ...cells),
     h('div', { class: 'spacer' }),
-    h('button', { class: 'link back', onclick: () => go({ name: 'home' }) }, 'Back'),
+    h('button', { class: 'btn primary back', onclick: () => go({ name: 'home' }) }, 'Back'),
   ));
 }

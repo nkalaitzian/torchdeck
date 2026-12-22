@@ -30,7 +30,7 @@ export function render(root: HTMLElement): void {
 
   /** Every version of the screen can be closed, so a stalled download never traps the player. */
   function show(progress: string, ...content: (Node | false)[]): HTMLButtonElement {
-    const close = h('button', { class: 'link back', onclick: () => go(from) }, 'Close');
+    const close = h('button', { class: 'btn back', onclick: () => go(from) }, 'Close');
     root.replaceChildren(h('main', { class: 'screen watch' },
       h('header', { class: 'top' }, h('b', {}, heroName(dailyHero(dateKey))), h('span', {}, `Daily #${dailyNumber(dateKey)}${progress}`)),
       h('p', { class: 'meta' }, 'One winning run, not the best one'),

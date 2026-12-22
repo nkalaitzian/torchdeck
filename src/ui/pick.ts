@@ -96,6 +96,6 @@ export function render(root: HTMLElement): void {
     seed,
     !!past && past < localDateKey(new Date()) && bestDaily(past)?.won === false && watchButton(past),
     h('button', { class: 'btn primary', onclick: enter }, 'Enter the dungeon'),
-    h('button', { class: 'link back', onclick: () => go(past ? { name: 'past', month: past.slice(0, 7) } : { name: 'home' }) }, 'Back'),
+    h('button', { class: 'btn back', onclick: () => go(past ? { name: 'past', month: past.slice(0, 7) } : { name: 'home' }) }, 'Back'),
   ));
 }
