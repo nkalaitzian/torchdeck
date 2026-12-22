@@ -98,3 +98,12 @@ test('looking changes nothing, and Close, Escape and a tap outside return to the
   }
   expect(getState()).toBe(s);
 });
+
+test('Endless shows the grown strengths and says the cards come back', () => {
+  setState({ ...newGame({ mode: 'endless', code: '7K3Q92XM', hero: 'knight' }), rooms: 11 });
+  go({ name: 'dungeon' });
+  opener().click();
+  expect(sheet()!.querySelector('.deck-note')!.textContent).toBe('Greyed cards come back at the next shuffle.');
+  expect(sheet()!.querySelector('[data-card=C9] .v')!.textContent).toBe('11');
+  expect(sheet()!.querySelector('[data-card=D9] .v')!.textContent).toBe('9');
+});

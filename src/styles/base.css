@@ -153,6 +153,15 @@ button:disabled { cursor: default; }
 .meta { margin: -4px 0 0; font-size: 13px; text-align: center; opacity: 0.8; }
 .deck-open { margin: -14px 0; text-decoration-color: var(--left-start); } /* 44px to tap, in a line as low as before */
 .next { margin: -6px 0 0; font-size: 13px; text-align: center; color: var(--ranger); font-weight: 700; }
+.endless-line { margin: -6px 0 0; font-size: 13px; text-align: center; opacity: 0.8; }
+
+/* Endless: the upgrade */
+.upgrade-screen { justify-content: center; text-align: center; }
+.upgrade-screen :is(h1, p) { margin: 0; }
+.milestone { font-weight: 800; color: var(--good); }
+.upgrade { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.upgrade b { font-size: 16px; }
+.upgrade span { font-size: 13px; font-weight: 700; }
 
 .room { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-content: center; }
 .card, .gap { aspect-ratio: 5 / 7; width: 100%; max-height: 32dvh; justify-self: center; }
