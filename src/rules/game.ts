@@ -144,13 +144,14 @@ export function resolve(s: GameState, i: number, how: How): GameState {
       fireballs -= 1;
       stats.fireballsUsed += 1;
     } else throw new Error(`Cannot use ${how} on ${card.id}`);
-    if (!foughtInRoom) damage = Math.max(0, damage - hero.firstFightReduction);
+    const first = !foughtInRoom;
+    if (first) damage = Math.max(0, damage - hero.firstFightReduction);
     foughtInRoom = true;
     health -= damage;
     stats.damageTaken += damage;
     if (damage > 0 && (!stats.biggestHit || damage > stats.biggestHit.damage)) stats.biggestHit = { card, damage };
     if (health > 0) {
-      const drained = Math.min(s.maxHealth, health + hero.healPerKill) - health;
+      const drained = first ? Math.min(s.maxHealth, health + hero.firstKillHeal) - health : 0;
       health += drained;
       stats.healed += drained;
       stats.monstersBeaten += 1;

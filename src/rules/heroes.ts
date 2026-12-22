@@ -23,13 +23,13 @@ export interface Hero {
   maxFleeStreak: number;
   /** The dungeon shows the deck's next card. */
   seesNext: boolean;
-  /** Health back after each monster beaten, up to max. */
-  healPerKill: number;
+  /** Health back after the first monster beaten in each room, up to max. */
+  firstKillHeal: number;
 }
 
 const base = {
   startHealth: 20, canFlee: true, fireballs: 0, fireballMax: 0, weaponHitsEqual: false, secondPotionHalf: false,
-  firstFightReduction: 0, fleeAfterOne: false, maxFleeStreak: 1, seesNext: false, healPerKill: 0,
+  firstFightReduction: 0, fleeAfterOne: false, maxFleeStreak: 1, seesNext: false, firstKillHeal: 0,
 };
 
 export const HEROES: Record<HeroId, Hero> = {
@@ -50,8 +50,8 @@ export const HEROES: Record<HeroId, Hero> = {
     ability: 'Unbowed: can never flee',
   },
   paladin: {
-    ...base, id: 'paladin', blurb: 'First fight each room −2', name: 'Paladin', firstFightReduction: 2,
-    ability: 'Aegis: the first monster fought in each room deals 2 less damage, whatever it is fought with',
+    ...base, id: 'paladin', blurb: 'First fight each room −1', name: 'Paladin', firstFightReduction: 1,
+    ability: 'Aegis: the first monster fought in each room deals 1 less damage, whatever it is fought with',
   },
   rogue: {
     ...base, id: 'rogue', blurb: 'Flee after a card, twice in a row', name: 'Rogue', fleeAfterOne: true, maxFleeStreak: 2,
@@ -62,7 +62,7 @@ export const HEROES: Record<HeroId, Hero> = {
     ability: 'Scout: always sees the next card of the deck',
   },
   warlock: {
-    ...base, id: 'warlock', blurb: '16 health; each kill heals 1', name: 'Warlock', startHealth: 16, healPerKill: 1,
-    ability: 'Drain: starts with 16 health; every monster beaten heals 1, up to 16',
+    ...base, id: 'warlock', blurb: '16 health; first kill each room heals 1', name: 'Warlock', startHealth: 16, firstKillHeal: 1,
+    ability: 'Drain: starts with 16 health; the first monster beaten in each room heals 1, up to 16',
   },
 };
