@@ -28,6 +28,23 @@ export function loadTheme(): ThemeId {
 }
 export function saveTheme(t: ThemeId): void { set('theme', t); }
 
+export type TrackId = 'torch' | 'lute' | 'deep';
+export type MusicChoice = 'match' | TrackId | 'off';
+/** Volumes run from 0 to 100. */
+export interface Sound { music: MusicChoice; musicVolume: number; effectsVolume: number }
+const MUSIC: unknown[] = ['match', 'torch', 'lute', 'deep', 'off'] satisfies MusicChoice[];
+
+export function loadSound(): Sound {
+  const s = (getJson('sound') ?? {}) as Partial<Sound>;
+  const volume = (v: unknown, fallback: number) => typeof v === 'number' && v >= 0 && v <= 100 ? v : fallback;
+  return {
+    music: MUSIC.includes(s.music) ? s.music! : 'match',
+    musicVolume: volume(s.musicVolume, 40),
+    effectsVolume: volume(s.effectsVolume, 70),
+  };
+}
+export function saveSound(s: Sound): void { set('sound', JSON.stringify(s)); }
+
 export function saveRun(s: GameState): void { set('run', JSON.stringify(s)); }
 export function clearRun(): void { remove('run'); }
 

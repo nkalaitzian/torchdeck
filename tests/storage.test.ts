@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { newGame, type GameState } from '../src/rules/game';
 import {
-  bestDaily, bestFree, bestHero, clearRun, loadRun, loadTheme, recordResult, saveRun, saveTheme,
+  bestDaily, bestFree, bestHero, clearRun, loadRun, loadSound, loadTheme, recordResult, saveRun, saveSound, saveTheme,
 } from '../src/storage';
 
 beforeEach(() => localStorage.clear());
@@ -87,4 +87,16 @@ test('undo survives a reload; a save without one, or with a broken one, still lo
     localStorage.setItem('torchdeck:run', JSON.stringify({ ...next, undo }));
     expect(loadRun()).toEqual({ ...next, undo: null });
   }
+});
+test('sound settings have defaults and round-trip', () => {
+  expect(loadSound()).toEqual({ music: 'match', musicVolume: 40, effectsVolume: 70 });
+  saveSound({ music: 'lute', musicVolume: 0, effectsVolume: 100 });
+  expect(loadSound()).toEqual({ music: 'lute', musicVolume: 0, effectsVolume: 100 });
+});
+test('each bad sound value falls back on its own', () => {
+  const load = (raw: string) => { localStorage.setItem('torchdeck:sound', raw); return loadSound(); };
+  const defaults = { music: 'match', musicVolume: 40, effectsVolume: 70 };
+  for (const raw of ['{bad', 'null', '42', '{}']) expect(load(raw)).toEqual(defaults);
+  expect(load('{"music":"polka","musicVolume":10,"effectsVolume":101}')).toEqual({ ...defaults, musicVolume: 10 });
+  expect(load('{"music":"off","musicVolume":"9","effectsVolume":-1}')).toEqual({ ...defaults, music: 'off' });
 });
