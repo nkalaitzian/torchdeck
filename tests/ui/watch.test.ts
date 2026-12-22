@@ -7,9 +7,9 @@ import { currentScreen, getState, go, setState, start } from '../../src/ui/app';
 import { addDays } from '../../scripts/dailies';
 
 const lines = solutions as Record<string, string>;
-// A day a rules change can still regenerate (see dailies.test.ts), with a flee in its run.
+// A day a rules change can still regenerate (see dailies.test.ts), with a flee in its run, but not first.
 const from = addDays(localDateKey(new Date()), 3);
-const DAY = Object.keys(lines).find(d => d >= from && lines[d].includes('F'))!;
+const DAY = Object.keys(lines).find(d => d >= from && lines[d].includes(' F') && !lines[d].startsWith('F'))!;
 const TODAY = addDays(DAY, 3);
 const MONTH = DAY.slice(0, 7);
 const at = (key: string, hour = 12) => {
@@ -105,6 +105,18 @@ test('a stalled connection can be left', async () => {
   expect(root().textContent).toContain('Loading…');
   press('Close');
   expect(currentScreen()).toEqual({ name: 'past', month: MONTH });
+});
+test('a stalled connection gives up in the end and offers Try again', async () => {
+  const limit = new AbortController();
+  const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(limit.signal);
+  vi.stubGlobal('fetch', vi.fn<typeof fetch>((_, init) => new Promise((_done, fail) => {
+    init?.signal?.addEventListener('abort', () => fail(new DOMException('too slow', 'TimeoutError')));
+  })));
+  await open();
+  limit.abort();
+  await settle();
+  timeout.mockRestore();
+  expect(button('Try again')).toBeTruthy();
 });
 test('an answer that arrives after leaving draws nothing', async () => {
   go({ name: 'watch', dateKey: DAY, from: { name: 'home' } });

@@ -201,7 +201,7 @@ button:disabled { cursor: default; }
 .move { display: grid; place-content: center; margin: 0; min-height: 2.7em; line-height: 1.35; text-align: center; font-weight: 700; }
 .watch .btn:disabled { opacity: 0.45; }
 .watch .wpn { flex: none; min-height: 40px; }
-.watch .card, .watch .gap { max-height: min(32dvh, (100dvh - 374px) / 2); } /* leaves room for the text and buttons */
+.watch .card, .watch .gap { max-height: max(110px, min(32dvh, (100dvh - 374px) / 2)); } /* leaves room for the text and buttons; a phone on its side scrolls */
 
 /* Room cleared: new cards drop in around the leftover, which stays put. Room fled: all four rush in from the side. */
 .room.dealt .card:not(.kept) { animation: dealt 0.28s ease-out backwards; }

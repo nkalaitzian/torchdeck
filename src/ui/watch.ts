@@ -11,6 +11,8 @@ import { weaponText } from './dungeon';
 import { lockInput } from './inputlock';
 import { ask } from './sheet';
 
+const LOAD_MS = 15_000; // a stalled download becomes Try again
+
 /** Opens the winning run of a day that is over, after a warning. The caller decides when to offer it. */
 export function watchButton(dateKey: string): HTMLButtonElement {
   const from = currentScreen();
@@ -78,9 +80,9 @@ export function render(root: HTMLElement): void {
     show('', h('p', { class: 'panel' }, 'Loading…'), h('div', { class: 'spacer' })).focus();
     let lines: Record<string, string> | null = null;
     try {
-      const res = await fetch(linesUrl);
+      const res = await fetch(linesUrl, { signal: AbortSignal.timeout(LOAD_MS) });
       if (res.ok) lines = await res.json() as Record<string, string>;
-    } catch { /* offline: said below */ }
+    } catch { /* offline or stalled: said below */ }
     if (currentScreen() !== screen) return; // closed meanwhile
     if (!lines) {
       message("Couldn't load the winning run. Check your connection and try again.",
