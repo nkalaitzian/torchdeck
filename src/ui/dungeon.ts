@@ -97,7 +97,7 @@ function spotlight(root: HTMLElement, target: HTMLElement): void {
   }
 }
 
-function weaponText(s: GameState): string {
+export function weaponText(s: GameState): string {
   if (!s.weapon) return 'No weapon';
   const { card, lastKill } = s.weapon;
   const limit = lastKill === null ? 'hits any' : HEROES[s.hero].weaponHitsEqual ? `hits ≤ ${lastKill}` : `hits < ${lastKill}`;
