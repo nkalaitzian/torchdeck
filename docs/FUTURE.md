@@ -19,8 +19,10 @@ In suggested build order. Each feature keeps its number, so references stay vali
 - [x] [11. Keyboard and controller play](#11-keyboard-and-controller-play) (shipped 2026-12-22, v1.18; real controller check open)
 - [ ] [9. Feats](#9-feats)
 - [ ] [5. Could I have won?](#5-could-i-have-won)
-- [ ] [10. Gauntlet](#10-gauntlet)
+- [ ] [14. Endless](#14-endless)
 - [ ] [6. Weekly twisted daily](#6-weekly-twisted-daily)
+
+Parked: [10. Gauntlet](#10-gauntlet), replaced by Endless.
 
 True for all of them: no server or accounts, works offline unless stated, the seed contract is untouched, and saved runs and bests from older versions still load.
 
@@ -362,6 +364,8 @@ First set, all visible from the start:
 
 ## 10. Gauntlet
 
+**Parked 2026-12-22 (owner):** [Endless](#14-endless) answers the same wish, with more choices. Kept as the fallback if Endless can't be balanced.
+
 **Why:** a longer game for players who beat single decks.
 
 **What the player sees:** a new mode. Clear a deck, carry on into the next one with what you have left, and see how many decks you survive.
@@ -471,3 +475,54 @@ First set, all visible from the start:
 - Nothing to save, and no rule changes.
 - Seven cards to a row, so each is at least 44 px on a 360 px screen. On a shorter screen the page scrolls under the panel.
 - The selected card has a ring and is marked as pressed; its description is spoken through `announce`.
+
+---
+
+## 14. Endless
+
+**Why:** one run that lasts as long as you do, and grows stronger along the way.
+
+**What the player sees:** a new mode, chosen over the [Gauntlet](#10-gauntlet). The deck never runs out: cards you clear go back into it. The point is to get through as many rooms as possible. Every few rooms you pick an upgrade.
+
+**Behaviour** *(proposal, except the idea above and the three upgrades, which are the owner's, 2026-12-22)*
+
+- Pick any hero and, if you like, a seed. Rooms work as usual, but there is no last room and no winning: the run ends at death.
+- **Cards come back:** a cleared card goes to a pile beside the deck. After every 5 cleared rooms the pile is shuffled into the deck. The weapon in hand stays out until it is replaced.
+- **Fled rooms** go to the bottom of the deck as usual, so the next shuffle can bring them back early. They don't count as cleared.
+- **Upgrades:** at each shuffle, a short screen offers Continue or Save & Exit and lets you pick one upgrade. Each has a maximum, and a full one is no longer offered:
+
+| Upgrade | Each pick | Maximum |
+|---------|-----------|---------|
+| Health | +2 maximum health, and heal 2 | +10 |
+| Flee | One more room in a row may be fled | 3 in a row |
+| Armor | 1 less damage from the first monster fought in each room | 3 less |
+
+- The hero's own rule counts toward the maximum: the Rogue starts at 2 flees, the Paladin at 1 armor. The Barbarian is never offered Flee.
+- The Mage's Fireballs refill at each shuffle.
+- **Score:** rooms cleared, e.g. `37 rooms`. It has its own bests per hero, and never affects dailies, the streak or Free Run bests.
+- **Milestone:** each time another 44 cards are cleared, about every 15 rooms, the game says so: "2 decks' worth cleared". It changes nothing in the run or the score.
+- No twists at first.
+
+**Data and constraints**
+
+- Flee and Armor already exist as hero numbers (`maxFleeStreak`, `firstFightReduction`), but the engine reads them from the hero. In this mode it must read them from the run, which also has to save the pile, rooms cleared and upgrades.
+- The first deck is the seed's normal deck. Each later shuffle needs a fixed order derived from the seed and the shuffle's number. This adds to the seed contract without changing it, and is permanent once shipped: pin it with tests.
+- Two players with the same seed start alike, but their decks differ after the first shuffle, because they cleared different cards.
+- The engine treats an empty deck as the last room, so the shuffle must come before the deck runs dry. After 5 rooms 15 cards are out, so there is room to spare.
+- The [deck view](#8-deck-view) greys the cards waiting for the next shuffle, and the dungeon shows how many rooms are left until then.
+- The end screen, share image, share line, Continue run and progress export need to know the mode.
+
+**Decisions**
+
+- Upgrades last for one run (owner, 2026-12-22), so every score starts equal.
+
+**Open decisions**
+
+- [ ] How often to shuffle, and how often to upgrade? Suggested: both every 5 rooms, one rhythm to learn. Simulate first.
+- [ ] The size and maximum of each upgrade. The numbers above are guesses: a fully upgraded hero must still die in the end.
+
+**Done when**
+
+- [ ] A run survives closing the game, both in the middle of a room and at an upgrade.
+- [ ] Tests cover: no card is ever lost or doubled, the weapon in hand at a shuffle, a flee just before a shuffle, every maximum, the Barbarian, Rogue and Paladin.
+- [ ] In simulated runs nobody survives forever, and most runs reach the first upgrade.
