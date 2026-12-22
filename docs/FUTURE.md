@@ -502,7 +502,7 @@ First set, all visible from the start:
 
 - The hero's own rule counts toward the maximum: the Paladin starts at 1 armor, and the Rogue already has 2 flees. The Rogue and the Barbarian are therefore never offered Flee.
 - The Mage's Fireballs refill at each shuffle. They still destroy only monsters of 7 or less, counted at their grown strength.
-- **The Barbarian's Rage:** 4 charges, refilled at each shuffle. Each beats any monster, whatever its strength, without damage. It works like a Fireball without the limit. Upgrades never add charges.
+- **The Barbarian's Rage:** 4 charges, refilled at each shuffle. Each beats any monster, whatever its strength, without damage. In other modes they get 1 per run ([design](superpowers/specs/2026-12-22-barbarian-rage-design.md)). Upgrades never add charges.
 - **Score:** rooms cleared, e.g. `37 rooms`. It has its own bests per hero, and never affects dailies, the streak or Free Run bests.
 - **Milestone:** each time another 44 cards are cleared, about every 15 rooms, the game says so: "2 decks' worth cleared". It changes nothing in the run or the score.
 - **Feat:** it gets one of its own (owner, 2026-12-22), e.g. clearing 2 decks' worth in one run. Of today's [feats](#9-feats) only Giant slayer can be earned here: the others need a win.
