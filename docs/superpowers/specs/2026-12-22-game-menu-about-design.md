@@ -32,6 +32,7 @@ Small change to the approved Torchdeck design (`2026-12-21-torchdeck-design.md`,
 ## Design
 
 - **Dungeon:** "Leave run" is removed. A 44 px ☰ button (`aria-label="Menu"`) at the right of the header opens a bottom panel over a dimmed game: **Resume** (primary, focused), **Exit to menu**, **How to play**, **About**, and the line "Your run is saved. Continue it from Home." Escape or tapping the dimmed area also resumes.
+- **Restart run** (added 2026-12-22, between Resume and Exit): after a confirm, deals the same run again (same mode, deck, hero and daily date), like Play again on the end screen. The dropped attempt never counts toward bests.
 - **Exit to menu:** goes Home; the run stays saved as it is.
 - **Home:** while a playing run is saved, a highlighted first card **▶ Continue run** shows `Daily #N · Mage · 14 HP · 31 cards left` (or `Free · …`) and opens the dungeon. The footer row reads "How to play · About" plus the theme dots.
 - **Replacing a run:** "Enter the dungeon" on the hero pick asks "Replace your saved run? It won't count toward your bests." when a playing run is saved. Cancel stays on the pick screen.

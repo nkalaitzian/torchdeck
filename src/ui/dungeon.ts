@@ -6,7 +6,7 @@ import { accessibleName, cardName } from '../rules/names';
 import { formatCode } from '../rules/seed';
 import { cardsLeft, good, heroClass } from './accent';
 import { announce } from './announce';
-import { getState, go, setState } from './app';
+import { getState, go, restartRun, setState } from './app';
 import { cardFace, KIND_CLASS } from './cardface';
 import { copyText } from './copy';
 import { h, icon } from './dom';
@@ -132,6 +132,10 @@ export function render(root: HTMLElement): void {
   draw(root, s);
 }
 
+function restart(): void {
+  if (window.confirm("Restart this run from the first room? This attempt won't count toward your bests.")) restartRun();
+}
+
 function abandon(): void {
   if (!window.confirm("Abandon this run? It won't count toward your bests.")) return;
   setState(null);
@@ -145,6 +149,7 @@ function menu(rerender: () => void): HTMLElement {
     h('div', { class: 'menu-backdrop', onclick: resume }),
     h('div', { class: 'panel menu-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Menu' },
       h('button', { class: 'btn primary', onclick: resume }, 'Resume'),
+      h('button', { class: 'btn', onclick: restart }, 'Restart run'),
       h('button', { class: 'btn', onclick: () => go({ name: 'home' }) }, 'Save & Exit to menu'),
       h('div', { class: 'menu-links' },
         h('button', { class: 'link', onclick: () => go({ name: 'howto', from: 'dungeon' }) }, 'How to play'),
