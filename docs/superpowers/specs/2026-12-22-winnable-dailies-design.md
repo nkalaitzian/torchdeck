@@ -54,7 +54,7 @@ The first candidate the solver proves winnable with `dailyHero(D)` becomes that 
 
 ### The daily table (shipped)
 
-`src/rules/dailies.json`: an object from date key to that day's code and hero, one date per line, e.g. `{ "2026-12-22": {"code":"863FA867","hero":"knight"}, ... }`. Storing the hero (owner's request) freezes each day's hero even if heroes are added or the rotation changes later; new dates still get `derivedHero(D)` (the original `% 4` rotation) unless the generator is told otherwise, covering 2026-12-22 to at least 365 days ahead. About 9 KB raw, a few KB gzipped.
+`src/rules/dailies.json`: an object from date key to that day's code and hero, one date per line, e.g. `{ "2026-12-22": {"code":"863FA867","hero":"knight"}, ... }`. Storing the hero (owner's request) freezes each day's hero even if heroes are added or the rotation changes later; new dates got `derivedHero(D)` (the original `% 4` rotation) until the new heroes were inserted (`2026-12-22-new-heroes-design.md`); dates appended after that rotate all eight heroes (`appendHero`), while the app's failsafe keeps `% 4`. The table covers covering 2026-12-22 to at least 365 days ahead. About 9 KB raw, a few KB gzipped.
 
 `dailyCode(D)` and `dailyHero(D)` return the table's code and hero for `D`.
 
