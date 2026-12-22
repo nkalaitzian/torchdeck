@@ -3,8 +3,9 @@
 // lines in tests/fixtures/daily-solutions.json). Existing entries are never changed, except with
 // `--redo-from YYYY-MM-DD` for dates at least 3 days ahead (after a rules change).
 import { readFileSync, writeFileSync } from 'node:fs';
-import { candidateCode, derivedHero, localDateKey, type Daily } from '../src/rules/daily';
+import { localDateKey, type Daily } from '../src/rules/daily';
 import { newGame } from '../src/rules/game';
+import { HERO_ORDER, codeFromString, hash32, type HeroId } from '../src/rules/seed';
 import { encodeMoves, replay, solve } from '../src/rules/solver';
 
 type Table = Record<string, Daily>;
@@ -23,11 +24,19 @@ export const addDays = (key: string, n: number): string =>
 
 const sorted = <T>(t: Record<string, T>): Record<string, T> => Object.fromEntries(Object.entries(t).toSorted(([a], [b]) => a.localeCompare(b)));
 
-/** The first candidate code proven winnable with the day's hero (new dates use the original rotation). */
-export function solveDate(date: string): Solved {
-  const hero = derivedHero(date);
+type Solve = (date: string, hero: HeroId, used: ReadonlySet<string>) => Solved;
+
+/** Heroes for dates added after the new heroes shipped: all eight (the app's failsafe keeps the first four). */
+export const appendHero = (date: string): HeroId => HERO_ORDER[hash32('hero:' + date) % 8];
+
+/** The new-hero days were inserted from this date on (`--insert-heroes`). */
+export const HEROES_INSERTED_FROM = '';
+
+/** The first unused candidate code proven winnable with the hero: seedText, then seedText#1, #2 ... */
+export function solveDate(date: string, hero: HeroId, used: ReadonlySet<string>, seedText = 'daily:' + date): Solved {
   for (let n = 0; n < ATTEMPTS; n++) {
-    const code = candidateCode(date, n);
+    const code = codeFromString(seedText + (n === 0 ? '' : '#' + n));
+    if (used.has(code)) continue;
     const start = newGame({ mode: 'daily', code, hero, dateKey: date });
     const line = solve(start, BUDGET);
     if (!line) continue;
@@ -39,21 +48,48 @@ export function solveDate(date: string): Solved {
 
 export function mergeDailies(
   table: Table, solutions: Lines,
-  opts: { from: string; to: string; today: string; redoFrom?: string; solve: (date: string) => Solved; log?: (msg: string) => void },
+  opts: { from: string; to: string; today: string; redoFrom?: string; solve: Solve; log?: (msg: string) => void },
 ): { table: Table; solutions: Lines } {
   const t = { ...table };
   const s = { ...solutions };
+  const keepHero: Record<string, HeroId> = {};
   if (opts.redoFrom) {
     if (opts.redoFrom < addDays(opts.today, 3)) throw new Error(`--redo-from must be at least 3 days after today (${opts.today}); nearer dailies may already have been played`);
-    for (const d of Object.keys(t)) if (d >= opts.redoFrom) { delete t[d]; delete s[d]; }
+    for (const d of Object.keys(t)) if (d >= opts.redoFrom) { keepHero[d] = t[d].hero; delete t[d]; delete s[d]; }
   }
   for (let d = opts.from; d <= opts.to; d = addDays(d, 1)) {
     if (t[d]) continue;
-    const r = opts.solve(d);
+    const r = opts.solve(d, keepHero[d] ?? appendHero(d), new Set(Object.values(t).map(e => e.code)));
     t[d] = { code: r.code, hero: r.hero };
     s[d] = r.line;
     opts.log?.(`${d} ${r.hero} ${r.code}`);
   }
+  return { table: sorted(t), solutions: sorted(s) };
+}
+
+/** Lays the entries from `from` on out on every other date and fills the gaps with new-hero days. */
+export function insertHeroes(
+  table: Table, solutions: Lines, opts: { from: string; heroes: HeroId[]; solve: Solve; log?: (msg: string) => void },
+): { table: Table; solutions: Lines } {
+  const t: Table = {};
+  const s: Lines = {};
+  const moving: string[] = [];
+  for (const d of Object.keys(table).toSorted()) {
+    if (d < opts.from) { t[d] = table[d]; s[d] = solutions[d]; } else moving.push(d);
+  }
+  const used = new Set(Object.values(table).map(e => e.code));
+  moving.forEach((d, i) => {
+    const oldDay = addDays(opts.from, 2 * i);
+    t[oldDay] = table[d];
+    s[oldDay] = solutions[d];
+    const newDay = addDays(oldDay, 1);
+    const hero = opts.heroes[i % opts.heroes.length];
+    const r = opts.solve(newDay, hero, used);
+    used.add(r.code);
+    t[newDay] = { code: r.code, hero };
+    s[newDay] = r.line;
+    opts.log?.(`${newDay} ${hero} ${r.code}`);
+  });
   return { table: sorted(t), solutions: sorted(s) };
 }
 
@@ -70,9 +106,16 @@ export function main(argv: string[]): void {
   const redoFrom = redoFromArg(argv);
   const today = localDateKey(new Date());
   const read = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T;
-  const out = mergeDailies(read<Table>(TABLE), read<Lines>(SOLUTIONS), {
-    from: FIRST, to: addDays(today, AHEAD), today, redoFrom, solve: solveDate, log: msg => console.log(msg),
-  });
+  const log = (msg: string) => console.log(msg);
+  const out = argv.includes('--insert-heroes')
+    ? insertHeroes(read<Table>(TABLE), read<Lines>(SOLUTIONS), {
+      from: addDays(today, 3), heroes: ['paladin', 'rogue', 'ranger', 'warlock'], log,
+      solve: (d, hero, used) => solveDate(d, hero, used, `daily:${d}:${hero}`),
+    })
+    : mergeDailies(read<Table>(TABLE), read<Lines>(SOLUTIONS), {
+      from: FIRST, to: addDays(today, AHEAD), today, redoFrom, solve: (d, hero, used) => solveDate(d, hero, used), log,
+    });
+  if (argv.includes('--insert-heroes')) console.log(`Set HEROES_INSERTED_FROM to ${addDays(today, 3)}.`);
   // One date per line, so diffs show exactly which days changed.
   writeFileSync(TABLE, `{\n${Object.entries(out.table).map(([d, e]) => `  ${JSON.stringify(d)}: ${JSON.stringify(e)}`).join(',\n')}\n}\n`);
   writeFileSync(SOLUTIONS, JSON.stringify(out.solutions, null, 2) + '\n');
