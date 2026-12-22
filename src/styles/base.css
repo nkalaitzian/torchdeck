@@ -119,7 +119,7 @@ button:disabled { cursor: default; }
 .day:disabled { background: none; border-color: transparent; opacity: 0.4; }
 
 /* Dungeon */
-.dungeon .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; }
+.dungeon .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; }
 .dungeon .code { letter-spacing: 0.06em; }
 /* 44px tap target without making the header taller */
 .seed-copy {
@@ -235,9 +235,10 @@ button:disabled { cursor: default; }
 
 /* Pause menu */
 .menu-btn {
-  margin-left: auto; align-self: center; min-width: 44px; min-height: 44px; margin-block: -10px;
-  background: none; border: var(--panel-border); border-radius: var(--btn-radius); font-size: 20px; line-height: 1;
+  margin-left: auto; width: 44px; height: 44px; padding: 0; display: grid; place-items: center;
+  background: none; border: var(--panel-border); border-radius: var(--btn-radius);
 }
+.menu-btn svg { width: 22px; height: 22px; fill: currentColor; }
 .menu-backdrop { position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, 0.6); }
 .menu-sheet {
   display: flex; flex-direction: column; gap: 8px;

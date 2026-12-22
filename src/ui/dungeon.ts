@@ -27,6 +27,7 @@ let noticeTimer = 0;
 const COPIED_MS = 1500;
 let copiedTimer = 0;
 const COPY_PATH = 'M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11z';
+const MENU_PATH = 'M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z';
 const CHECK_PATH = 'M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z';
 
 /** Damage and healing of one move, apart: the Warlock can take a hit and heal at once, so the change in health hides both. */
@@ -228,7 +229,7 @@ function draw(root: HTMLElement, s: GameState): void {
       h('button', {
         class: 'menu-btn', 'aria-label': 'Menu', 'aria-expanded': String(menuOpen),
         onclick: () => { menuOpen = true; chooserFor = null; focusTarget = 'menu'; rerender(); },
-      }, '☰'),
+      }, icon(MENU_PATH)),
     ),
     copyFallback,
     h('div', {
