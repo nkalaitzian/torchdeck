@@ -82,6 +82,12 @@ Each card shows its value, suit glyph and a themed name (e.g. ♣9 "Goblin", ♦
 | Cleric | 20 | **Blessing:** the second potion in a room heals half its value, rounded down. A third does nothing |
 | Mage | 20 | **Fireball, 2 per run:** destroy one monster of value 7 or lower, no damage. Counts as resolving that card; does not touch the weapon |
 | Barbarian | 26 | **Unbowed:** can never flee |
+| Paladin | 20 | **Aegis:** the first monster fought in each room deals 1 less damage |
+| Rogue | 20 | **Slippery:** may flee after playing one card of a room, and two rooms in a row (not three) |
+| Ranger | 20 | **Scout:** always sees the next card of the deck |
+| Warlock | 16 | **Drain:** the first monster beaten in each room heals 1, up to 16 |
+
+The last four were added on 2026-12-22; see `2026-12-22-new-heroes-design.md`.
 
 Numbers are first guesses, tuned after play. Keep them in one constants file.
 
