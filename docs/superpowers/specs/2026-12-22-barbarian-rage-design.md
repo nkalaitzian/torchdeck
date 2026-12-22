@@ -76,7 +76,7 @@ The owner chose "any monster" (2026-12-22). It makes the Barbarian the easiest h
 
 - A Barbarian run saved before the update has no charge and finishes under the old rule.
 - Old bests stay. New ones will be easier to beat.
-- **When to release:** a daily shouldn't change rules on its own day. The Barbarian has 2026-12-23 and 2026-12-29, so merge from 2026-12-25 to 2026-12-27. If that is missed, use the next gap in `dailies.json`.
+- **When to release:** a daily shouldn't change rules on its own day. The Barbarian has 2026-12-23, so it was released on the evening of 2026-12-22 (owner's decision).
 
 ### Documents
 
