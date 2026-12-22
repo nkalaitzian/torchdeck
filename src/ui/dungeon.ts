@@ -157,7 +157,8 @@ function draw(root: HTMLElement, s: GameState): void {
 
   root.append(h('main', { class: 'screen dungeon' },
     h('header', { class: 'top' },
-      h('b', { class: heroClass(s.hero) }, hero.fireballMax > 0 ? `${hero.name} · Fireball ×${s.fireballs}` : hero.name),
+      h('b', { class: heroClass(s.hero) }, hero.fireballMax > 0 ? `${hero.name} · Fireball ×${s.fireballs}`
+        : hero.firstFightReduction > 0 && !s.foughtInRoom ? `${hero.name} · Shield ready` : hero.name),
       h('span', {}, `${s.mode === 'daily' && s.dateKey ? `Daily #${dailyNumber(s.dateKey)}` : 'Free'} · `,
         h('span', { class: 'code' }, formatCode(s.code))),
       h('button', {
@@ -170,6 +171,7 @@ function draw(root: HTMLElement, s: GameState): void {
       'aria-valuemin': 0, 'aria-valuemax': s.maxHealth, 'aria-valuenow': health,
     }, h('i', { style: `width:${pct}%` })),
     h('p', { class: 'meta' }, good(`${health} / ${s.maxHealth}`), ' health · ', cardsLeft(s.deck.length + s.room.length)),
+    hero.seesNext && s.deck[0] ? h('p', { class: 'next' }, `Next: ${cardName(s.deck[0])} ${s.deck[0].value}`) : null,
     h('div', { class: enter ? `room ${enter}` : 'room' }, ...s.room.map((c, i) => cardButton(c, i, s, rerender))),
     chooserFor !== null ? chooser(s, chooserFor, rerender) : null,
     h('div', { class: 'row' },
