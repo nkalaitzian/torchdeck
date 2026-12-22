@@ -56,9 +56,9 @@ export function render(root: HTMLElement): void {
   const theme = loadTheme();
   const hasPast = dailyNumber(key) > 1;
 
-  const settings = h('button', { class: 'panel mode', onclick: () => openSettings(settings) },
+  const settings = h('button', { class: 'panel mode open-settings', onclick: () => openSettings(settings) },
     h('b', {}, h('span', { 'aria-hidden': 'true' }, '⚙ '), 'Settings'),
-    h('span', {}, 'Music and sound effects'),
+    h('span', {}, 'Sound · export or import your progress'),
   );
 
   root.append(h('main', { class: 'screen home' },

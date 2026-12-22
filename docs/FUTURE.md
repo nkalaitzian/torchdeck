@@ -10,7 +10,7 @@ In suggested build order. Each feature keeps its number, so references stay vali
 
 - [x] [7. Hero bests](#7-hero-bests) (shipped 2026-12-22)
 - [x] [1. Daily streak and win record](#1-daily-streak-and-win-record) (shipped 2026-12-22)
-- [ ] [2. Export and import progress](#2-export-and-import-progress)
+- [x] [2. Export and import progress](#2-export-and-import-progress) (shipped 2026-12-22; phone check open)
 - [ ] [3. Challenge link](#3-challenge-link)
 - [ ] [8. Deck view](#8-deck-view)
 - [ ] [4. Guided first room](#4-guided-first-room)
@@ -60,6 +60,8 @@ True for all of them: no server or accounts, works offline unless stated, the se
 
 ## 2. Export and import progress
 
+**Shipped 2026-12-22.** This section is its spec.
+
 **Why:** progress lives in one browser. Clearing its data or changing phone loses everything.
 
 **What the player sees:** in Settings, a "Your progress" group with **Export** and **Import**. Shown only when Settings is opened from Home, so an import can't happen in the middle of a run *(proposal)*.
@@ -71,29 +73,29 @@ True for all of them: no server or accounts, works offline unless stated, the se
 | Daily wins and losses: each day's best (won or lost, health left, cards cleared) | `best:daily:<date>` |
 | Free Run bests: per hero, and per seed and hero, with twisted runs kept apart (owner's decision, 2026-12-22) | `best:hero:…`, `best:free:…` |
 | Settings: theme, music choice, music and effects volume | `theme`, `sound` |
-| Days finished on time, once feature 1 ships | the new list |
+| Days finished on time, for the streak | `ontime` |
 
 The game saves one best per day, not every attempt, so a day lost twice and then won is exported as a win. The run in progress is not included.
 
 **Behaviour** *(proposal)*
 
 - **Export** downloads a small readable JSON file, `torchdeck-progress-2026-12-24.json`, holding a format version. It contains nothing personal and is not uploaded anywhere.
-- **Import** opens the file picker, checks the file, then asks before changing anything: "Add 18 daily and 7 Free Run results and replace your settings?"
+- **Import** opens the file picker, checks the file, then asks before changing anything: "Add 18 daily and 7 Free Run results and replace your settings? Better results you already have are kept."
 - **Results are merged, never lost:** where both sides have a result for the same day, hero or seed, the better one stays, by the game's normal ranking. Importing the same file twice changes nothing more.
 - **Settings are replaced** by the file's and apply at once, without a reload.
-- Afterwards it says what happened: "Imported 25 results, 3 better than yours."
-- A file that isn't a Torchdeck export, is damaged, or comes from a newer format changes **nothing** and says why.
+- Afterwards it says what happened: "Imported: 22 new results, 3 better than yours." Hero bests aren't counted, since they repeat the Free Run results.
+- A file that isn't a Torchdeck export, is damaged, or comes from a newer format changes **nothing** and says why. In a good file, single bad entries are left out, and the question says how many.
 
 **Data and constraints**
 
 - Treat the file as untrusted: accept only known fields, real dates from launch day to today, valid seeds, known heroes and twists, and values in range. Never copy keys from the file straight into storage, and show nothing from it as HTML.
-- `storage.ts` stays the only file touching `localStorage`. Its writes fail silently today; an import must notice a failed write and say so.
-- Check downloading and picking a file in the installed app on iPhone and Android; some installed-app modes handle downloads differently.
+- `storage.ts` stays the only file touching `localStorage`. If an import can't be saved in full, everything is put back and the player is told.
 
 **Done when**
 
-- [ ] Export, clear the browser's data, import: Home, Past Dailies, Free Run bests and Settings are the same as before.
-- [ ] Tests cover: merge both ways, repeat import, wrong file, damaged file, newer version, bad dates, seeds, heroes and values, twisted bests, storage full.
+- [x] Export, clear the browser's data, import: Home, Past Dailies, Free Run bests and Settings are the same as before.
+- [x] Tests cover: merge both ways, repeat import, wrong file, damaged file, newer version, bad dates, seeds, heroes and values, twisted bests, storage full.
+- [ ] Export and import work in the installed app on iPhone and Android, which may handle downloads differently.
 
 ---
 

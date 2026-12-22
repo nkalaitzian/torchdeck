@@ -1,7 +1,7 @@
 // The only file that touches localStorage. Every call degrades to "nothing saved" if storage throws.
-import { streak } from './rules/daily';
+import { LAUNCH_DATE, streak } from './rules/daily';
 import { emptyStats, type GameState } from './rules/game';
-import { HEROES, type HeroId } from './rules/heroes';
+import { HEROES, HERO_ORDER, type HeroId } from './rules/heroes';
 import { better, resultOf, type RunResult } from './rules/score';
 import { TWIST_ORDER, type Twist } from './rules/twists';
 
@@ -26,8 +26,9 @@ function getJson(key: string): unknown {
 
 export function loadTheme(): ThemeId {
   const t = get('theme');
-  return THEMES.includes(t as ThemeId) ? (t as ThemeId) : 'torchlit';
+  return isTheme(t) ? t : 'torchlit';
 }
+const isTheme = (t: unknown): t is ThemeId => THEMES.includes(t as ThemeId);
 export function saveTheme(t: ThemeId): void { set('theme', t); }
 
 export type TrackId = 'torch' | 'lute' | 'deep';
@@ -36,8 +37,10 @@ export type MusicChoice = 'match' | TrackId | 'off';
 export interface Sound { music: MusicChoice; musicVolume: number; effectsVolume: number }
 const MUSIC: unknown[] = ['match', 'torch', 'lute', 'deep', 'off'] satisfies MusicChoice[];
 
-export function loadSound(): Sound {
-  const s = (getJson('sound') ?? {}) as Partial<Sound>;
+export const loadSound = (): Sound => soundFrom(getJson('sound'));
+/** Each bad or missing value falls back on its own. */
+function soundFrom(x: unknown): Sound {
+  const s = (x ?? {}) as Partial<Sound>;
   const volume = (v: unknown, fallback: number) => typeof v === 'number' && v >= 0 && v <= 100 ? v : fallback;
   return {
     music: MUSIC.includes(s.music) ? s.music! : 'match',
@@ -137,3 +140,94 @@ export function dailyRecord(): { won: number; played: number } {
 }
 export const bestFree = (code: string, hero: HeroId, twists: Twist[] = []) => loadBest(`free:${code}:${hero}${twistKey(twists)}`);
 export const bestHero = (hero: HeroId, twists: Twist[] = []) => loadBest(`hero:${hero}${twistKey(twists)}`);
+
+// Export and import: bests, days on time, theme and sound. The run in progress stays out.
+const APP = 'torchdeck';
+const VERSION = 1;
+const MAX_HEALTH = Math.max(...HERO_ORDER.map(id => HEROES[id].startHealth));
+const HERO_KEY = `(?:${HERO_ORDER.join('|')})(?::darkness|:current|:darkness\\+current)?`; // as twistKey writes them
+const FREE_KEY = new RegExp(`^(?:hero|free:[0-9A-HJKMNP-TV-Z]{8}):${HERO_KEY}$`);
+
+export interface Progress {
+  theme: ThemeId | null;
+  sound: Sound | null;
+  bests: [string, RunResult][];
+  onTime: string[];
+  /** How many daily and Free Run results it holds, and how many bad entries were left out. */
+  daily: number;
+  free: number;
+  skipped: number;
+}
+
+export function exportProgress(): string {
+  const start = P + 'best:';
+  let keys: string[] = [];
+  try { keys = Object.keys(localStorage).filter(k => k.startsWith(start)).map(k => k.slice(start.length)); } catch { /* nothing saved */ }
+  const bests = Object.fromEntries(keys.toSorted().flatMap(k => { const r = loadBest(k); return r ? [[k, r]] : []; }));
+  return JSON.stringify({ app: APP, version: VERSION, theme: loadTheme(), sound: loadSound(), bests, onTime: onTimeDates() }, null, 2);
+}
+
+function isDailyKey(key: string, today: string): boolean {
+  const date = key.slice('daily:'.length);
+  if (!key.startsWith('daily:') || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date < LAUNCH_DATE || date > today) return false;
+  const d = new Date(date + 'T00:00:00Z');
+  return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(date); // 31 February rolls over to March
+}
+
+/** A result the game could have saved, without any extra fields; null for anything else. */
+function resultFrom(x: unknown): RunResult | null {
+  const { won, health, cleared } = (x ?? {}) as Partial<RunResult>;
+  const within = (n: unknown, min: number, max: number) => Number.isInteger(n) && (n as number) >= min && (n as number) <= max;
+  const ok = won === true ? within(health, 1, MAX_HEALTH) && cleared === 44 : won === false && health === 0 && within(cleared, 0, 44);
+  return ok ? { won: won!, health: health!, cleared: cleared! } : null;
+}
+
+/** Checks an exported file, which anyone may have edited. Returns what can be imported, or why nothing can. */
+export function readProgress(text: string, today: string): Progress | string {
+  const bad = "This isn't a Torchdeck progress file, or it is damaged.";
+  let f: Record<string, unknown>;
+  try { f = JSON.parse(text) as Record<string, unknown>; } catch { return bad; }
+  if (f?.app !== APP || !Number.isInteger(f.version)) return bad;
+  if ((f.version as number) > VERSION) return 'This file comes from a newer version of Torchdeck. Reload the game and try again.';
+  if (typeof f.bests !== 'object' || f.bests === null || Array.isArray(f.bests)) return bad;
+  const entries = Object.entries(f.bests);
+  const bests = entries.flatMap(([key, value]): [string, RunResult][] => {
+    const r = isDailyKey(key, today) || FREE_KEY.test(key) ? resultFrom(value) : null;
+    return r ? [[key, r]] : [];
+  });
+  const count = (kind: string) => bests.filter(([key]) => key.startsWith(kind)).length;
+  return {
+    theme: isTheme(f.theme) ? f.theme : null,
+    sound: typeof f.sound === 'object' && f.sound !== null ? soundFrom(f.sound) : null,
+    bests,
+    onTime: Array.isArray(f.onTime) ? f.onTime.filter(d => bests.some(([key]) => key === `daily:${d}`)) : [],
+    daily: count('daily:'),
+    free: count('free:'),
+    skipped: entries.length - bests.length,
+  };
+}
+
+/** Adds a file's progress, keeping the better result of each. All or nothing: null means it couldn't be saved. */
+export function importProgress(p: Progress): { added: number; better: number } | null {
+  const writes: [string, string][] = [['ontime', JSON.stringify([...new Set([...onTimeDates(), ...p.onTime])])]];
+  if (p.theme) writes.push(['theme', p.theme]);
+  if (p.sound) writes.push(['sound', JSON.stringify(p.sound)]);
+  let added = 0;
+  let improved = 0;
+  for (const [key, r] of p.bests) {
+    const old = loadBest(key);
+    if (old && !better(r, old)) continue;
+    writes.push([`best:${key}`, JSON.stringify(r)]);
+    if (key.startsWith('hero:')) continue; // the same runs again, by hero
+    if (old) improved += 1; else added += 1;
+  }
+  const before = writes.map(([key]) => [key, get(key)] as const);
+  try {
+    for (const [key, value] of writes) localStorage.setItem(P + key, value);
+  } catch {
+    for (const [key] of before) remove(key); // make room first
+    for (const [key, value] of before) if (value !== null) set(key, value);
+    return null;
+  }
+  return { added, better: improved };
+}
