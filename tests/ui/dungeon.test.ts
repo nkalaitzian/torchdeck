@@ -116,3 +116,18 @@ test('resolving the third card renders a new room of 4', () => {
   expect(cardButtons()).toHaveLength(4);
   expect(cardBtn('H5')).toBeTruthy();
 });
+const grid = () => [...root().querySelector('.room')!.children].map(el => el.getAttribute('data-id'));
+test('cards stay in their place in the grid when others are played and when new ones are dealt', () => {
+  show({ room: cards(['C2', 'C3', 'C4', 'H5']), deck: cards(['S2', 'H6', 'S4', 'S5']) });
+  cardBtn('C4').click();
+  expect(grid()).toEqual(['C2', 'C3', null, 'H5']);
+  cardBtn('C2').click();
+  expect(grid()).toEqual([null, 'C3', null, 'H5']);
+  expect(document.activeElement).toBe(cardBtn('C3')); // the next card after the gap
+  cardBtn('C3').click();
+  expect(grid()).toEqual(['S2', 'H6', 'S4', 'H5']);
+  expect(cardBtn('H5').classList).toContain('kept'); // the leftover doesn't replay the deal
+  expect(document.activeElement).toBe(cardBtn('H6')); // the card dealt where the last one was played
+  cardBtn('S4').click();
+  expect(grid()).toEqual(['S2', 'H6', null, 'H5']);
+});

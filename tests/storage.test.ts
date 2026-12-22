@@ -67,12 +67,13 @@ test('storage failures degrade to nothing saved', () => {
 test('a run saved before stats existed loads with defaults and keeps playing', async () => {
   const { emptyStats, resolve } = await import('../src/rules/game');
   const old = free() as Record<string, unknown>;
-  delete old.stats; delete old.killedBy;
+  delete old.stats; delete old.killedBy; delete old.slots;
   old.weapon = { card: (free().room[0]), lastKill: null };
   localStorage.setItem('torchdeck:run', JSON.stringify(old));
   const s = loadRun()!;
   expect(s.stats).toEqual(emptyStats());
   expect(s.killedBy).toBeNull();
   expect(s.weapon!.kills).toBe(0);
+  expect(s.slots).toEqual([0, 1, 2, 3]);
   expect(() => resolve(s, 1, s.room[1].kind === 'monster' ? 'bare' : 'use')).not.toThrow();
 });

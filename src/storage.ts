@@ -47,6 +47,8 @@ export function loadRun(): GameState | null {
     // Runs saved before the new heroes: one flee flag became a streak.
     fleeStreak: s.fleeStreak ?? ((s as { fledLastRoom?: boolean }).fledLastRoom ? 1 : 0),
     foughtInRoom: s.foughtInRoom ?? false,
+    // Runs saved before cards kept their place in the grid.
+    slots: s.slots ?? s.room!.map((_, i) => i),
     weapon: s.weapon ? { ...s.weapon, kills: s.weapon.kills ?? 0 } : null,
   } as GameState;
 }
