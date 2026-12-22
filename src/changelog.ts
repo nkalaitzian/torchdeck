@@ -4,6 +4,13 @@ export interface Release { version: string; date: string; title: string; items: 
 
 export const RELEASES: Release[] = [
   {
+    version: '1.18', date: '2026-12-22', title: 'Keyboard and controller play',
+    items: [
+      'On a computer, play with the keys: 1 to 4 for the cards, F to flee, U to undo. How to play lists them all.',
+      'Connect a controller and press a button: it works on every screen.',
+    ],
+  },
+  {
     version: '1.17', date: '2026-12-22', title: 'The tutorial for everyone',
     items: [
       'Learn to play is on Home for anyone who has not finished it yet. Not for you? Tap its ✕.',

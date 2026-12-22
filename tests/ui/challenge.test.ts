@@ -56,10 +56,9 @@ test('at launch a link comes before the saved run, which stays until replaced', 
   start();
   expect(root().querySelector('.pick')).toBeTruthy();
   expect(loadRun()).toEqual(run);
-  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
   settle();
   button('Enter the dungeon').click();
-  expect(confirm).toHaveBeenCalled();
+  expect(root().querySelector('.ask')).toBeTruthy();
   expect(loadRun()).toEqual(run);
   go({ name: 'home' });
   expect(root().textContent).toContain('Continue run');

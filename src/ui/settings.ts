@@ -1,6 +1,6 @@
 import { getSound, playEffect, setSound, themeTrack, TRACK_NAMES } from '../audio';
 import { localDateKey } from '../rules/daily';
-import { exportProgress, importProgress, readProgress, type MusicChoice, type TrackId } from '../storage';
+import { exportProgress, importProgress, loadKeys, readProgress, saveKeys, type MusicChoice, type TrackId } from '../storage';
 import { announce } from './announce';
 import { go, setTheme } from './app';
 import { h } from './dom';
@@ -79,6 +79,9 @@ export function openSettings(opener: HTMLElement, message = ''): void {
       choice('off', 'Off')),
     volume('Music volume', sound.musicVolume, musicVolume => setSound({ musicVolume })),
     volume('Effects volume', sound.effectsVolume, effectsVolume => setSound({ effectsVolume }), () => playEffect('slash')),
+    h('label', { class: 'opt computer' },
+      h('input', { type: 'checkbox', checked: loadKeys(), onchange: (e: Event) => saveKeys((e.target as HTMLInputElement).checked) }),
+      h('span', {}, 'Keyboard shortcuts', h('small', {}, ' · see How to play'))),
     progress,
   ], 'input:checked');
 }

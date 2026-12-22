@@ -7,6 +7,7 @@ import type { Twist } from '../rules/twists';
 import { clearRun, hideTutorial, loadRun, loadTheme, recordResult, saveRun, saveTheme, type ThemeId } from '../storage';
 import * as about from './about';
 import { announce } from './announce';
+import { installControls } from './controls';
 import * as home from './home';
 import * as dungeon from './dungeon';
 import * as end from './end';
@@ -100,6 +101,7 @@ export function start(): void {
   applyTheme(loadTheme());
   startAudio();
   installInputLock();
+  installControls();
   announce(''); // the live region must exist before its first message, or that one may go unspoken
   whatsnew.unread(); // before anything is saved, even when a link skips Home: it tells a new player by that
   window.addEventListener('hashchange', openLink);

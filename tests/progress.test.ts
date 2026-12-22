@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import {
-  bestDaily, bestFree, bestHero, dailyRecord, dailyStreak, exportProgress, importProgress, loadSound, loadTheme,
-  readProgress, saveSound, saveTheme, type Progress,
+  bestDaily, bestFree, bestHero, dailyRecord, dailyStreak, exportProgress, importProgress, loadKeys, loadSound, loadTheme,
+  readProgress, saveKeys, saveSound, saveTheme, type Progress,
 } from '../src/storage';
 
 const TODAY = '2026-12-26';
@@ -23,6 +23,7 @@ afterEach(() => vi.restoreAllMocks());
 function fill(): void {
   saveTheme('parchment');
   saveSound({ music: 'deep', musicVolume: 15, effectsVolume: 90 });
+  saveKeys(false);
   save('ontime', ['2026-12-24', '2026-12-25']);
   save('best:daily:2026-12-24', lost(20));
   save('best:daily:2026-12-25', won(7));
@@ -42,11 +43,20 @@ test('export, clear, import: everything is back as it was', () => {
   expect(bestFree('7K3Q92XM', 'knight', ['darkness', 'current'])).toEqual(lost(31));
   expect([dailyStreak('2026-12-25'), dailyRecord()]).toEqual([2, { won: 1, played: 2 }]);
 });
+test('the keyboard switch travels too; a file without it changes nothing', () => {
+  saveKeys(false);
+  const text = exportProgress();
+  importProgress(read(file({})));
+  expect(loadKeys()).toBe(false);
+  saveKeys(true);
+  importProgress(read(text));
+  expect(loadKeys()).toBe(false);
+});
 test('the run in progress and anything else saved stay out of the file', () => {
   fill();
   save('run', { v: 1, secret: 'x' });
   save('other', 'x');
-  expect(Object.keys(JSON.parse(exportProgress()) as object)).toEqual(['app', 'version', 'theme', 'sound', 'bests', 'onTime']);
+  expect(Object.keys(JSON.parse(exportProgress()) as object)).toEqual(['app', 'version', 'theme', 'sound', 'keys', 'bests', 'onTime']);
   expect(exportProgress()).not.toContain('secret');
 });
 test('the better result stays, whichever side it is on, and days on time add up', () => {

@@ -12,6 +12,7 @@ The original build and every plan so far are done. Open only the row you need; p
 | Seeds or daily decks | [winnable dailies](docs/superpowers/specs/2026-12-22-winnable-dailies-design.md), [seed.ts](src/rules/seed.ts), [daily.ts](src/rules/daily.ts), [the generator](scripts/dailies.ts) |
 | Change a screen | [design](docs/superpowers/specs/2026-12-21-torchdeck-design.md) (Screens), its file in [src/ui](src/ui/); also [end screen](docs/superpowers/specs/2026-12-21-end-screen-stats-design.md) or [menu and About](docs/superpowers/specs/2026-12-22-game-menu-about-design.md) |
 | The tutorial | [tutorial](docs/superpowers/specs/2026-12-22-tutorial-design.md), [tutorial.ts](src/ui/tutorial.ts) (its texts state exact numbers for its fixed deck) |
+| Keyboard, controller | [spec](docs/FUTURE.md#11-keyboard-and-controller-play), [controls.ts](src/ui/controls.ts): it presses the buttons on the screen by their selectors, so a renamed class must change there too |
 | Themes, logo, icons | [brand kit](docs/brand/README.md), [themes.css](src/styles/themes.css), [mockups](docs/mockups/) |
 | Music, effects, sound settings | [sound and music](docs/superpowers/specs/2026-12-22-sound-and-music-design.md), [audio.ts](src/audio.ts), [settings.ts](src/ui/settings.ts) |
 | Saved runs and bests | [storage.ts](src/storage.ts) |
