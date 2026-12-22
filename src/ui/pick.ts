@@ -1,3 +1,4 @@
+import { playEffect } from '../audio';
 import { dailyCode, dailyHero, dailyNumber, dateLabel, localDateKey } from '../rules/daily';
 import { newGame } from '../rules/game';
 import { HEROES, HERO_ORDER, type HeroId } from '../rules/heroes';
@@ -40,6 +41,7 @@ export function render(root: HTMLElement): void {
       ? newGame({ mode: 'daily', code: dailyCode(key), hero: chosen, dateKey: key })
       : newGame({ mode: 'free', code: parseSeedInput(seed!.value) ?? randomCode(), hero: chosen });
     setState(s);
+    playEffect('deal');
     go({ name: 'dungeon' });
   };
 

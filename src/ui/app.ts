@@ -1,4 +1,4 @@
-import { refreshMusic, startAudio } from '../audio';
+import { playEffect, refreshMusic, startAudio } from '../audio';
 import { newGame, type GameState, type Mode } from '../rules/game';
 import { clearRun, loadRun, loadTheme, recordResult, saveRun, saveTheme, type ThemeId } from '../storage';
 import * as about from './about';
@@ -52,6 +52,7 @@ export function setState(s: GameState | null): void {
 export function restartRun(): void {
   const s = state!;
   setState(newGame({ mode: s.mode, code: s.code, hero: s.hero, dateKey: s.dateKey ?? undefined }));
+  playEffect('deal');
   go({ name: 'dungeon' });
 }
 

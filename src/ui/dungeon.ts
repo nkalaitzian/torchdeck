@@ -1,3 +1,4 @@
+import { playEffect, type EffectId } from '../audio';
 import type { Card } from '../rules/cards';
 import { dailyNumber } from '../rules/daily';
 import { canFlee, flee, options, resolve, type GameState, type How } from '../rules/game';
@@ -36,6 +37,19 @@ function describe(s: GameState, next: GameState, c: Card, how: How): string {
     : lost > 0 ? `Took ${lost} damage.` : `Beat the ${cardName(c)} with no damage.`;
   const room = next.status === 'playing' && next.resolvedInRoom === 0 ? ' New room.' : '';
   return `${what} ${Math.max(0, next.health)} of ${next.maxHealth} health.${room}`;
+}
+
+/** The sounds of a move: its own, then what it leads to. */
+export function effectsFor(s: GameState, next: GameState, c: Card, how: How): EffectId[] {
+  if (next.status === 'dead') return ['death'];
+  // Not the change in health: the Warlock's heal can hide a hit.
+  const hit = next.stats.damageTaken > s.stats.damageTaken;
+  const own: EffectId = how === 'fireball' ? 'fireball'
+    : c.kind === 'weapon' ? 'equip'
+    : c.kind === 'potion' ? (next.health > s.health ? 'heal' : 'waste')
+    : !hit ? 'clean' : how === 'weapon' ? 'slash' : 'hurt';
+  if (next.status === 'won') return [own, 'win'];
+  return next.resolvedInRoom === 0 ? [own, 'deal'] : [own];
 }
 
 function weaponText(s: GameState): string {
@@ -90,6 +104,7 @@ function act(s: GameState, i: number, how: How, rerender: () => void): void {
   if (next.resolvedInRoom === 0) entrance = 'dealt';
   focusTarget = { slot: s.slots[i] };
   announce(describe(s, next, s.room[i], how));
+  playEffect(...effectsFor(s, next, s.room[i], how));
   setState(next); // an ended run switches to the end screen inside setState
   if (next.status === 'playing') rerender();
 }
@@ -101,6 +116,7 @@ function tapCard(s: GameState, i: number, rerender: () => void): void {
   // Nothing to choose and nothing to explain: fight bare-handed straight away.
   if (!o.weapon && !o.fireball && !s.weapon) return act(s, i, 'bare', rerender);
   chooserFor = chooserFor === i ? null : i;
+  if (chooserFor !== null) playEffect('tap');
   focusTarget = chooserFor === null ? { slot: s.slots[i] } : 'chooser';
   pulse = null;
   rerender();
@@ -223,6 +239,7 @@ function draw(root: HTMLElement, s: GameState): void {
           const before = s.undo!;
           chooserFor = null; pulse = null; focusTarget = { slot: 0 };
           setState(before);
+          playEffect('undo');
           announce(`Move undone. ${before.health} of ${before.maxHealth} health.`);
           rerender();
         },
@@ -233,6 +250,7 @@ function draw(root: HTMLElement, s: GameState): void {
         'aria-describedby': fleeCheck.ok ? undefined : 'flee-reason',
         onclick: () => {
           if (!fleeCheck.ok) {
+            playEffect('blocked');
             announce(fleeCheck.reason!);
             fleeNotice(root, fleeCheck.reason!);
             return;
@@ -241,6 +259,7 @@ function draw(root: HTMLElement, s: GameState): void {
           const next = flee(s);
           const { reason } = canFlee(next);
           setState(next);
+          playEffect('flee');
           announce(`Fled. New room.${reason ? ` ${reason}.` : ''}`);
           rerender();
           if (reason) fleeNotice(root, reason);
