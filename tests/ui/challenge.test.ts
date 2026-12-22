@@ -55,11 +55,11 @@ test('at launch a link comes before the saved run, which stays until replaced', 
   history.replaceState(null, '', '/#seed=7K3Q92XM&hero=mage');
   start();
   expect(root().querySelector('.pick')).toBeTruthy();
-  expect(loadRun()).toEqual(run);
+  expect(loadRun('run')).toEqual(run);
   settle();
   button('Enter the dungeon').click();
   expect(root().querySelector('.ask')).toBeTruthy();
-  expect(loadRun()).toEqual(run);
+  expect(loadRun('run')).toEqual(run);
   go({ name: 'home' });
   expect(root().textContent).toContain('Continue run');
 });

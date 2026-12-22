@@ -68,7 +68,7 @@ test('a saved run that is waiting comes back to the upgrade screen', () => {
   go({ name: 'home' });
   go({ name: 'dungeon' });
   expect(currentScreen().name).toBe('upgrade');
-  expect(upgradeDue(loadRun()!)).toBe(true);
+  expect(upgradeDue(loadRun('endless')!)).toBe(true);
 });
 test.each([[5, null], [15, "1 deck's worth cleared!"], [20, null], [30, "2 decks' worth cleared!"]])(
   'at %i rooms the milestone is %s', (rooms, milestone) => {
@@ -91,7 +91,7 @@ test('one tap picks: the next room is dealt and saved', () => {
   tap('[data-up=armor]');
   expect(currentScreen().name).toBe('dungeon');
   expect(root().querySelectorAll('.room .card')).toHaveLength(4);
-  expect([loadRun()!.upgrades.armor, upgradeDue(loadRun()!)]).toEqual([1, false]);
+  expect([loadRun('endless')!.upgrades.armor, upgradeDue(loadRun('endless')!)]).toEqual([1, false]);
   expect(said()).toBe('New room. 20 of 20 health.');
 });
 test('a double tap on the third card picks nothing', () => {

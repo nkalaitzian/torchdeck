@@ -65,7 +65,7 @@ test.each([
   [0, "Replace your Endless run? You're in room 1."],
 ])('replacing a run %i rooms in asks, and keeps the rooms', (rooms, question) => {
   show({ rooms });
-  go({ name: 'pick', mode: 'free' });
+  go({ name: 'pick', mode: 'endless' });
   button('Enter the dungeon').click();
   expect(asked()).toBe(question);
   yes();
@@ -104,7 +104,7 @@ test('the armor upgrade is called armor in the fight choice', () => {
   expect(root().querySelector('.chooser')!.textContent).not.toContain('shield');
 });
 test('a tab with no run of its own still asks, and keeps the rooms another tab saved', () => {
-  go({ name: 'pick', mode: 'free' });
+  go({ name: 'pick', mode: 'endless' });
   saveRun(endless({ rooms: 12 })); // the other tab
   vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 1000);
   button('Enter the dungeon').click();

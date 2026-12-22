@@ -2,9 +2,9 @@ import { dailyHero, dailyNumber, localDateKey } from '../rules/daily';
 import { roomsText } from '../rules/endless';
 import { HERO_ORDER } from '../rules/heroes';
 import type { RunResult } from '../rules/score';
-import { bestDaily, bestEndless, dailyRecord, dailyStreak, hideTutorial, loadTheme, offerTutorial, type ThemeId } from '../storage';
+import { bestDaily, bestEndless, dailyRecord, dailyStreak, hideTutorial, loadTheme, offerTutorial, SLOTS, type Slot, type ThemeId } from '../storage';
 import { twistText } from '../rules/twists';
-import { currentScreen, getState, go, setTheme, startTutorial } from './app';
+import { currentScreen, go, resumeRun, savedRun, setTheme, startTutorial } from './app';
 import { announce } from './announce';
 import { cardsLeft, good, heroName } from './accent';
 import { h } from './dom';
@@ -46,12 +46,12 @@ function recordLine(): HTMLElement | null {
 }
 
 /** A run paused from the dungeon menu (or left by closing the tab), shown first. */
-function continueCard(): HTMLElement | null {
-  const s = getState();
+function continueCard(slot: Slot): HTMLElement | null {
+  const s = savedRun(slot);
   if (s?.status !== 'playing') return null;
   const endless = s.mode === 'endless';
   const where = s.mode === 'daily' && s.dateKey ? `Daily #${dailyNumber(s.dateKey)}` : endless ? 'Endless' : 'Free';
-  return h('button', { class: 'panel mode continue', onclick: () => go({ name: 'dungeon' }) },
+  return h('button', { class: 'panel mode continue', onclick: () => resumeRun(slot) },
     h('b', {}, h('span', { 'aria-hidden': 'true' }, '▶ '), 'Continue run'),
     h('span', {}, `${where} · `, heroName(s.hero), `${twistText(s.twists)} · `, endless && `Room ${s.rooms + 1} · `, good(`${Math.max(0, s.health)} HP`), !endless && ' · ', !endless && cardsLeft(s.deck.length + s.room.length)),
   );
@@ -100,7 +100,7 @@ export function render(root: HTMLElement): void {
       h('p', { class: 'sub' }, 'a solo card dungeon'),
     ),
     message ? h('p', { class: 'panel notice' }, message) : null, // spoken through announce()
-    continueCard(),
+    ...SLOTS.map(continueCard),
     learnCard(root),
     h('button', { class: 'panel mode', onclick: () => go({ name: 'pick', mode: 'daily' }) },
       h('b', {}, h('span', { 'aria-hidden': 'true' }, '☀ '), `Daily Dungeon #${dailyNumber(key)}`),

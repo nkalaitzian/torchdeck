@@ -9,7 +9,7 @@ Small change to the approved Torchdeck design (`2026-12-21-torchdeck-design.md`,
 ## Goals
 
 - A ☰ menu in the dungeon with Resume and Exit to menu; exiting keeps the run.
-- Home offers "Continue run" while a run is saved; starting another run asks before replacing it.
+- Home offers "Continue run" while a run is saved; starting another run asks before replacing it. (Endless has its own save: [endless](2026-12-22-endless-design.md).)
 - An About page with the Ko-fi and GitHub links, reachable from Home and the menu.
 - After a win, the end screen shows "Enjoying Torchdeck? ☕ Buy me a coffee".
 

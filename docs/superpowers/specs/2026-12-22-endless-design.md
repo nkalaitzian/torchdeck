@@ -14,7 +14,6 @@ One run that lasts as long as you do, and grows stronger along the way. The poin
 ## Non-goals
 
 - Twists, a daily Endless, upgrades that carry over between runs, and other upgrades than the three below.
-- A second saved run. The game keeps one, as today (owner's decision).
 
 ## Anti-goals
 
@@ -57,7 +56,7 @@ One run that lasts as long as you do, and grows stronger along the way. The poin
 
 - **Score:** rooms cleared. The room you die in doesn't count.
 - **Best:** one per hero. Between equal scores nothing changes.
-- **Leaving counts too** *(writer's call)*: abandoning, restarting or replacing an Endless run still saves its rooms as a best if they beat the old one. The score can only go up during a run, so there is nothing to cheat, and it softens the shared save. Feats still need the run to end by death.
+- **Leaving counts too** *(writer's call)*: abandoning, restarting or replacing an Endless run still saves its rooms as a best if they beat the old one. The score can only go up during a run, so there is nothing to cheat. Feats still need the run to end by death.
 
 ## Screens
 
@@ -71,6 +70,8 @@ One run that lasts as long as you do, and grows stronger along the way. The poin
 ```
 
 The best is over all heroes. Continue run reads `Endless · Knight · Room 23 · 18 HP`.
+
+**Saved runs** *(owner's decision, 2026-12-23)*. Endless has its own save; dailies and Free Runs share the other. Starting or ending one never touches the other. Home shows a Continue card for each, and opening the game goes straight to a run only when there is just one.
 
 **Hero pick.** Titled Endless, with `How many rooms can you survive?` below. No twists and no Easy/Medium/Hard labels, since those were measured on normal runs. Each tile shows `Best: 37 rooms`. The Barbarian's text says `26 health, can't flee; Rage: 4 free kills`.
 
@@ -107,7 +108,7 @@ Room 23 · shuffle after 3 rooms · Armor 2
 
 **End screen and share image.** `37 rooms` as the score, `Best with this hero`, and one more row of stats: `Upgrades: +6 health · +1 flee · 2 armor`. More than one Rage reads `Rage ×5`. The share line reads `Torchdeck Endless · Knight · 37 rooms · 7K3Q-92XM`.
 
-**Replacing a run.** When the saved run is Endless: `Replace your Endless run? You're in room 23. The 22 rooms you cleared still count.` Restart and Abandon say the same about the rooms.
+**Replacing a run.** When an Endless run is saved and another one is started: `Replace your Endless run? You're in room 23. The 22 rooms you cleared still count.` Restart and Abandon say the same about the rooms.
 
 **How to play** gets an Endless section. The Feats page no longer says that only dailies and Free Runs count.
 

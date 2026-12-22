@@ -5,7 +5,7 @@ import type { FeatId } from '../rules/feats';
 import type { HeroId } from '../rules/heroes';
 import { readChallenge } from '../rules/link';
 import type { Twist } from '../rules/twists';
-import { clearRun, hideTutorial, keepEndlessScore, loadRun, loadTheme, recordResult, saveRun, saveTheme, type ThemeId } from '../storage';
+import { clearRun, hideTutorial, keepEndlessScore, loadRun, loadTheme, recordResult, saveRun, saveTheme, SLOTS, slotOf, type Slot, type ThemeId } from '../storage';
 import * as about from './about';
 import { announce } from './announce';
 import { installControls } from './controls';
@@ -34,12 +34,15 @@ const screens: Record<Screen['name'], Render> = {
 };
 
 let current: Screen = { name: 'home' };
-let state: GameState | null = null;
+const runs: Record<Slot, GameState | null> = { run: null, endless: null };
+/** The slot of the run on the screen, or last on it. */
+let open: Slot = 'run';
 /** The tutorial's own run, never saved, so the player's run and bests stay as they are. */
 let lesson: GameState | null = null;
 
 export const currentScreen = (): Screen => current;
-export const getState = (): GameState | null => current.name === 'tutorial' ? lesson : state;
+export const getState = (): GameState | null => current.name === 'tutorial' ? lesson : runs[open];
+export const savedRun = (slot: Slot): GameState | null => runs[slot];
 /** Back from How to play or About: to the paused run if that is where they were opened. */
 export const back = (): void => go('from' in current && current.from === 'dungeon' ? { name: 'dungeon' } : { name: 'home' });
 
@@ -59,9 +62,10 @@ export function setState(s: GameState | null): void {
     if (s?.status === 'won') { hideTutorial(); go({ name: 'ready' }); }
     return;
   }
-  const wasPlaying = state?.status === 'playing';
-  state = s;
-  if (!s) { clearRun(); return; }
+  if (!s) { runs[open] = null; clearRun(open); return; }
+  open = slotOf(s);
+  const wasPlaying = runs[open]?.status === 'playing';
+  runs[open] = s;
   saveRun(s);
   if (wasPlaying && s.status !== 'playing') {
     go({ name: 'end', feats: recordResult(s) });
@@ -70,11 +74,22 @@ export function setState(s: GameState | null): void {
 
 /** Deals the current run again from the start: same mode, deck, hero, date and twists. */
 export function restartRun(): void {
-  const s = state!;
-  keepEndlessScore(s);
+  const s = getState()!;
+  if (s.mode === 'endless') keepEndlessScore(s);
   setState(newGame({ mode: s.mode, code: s.code, hero: s.hero, dateKey: s.dateKey ?? undefined, onTime: s.dateKey === localDateKey(new Date()), twists: s.twists }));
   playEffect('deal');
   go({ name: 'dungeon' });
+}
+
+export function resumeRun(slot: Slot): void {
+  open = slot;
+  try {
+    go({ name: 'dungeon' });
+  } catch {
+    // A saved run that passed the checks but still can't be drawn: drop it rather than show a blank page.
+    setState(null);
+    go({ name: 'home' });
+  }
 }
 
 export function startTutorial(): void {
@@ -110,15 +125,12 @@ export function start(): void {
   announce(''); // the live region must exist before its first message, or that one may go unspoken
   whatsnew.unread(); // before anything is saved, even when a link skips Home: it tells a new player by that
   window.addEventListener('hashchange', openLink);
-  const saved = loadRun();
-  try {
-    if (saved?.status === 'playing') state = saved;
-    if (openLink()) return; // the saved run waits on Home
-    if (state) go({ name: 'dungeon' });
-    else go({ name: 'home' });
-  } catch {
-    // A saved run that passed the checks but still can't be drawn: drop it rather than show a blank page.
-    setState(null);
-    go({ name: 'home' });
+  for (const slot of SLOTS) {
+    const saved = loadRun(slot);
+    if (saved?.status === 'playing') runs[slot] = saved;
   }
+  if (openLink()) return; // the saved runs wait on Home
+  const playing = SLOTS.filter(slot => runs[slot]);
+  if (playing.length === 1) resumeRun(playing[0]);
+  else go({ name: 'home' }); // with both, the player picks
 }
