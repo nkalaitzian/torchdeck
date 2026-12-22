@@ -39,6 +39,17 @@ export function isNewPlayer(): boolean {
   try { return !Object.keys(localStorage).some(k => k.startsWith(P)); } catch { return true; }
 }
 
+/** Someone with a run or a result, not only settings. */
+export function hasPlayed(): boolean {
+  try { return Object.keys(localStorage).some(k => k === P + 'run' || k.startsWith(P + 'best:')); } catch { return true; }
+}
+/** Hints already seen; null when that was never saved. */
+export function loadHints(): string[] | null {
+  const seen = getJson('hints');
+  return Array.isArray(seen) ? seen as string[] : null;
+}
+export function saveHints(seen: string[]): void { set('hints', JSON.stringify(seen)); }
+
 export type TrackId = 'torch' | 'lute' | 'deep';
 export type MusicChoice = 'match' | TrackId | 'off';
 /** Volumes run from 0 to 100. */

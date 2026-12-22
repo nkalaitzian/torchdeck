@@ -294,6 +294,18 @@ button:disabled { cursor: default; }
 .new-tag { padding: 1px 8px; border-radius: 999px; background: var(--accent); color: var(--bg-solid); font-weight: 700; }
 .earlier { margin: 0; text-align: center; font-size: 13px; opacity: 0.75; }
 
+/* First-run hints. The cards shrink a little, so the hint and Flee both stay on the screen. */
+.hint { padding: 8px 12px 6px; border-color: var(--accent); font-size: 14px; }
+.hint p { margin: 0 0 4px; line-height: 1.35; }
+.hint-row { display: flex; align-items: center; gap: 8px; }
+.hint-row .link { margin-right: auto; }
+.hint-row .btn { padding: 0 14px; }
+.hint-target { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
+/* Its tap area is taller than its line, so the outline goes around the words. */
+.deck-open.hint-target:not(:focus-visible) { outline: none; }
+.deck-open.hint-target .left { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.dungeon.hinted .card, .dungeon.hinted .gap { max-height: min(32dvh, (100dvh - 354px) / 2); }
+
 /* Deck view: nine in a row fits the potions and weapons exactly, and the monsters on two rows */
 .deck-note { margin: 0; font-size: 13px; opacity: 0.8; }
 .deck-suit { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; }

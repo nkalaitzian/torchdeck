@@ -13,6 +13,7 @@ import { cardFace, KIND_CLASS } from './cardface';
 import { copyText } from './copy';
 import { openDeckView } from './deckview';
 import { h, icon } from './dom';
+import { hintFor, markSeen, skipHints } from './hints';
 import { lockInput } from './inputlock';
 import { openSettings } from './settings';
 
@@ -20,7 +21,7 @@ import { openSettings } from './settings';
 let chooserFor: number | null = null;
 let pulse: 'hurt' | 'heal' | null = null;
 // Where keyboard focus goes after the next redraw, so it never drops to the top of the page.
-let focusTarget: { slot: number } | 'chooser' | 'menu' | 'menu-button' | null = null;
+let focusTarget: { slot: number } | 'chooser' | 'menu' | 'menu-button' | 'hint' | null = null;
 let menuOpen = false;
 // How the room just changed: plays that entrance on the next redraw only.
 let entrance: 'dealt' | 'fled' | null = null;
@@ -64,6 +65,26 @@ export function effectsFor(s: GameState, next: GameState, c: Card, how: How): Ef
   if (next.status === 'won') effects.push('win');
   else if (next.resolvedInRoom === 0) effects.push('deal');
   return effects;
+}
+
+/** The next hint, to be spoken after whatever else is said. */
+function spokenHint(s: GameState): string {
+  const hint = hintFor(s);
+  return hint ? ` Hint: ${hint.text}` : '';
+}
+
+/** A hint for a first run. It never blocks a move: playing on dismisses it. */
+function hintPanel(s: GameState, root: HTMLElement, rerender: () => void): HTMLElement | null {
+  const hint = hintFor(s);
+  if (!hint) return null;
+  const next = () => { focusTarget = 'hint'; announce(spokenHint(s).trim()); rerender(); };
+  return h('div', { class: 'panel hint', role: 'group', 'aria-label': 'Hint' },
+    h('p', {}, hint.text),
+    h('div', { class: 'hint-row' },
+      h('button', { class: 'link', onclick: () => { skipHints(); next(); } }, 'Skip hints'),
+      !!hint.opens && h('button', { class: 'btn', onclick: () => root.querySelector<HTMLButtonElement>(hint.target!)!.click() }, 'Show me'),
+      h('button', { class: 'btn primary', onclick: () => { markSeen(hint.id); next(); } }, 'Got it')),
+  );
 }
 
 function weaponText(s: GameState): string {
@@ -127,12 +148,13 @@ function darkCard(root: HTMLElement): HTMLButtonElement {
 
 function act(s: GameState, i: number, how: How, rerender: () => void): void {
   const next = resolve(s, i, how);
+  markSeen(hintFor(s)?.id);
   chooserFor = null;
   const { damage, healed } = outcome(s, next);
   pulse = damage > 0 ? 'hurt' : healed > 0 ? 'heal' : null;
   if (next.resolvedInRoom === 0) entrance = 'dealt';
   focusTarget = { slot: s.slots[i] };
-  announce(describe(s, next, s.room[i], how));
+  announce(describe(s, next, s.room[i], how) + spokenHint(next));
   playEffect(...effectsFor(s, next, s.room[i], how));
   setState(next); // an ended run switches to the end screen inside setState
   if (next.status === 'playing') rerender();
@@ -180,6 +202,7 @@ export function render(root: HTMLElement): void {
   menuOpen = false;
   entrance = null;
   draw(root, s);
+  if (hintFor(s)) announce(spokenHint(s).trim());
 }
 
 function restart(): void {
@@ -222,6 +245,7 @@ function draw(root: HTMLElement, s: GameState): void {
     focusTarget = null;
     if (target === 'chooser') root.querySelector<HTMLButtonElement>('.chooser button')?.focus();
     else if (target === 'menu') root.querySelector<HTMLButtonElement>('.menu-sheet button')?.focus();
+    else if (target === 'hint') root.querySelector<HTMLButtonElement>('.hint .primary, .room .card')?.focus();
     else if (target === 'menu-button') root.querySelector<HTMLButtonElement>('.menu-btn')?.focus();
     else if (target) {
       // The card in that place, else the next one along, else the last.
@@ -237,12 +261,23 @@ function draw(root: HTMLElement, s: GameState): void {
   const pct = Math.round((health / s.maxHealth) * 100);
   if (chooserFor !== null && !s.room[chooserFor]) chooserFor = null;
 
+  const hint = hintFor(s);
+  /** Without a redraw, so the sheet can return focus to the button that opened it. */
+  const hideHint = () => {
+    root.querySelector('.hint')?.remove();
+    root.querySelector('.hint-target')?.classList.remove('hint-target');
+    root.querySelector('.dungeon')?.classList.remove('hinted');
+  };
   const left = cardsLeft(s.deck.length + s.room.length);
   const deck = h('button', {
-    class: 'link deck-open', 'aria-label': `${left.textContent}, show the deck`, onclick: () => openDeckView(deck, s),
+    class: 'link deck-open', 'aria-label': `${left.textContent}, show the deck`, onclick: () => {
+      markSeen('deck');
+      if (hint?.id === 'deck') hideHint();
+      openDeckView(deck, s);
+    },
   }, left);
   const copyFallback = h('div', { class: 'copy-fallback', hidden: true });
-  root.append(h('main', { class: 'screen dungeon' },
+  root.append(h('main', { class: hint ? 'screen dungeon hinted' : 'screen dungeon' },
     h('header', { class: 'top' },
       h('b', { class: heroClass(s.hero) }, hero.fireballMax > 0 ? `${hero.name} · Fireball ×${s.fireballs}`
         : hero.firstFightReduction > 0 && !s.foughtInRoom ? `${hero.name} · Shield ready` : hero.name),
@@ -250,7 +285,7 @@ function draw(root: HTMLElement, s: GameState): void {
         seedButton(formatCode(s.code), copyFallback)),
       h('button', {
         class: 'menu-btn', 'aria-label': 'Menu', 'aria-expanded': String(menuOpen),
-        onclick: () => { menuOpen = true; chooserFor = null; focusTarget = 'menu'; rerender(); },
+        onclick: () => { markSeen('menu'); menuOpen = true; chooserFor = null; focusTarget = 'menu'; rerender(); },
       }, icon(MENU_PATH)),
     ),
     copyFallback,
@@ -260,6 +295,7 @@ function draw(root: HTMLElement, s: GameState): void {
     }, h('i', { style: `width:${pct}%` })),
     h('p', { class: 'meta' }, good(`${health} / ${s.maxHealth}`), ' health · ', deck),
     hero.seesNext && s.deck[0] ? h('p', { class: 'next' }, `Next: ${cardName(s.deck[0])} ${s.deck[0].value}`) : null,
+    hintPanel(s, root, rerender),
     h('div', { class: enter ? `room ${enter}` : 'room' }, ...[0, 1, 2, 3].map(slot => {
       const i = s.slots.indexOf(slot);
       if (isDark(s, i)) return darkCard(root);
@@ -273,10 +309,11 @@ function draw(root: HTMLElement, s: GameState): void {
         class: 'btn undo',
         onclick: () => {
           const before = s.undo!;
+          markSeen(hint?.id);
           chooserFor = null; pulse = null; focusTarget = { slot: 0 };
           setState(before);
           playEffect('undo');
-          announce(`Move undone. ${before.health} of ${before.maxHealth} health.`);
+          announce(`Move undone. ${before.health} of ${before.maxHealth} health.${spokenHint(before)}`);
           rerender();
         },
       }, 'Undo'),
@@ -290,11 +327,12 @@ function draw(root: HTMLElement, s: GameState): void {
             return;
           }
           const next = flee(s);
+          markSeen(hint?.id);
           chooserFor = null; pulse = next.health < s.health ? 'hurt' : null; focusTarget = { slot: 0 }; entrance = 'fled';
           const { reason } = canFlee(next);
           setState(next);
           playEffect('flee');
-          announce(`Fled. New room.${next.health < s.health ? ` ${next.health} of ${next.maxHealth} health.` : ''}${reason ? ` ${reason}.` : ''}`);
+          announce(`Fled. New room.${next.health < s.health ? ` ${next.health} of ${next.maxHealth} health.` : ''}${reason ? ` ${reason}.` : ''}${spokenHint(next)}`);
           rerender();
           if (reason) fleeNotice(root, reason);
         },
@@ -303,4 +341,5 @@ function draw(root: HTMLElement, s: GameState): void {
     fleeCheck.ok ? null : h('p', { id: 'flee-reason', class: 'sr-only' }, fleeCheck.reason!),
     menuOpen ? menu(rerender) : null,
   ));
+  if (hint?.target) root.querySelector(hint.target)?.classList.add('hint-target');
 }

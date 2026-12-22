@@ -10,6 +10,7 @@ import { announce } from './announce';
 import * as home from './home';
 import * as dungeon from './dungeon';
 import * as end from './end';
+import { startHints } from './hints';
 import * as howto from './howto';
 import { installInputLock, lockInput } from './inputlock';
 import * as past from './past';
@@ -87,6 +88,7 @@ export function start(): void {
   installInputLock();
   announce(''); // the live region must exist before its first message, or that one may go unspoken
   whatsnew.unread(); // before anything is saved, even when a link skips Home: it tells a new player by that
+  startHints();
   window.addEventListener('hashchange', openLink);
   const saved = loadRun();
   try {
