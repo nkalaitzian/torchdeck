@@ -29,6 +29,7 @@ The design wins any disagreement with a plan. While a plan is under way, `.super
 
 - Features go on their own branch and reach `main` through a pull request; merge it once CI passes, without asking (this publishes the live game). If CI fails, fix it first; never merge on red. Small fixes and docs go directly on `main`. Keep history linear. After **every** plan task, run the per-task routine below; the owner approved its commit and push for every task, so don't ask each time.
 - Every feature adds a release to `src/changelog.ts` in its pull request, written for players. Once merged, tag that commit and push the tag: `git tag -a v<version> -m "<the release's title>"`. Never move a published tag.
+- Every feature that changes how a run is played or won (a mode, hero, twist or rule) also gets its feats checked, in the same pull request: do the ones in `src/rules/feats.ts` still make sense there, and does it deserve one of its own? A new mode always does. The owner approves new names and goals.
 - Ask before anything else hard to undo or outward-facing: publishing, deleting files, history rewrites, force pushes. A history rewrite deletes ignored-but-previously-tracked files from disk: back them up first.
 - Explain choices plainly with a recommendation; keep answers short and action-first.
 - Follow the current plan task by task, test first; the design doc is the authority when the plan is unclear. Mark the plan `Status: done` under its title when it ships.

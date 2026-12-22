@@ -503,6 +503,7 @@ First set, all visible from the start:
 - The Mage's Fireballs refill at each shuffle.
 - **Score:** rooms cleared, e.g. `37 rooms`. It has its own bests per hero, and never affects dailies, the streak or Free Run bests.
 - **Milestone:** each time another 44 cards are cleared, about every 15 rooms, the game says so: "2 decks' worth cleared". It changes nothing in the run or the score.
+- **Feat:** it gets one of its own (owner, 2026-12-22), e.g. clearing 2 decks' worth in one run. Of today's [feats](#9-feats) only Giant slayer can be earned here: the others need a win.
 - No twists at first.
 
 **Data and constraints**
@@ -521,6 +522,7 @@ First set, all visible from the start:
 **Open decisions**
 
 - [ ] How often to shuffle, and how often to upgrade? Suggested: both every 5 rooms, one rhythm to learn. Simulate first.
+- [ ] The name and goal of its feat. Simulate first, so it is hard but reachable.
 - [ ] The size and maximum of each upgrade. The numbers above are guesses: a fully upgraded hero must still die in the end.
 
 **Done when**
