@@ -1,7 +1,7 @@
 import { getSound, playEffect, setSound, themeTrack, TRACK_NAMES } from '../audio';
 import type { MusicChoice, TrackId } from '../storage';
 import { h } from './dom';
-import { lockInput } from './inputlock';
+import { inputLocked, lockInput } from './inputlock';
 
 /** Sound settings: a bottom sheet over the current screen. Changes are heard and saved at once. */
 export function openSettings(opener: HTMLElement): void {
@@ -29,7 +29,12 @@ export function openSettings(opener: HTMLElement): void {
       }), shown);
   };
 
-  const layer = h('div', { class: 'menu-layer', onkeydown: (e: KeyboardEvent) => { if (e.key === 'Escape') close(); } },
+  // Sliders move on press: without this, the second press of a double tap would change a volume.
+  const ignoreEarly = (e: Event) => { if (inputLocked()) e.preventDefault(); };
+  const layer = h('div', {
+    class: 'menu-layer', onmousedown: ignoreEarly, ontouchstart: ignoreEarly,
+    onkeydown: (e: KeyboardEvent) => { if (e.key === 'Escape') close(); },
+  },
     h('div', { class: 'menu-backdrop', onclick: close }),
     // tabindex: a tap on the sheet itself keeps focus inside, so Escape still works.
     h('div', { class: 'panel menu-sheet settings', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Settings', tabindex: -1 },

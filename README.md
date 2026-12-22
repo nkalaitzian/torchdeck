@@ -17,7 +17,7 @@ A solo card dungeon crawler for the browser and phones. Each room deals four car
 - **Free Run:** any hero, with a random deck or a seed a friend sent you.
 - **Forgiving runs:** undo the first card of a room, restart the run, or leave and continue later.
 - **End screen:** run stats, your best score, and a Share button that copies the run as an image.
-- **Three themes:** Parchment, Torchlit and Bold flat.
+- **Three themes:** Parchment, Torchlit and Bold flat, each with its own music. Volumes and track are in Settings.
 
 The full rules, including how to play with a real deck of cards, are in the game under How to play.
 

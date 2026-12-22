@@ -74,3 +74,20 @@ test('over the pause menu, Escape closes Settings only', () => {
   expect(root().querySelector('.menu-sheet')).toBeTruthy();
   expect(document.activeElement).toBe(button('Settings'));
 });
+test('the second press of a double tap cannot move a slider or take the focus', () => {
+  const press = (el: Element, type: string) => {
+    const e = new Event(type, { bubbles: true, cancelable: true });
+    el.dispatchEvent(e);
+    return e.defaultPrevented;
+  };
+  vi.useFakeTimers();
+  gear().click();
+  for (const el of [slider(0), root().querySelector('.menu-backdrop')!]) {
+    expect(press(el, 'mousedown')).toBe(true);
+    expect(press(el, 'touchstart')).toBe(true);
+  }
+  vi.advanceTimersByTime(400);
+  expect(press(slider(0), 'mousedown')).toBe(false);
+  expect(press(slider(0), 'touchstart')).toBe(false);
+  vi.useRealTimers();
+});

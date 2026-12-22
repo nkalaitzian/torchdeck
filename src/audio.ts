@@ -326,7 +326,7 @@ let failed = false;
 export const themeTrack = (): TrackId => THEME_TRACKS[document.documentElement.dataset.theme as ThemeId] ?? 'torch';
 
 export function wantedTrack(s: Sound): TrackId | null {
-  if (s.music === 'off' || s.musicVolume === 0) return null;
+  if (s.music === 'off') return null;
   return s.music === 'match' ? themeTrack() : s.music;
 }
 
@@ -347,7 +347,7 @@ export function refreshMusic(): void {
 }
 
 function resume(): void {
-  if (ctx && ctx.state !== 'running') ctx.resume().catch(() => { /* the next tap tries again */ });
+  ctx?.resume().catch(() => { /* the next tap tries again */ });
 }
 
 /** Browsers only allow sound after a tap or key press. */
@@ -364,7 +364,7 @@ function unlock(): void {
     }
     refreshMusic();
   }
-  resume();
+  if (ctx.state !== 'running') resume();
 }
 
 /** Plays effects one after another. Dropped, not queued, if audio cannot start right away. */
@@ -374,7 +374,7 @@ export function playEffect(...ids: EffectId[]): void {
   const e = engine;
   const asked = Date.now();
   const play = () => {
-    if (Date.now() - asked > LATE_MS) return;
+    if (document.hidden || Date.now() - asked > LATE_MS) return;
     try { ids.forEach((id, i) => e.effect(id, c.currentTime + 0.01 + i * EFFECT_GAP)); } catch { /* no sound: the game plays on */ }
   };
   if (c.state === 'running') play();
@@ -382,7 +382,7 @@ export function playEffect(...ids: EffectId[]): void {
 }
 
 function visibility(): void {
-  if (!document.hidden) resume();
+  if (!document.hidden) resume(); // whatever ctx.state says: a pause may still be under way
   else ctx?.suspend().catch(() => { /* already stopped */ });
 }
 
