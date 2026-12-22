@@ -2,24 +2,32 @@
 
 A solo card dungeon crawler for the browser and phones. TypeScript + Vite, plain DOM and CSS, static site, no server.
 
-## Before doing anything
+## Where to go
 
-Read `docs/HANDOVER.md`. It has the status, the owner's working rules, machine quirks and open items, and lists the rest in order:
+The original build and every plan so far are done. Open only the row you need; paths are from the repo root.
 
-1. `docs/superpowers/specs/2026-12-21-torchdeck-design.md` - the approved design; it wins any disagreement.
-2. `docs/superpowers/plans/2026-12-21-torchdeck.md` - the build plan (11 test-first tasks).
-3. `docs/brand/README.md` - logo, colours, icons.
+| Task | Read |
+|------|------|
+| Change a rule or hero | [design](docs/superpowers/specs/2026-12-21-torchdeck-design.md) (Rules section; for a new hero also [new heroes](docs/superpowers/specs/2026-12-22-new-heroes-design.md)), [heroes.ts](src/rules/heroes.ts), [game.ts](src/rules/game.ts), [solver.ts](src/rules/solver.ts) |
+| Seeds or daily decks | [winnable dailies](docs/superpowers/specs/2026-12-22-winnable-dailies-design.md), [seed.ts](src/rules/seed.ts), [daily.ts](src/rules/daily.ts), [the generator](scripts/dailies.ts) |
+| Change a screen | [design](docs/superpowers/specs/2026-12-21-torchdeck-design.md) (Screens), its file in [src/ui](src/ui/); also [end screen](docs/superpowers/specs/2026-12-21-end-screen-stats-design.md) or [menu and About](docs/superpowers/specs/2026-12-22-game-menu-about-design.md) |
+| Themes, logo, icons | [brand kit](docs/brand/README.md), [themes.css](src/styles/themes.css), [mockups](docs/mockups/) |
+| Saved runs and bests | [storage.ts](src/storage.ts) |
+| Offline and install | [sw.js](public/sw.js), [its test](tests/sw.test.ts) |
+| Add a feature | [design](docs/superpowers/specs/2026-12-21-torchdeck-design.md), then a new spec in [specs](docs/superpowers/specs/) and a plan in [plans](docs/superpowers/plans/) |
+| Status, open items, past rulings, machine quirks | [handover](docs/HANDOVER.md) |
 
-If the build is under way, `.superpowers/sdd/2026-12-21-torchdeck/progress.md` records which plan tasks are complete; trust it and `git log` over memory.
+The design wins any disagreement with a plan. While a plan is under way, `.superpowers/sdd/<plan name>/progress.md` (git-ignored) records which tasks are complete; trust it and `git log` over memory.
 
 ## Rules
 
 - Work directly on `main`: one person, linear history, no feature branches. After **every** plan task, run the per-task routine below; the owner approved its commit and push for every task, so don't ask each time.
-- Ask before anything else hard to undo or outward-facing: publishing, deleting files, history rewrites, force pushes.
-- Follow the build plan task by task, test first; the design doc is the authority when the plan is unclear.
+- Ask before anything else hard to undo or outward-facing: publishing, deleting files, history rewrites, force pushes. A history rewrite deletes ignored-but-previously-tracked files from disk: back them up first.
+- Explain choices plainly with a recommendation; keep answers short and action-first.
+- Follow the current plan task by task, test first; the design doc is the authority when the plan is unclear. Mark the plan `Status: done` under its title when it ships.
 - Keep the game original: never use the name *Scoundrel* except the one credit line, shown in How to play and About (and the README); don't call it *Card Crawl*.
 - Never redraw the logo or icons: copy them from `docs/brand/`.
-- Seeds are permanent: don't change the code format, hash, PRNG, date-to-hero or shuffle. Each daily's code and hero come from `src/rules/dailies.json` (proven winnable); never edit an entry less than 3 days ahead. Extend it with `npm run dailies` (about 15 minutes for a year); CI fails when fewer than 60 days remain. A date missing from the table falls back to the original derivation. Heroes: append to `HERO_ORDER` only; every hero rule lives in both `src/rules/game.ts` and `src/rules/solver.ts` (the solver agreement test checks them).
+- Seeds are permanent: don't change the code format, hash, PRNG, date-to-hero or shuffle. Each daily's code and hero come from `src/rules/dailies.json` (proven winnable); never edit an entry less than 3 days ahead. Extend it with `npm run dailies` (about 15 minutes for a year); after a rules change, `npm run dailies -- --redo-from <date>`; CI fails when fewer than 60 days remain. A date missing from the table falls back to the original derivation. Changing `LAUNCH_DATE` renumbers every daily. Heroes: append to `HERO_ORDER` only; every hero rule lives in both `src/rules/game.ts` and `src/rules/solver.ts` (the solver agreement test checks them).
 - `docs/source/` and `docs/brand/tests/` are local-only and git-ignored; keep them out of commits.
 - On Windows here, use `python3`, not `python`.
 - When opening a PR, always put screenshots of the change in its description. Upload them with `gh pr create --attach ./shot.png` (or `gh pr edit --attach`); a `![alt](./shot.png)` in the body is rewritten to the uploaded image. Don't commit them.

@@ -48,7 +48,8 @@ Every push to `main` is published to GitHub Pages once CI passes. Daily decks ar
 
 ## Docs
 
-- [Handover](docs/HANDOVER.md) - status, rules for contributors and AI agents, open items
+- [Handover](docs/HANDOVER.md) - status, past rulings, open items
+- [Agent instructions](AGENTS.md) - rules for contributors and AI agents, and which file to read for what
 - [Design](docs/superpowers/specs/2026-12-21-torchdeck-design.md) - rules, heroes, modes, screens, themes
 - [Later designs](docs/superpowers/specs/) - end-screen stats, game menu, new heroes, winnable dailies
 - [Build plan](docs/superpowers/plans/2026-12-21-torchdeck.md) - the original 11 tasks, all done

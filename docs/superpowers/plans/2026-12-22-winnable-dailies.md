@@ -1,5 +1,7 @@
 # Winnable dailies - implementation plan
 
+**Status: done (2026-12-22).** History only: do not execute it. The code and specs win where they differ.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (owner chose native execution). Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Every daily from 2026-12-22 uses a deck proven winnable with that day's hero, read from a pre-solved table, with the old derivation as a failsafe.

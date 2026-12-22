@@ -1,6 +1,6 @@
 # Torchdeck - handover
 
-Agents load this via `AGENTS.md` / `CLAUDE.md` at the repo root. Read this first, then the files in "Read in this order". Everything the game must do is in those files; this page holds what they don't: status, how the owner wants work done, machine quirks and open items. Last updated 2026-12-22.
+Status, machine quirks, past rulings and open items. The rules for working here, and which files to read for a task, are in [AGENTS.md](../AGENTS.md). Last updated 2026-12-22.
 
 ## What it is
 
@@ -9,27 +9,11 @@ A solo card dungeon crawler for the browser and phones, built as a fun weekend p
 - Local: `D:\Development\torchdeck`
 - GitHub (public): https://github.com/nkalaitzian/torchdeck - all work goes directly on `main`.
 
-## Read in this order
-
-1. `docs/superpowers/specs/2026-12-21-torchdeck-design.md` - the approved design. Binding authority for every rule and screen.
-2. `docs/superpowers/plans/2026-12-21-torchdeck.md` - the build plan: 11 test-first tasks with exact interfaces. The plan argues from the design; where they disagree, the design wins.
-3. `docs/brand/README.md` - logo files, colours, icon set, usage rules. Never redraw the logo or icons; copy them from `docs/brand/`.
-4. `docs/mockups/themes.png`, `docs/mockups/start-screen.png` - approved screen looks (HTML sources beside them).
-
 ## Status
 
-| Done | Not started |
-|------|-------------|
-| All 11 build-plan tasks, the end-screen stats follow-up (`docs/superpowers/specs/2026-12-21-end-screen-stats-design.md`), the final whole-build review and its fixes (2026-12-22). Playable, installable, works offline. | The deferred minors listed in the progress ledger |
+Playable, installable, works offline, live on GitHub Pages. Everything planned has shipped (2026-12-22): the 11-task build, end-screen stats, the pause menu and About page, winnable dailies, and four more heroes. Shipped without a plan: the share image, Undo, Restart run and tap-to-copy seed. No plan is under way.
 
-The owner chose **native execution**: one AI implements every task in its own session with the `superpowers:executing-plans` skill (test-first per task), then one fresh reviewer checks the whole branch at the end.
-
-## How the owner wants work done
-
-- After every plan task: verify, commit on `main`, push, then start the next task. No feature branches: one person, linear history. The steps are in `AGENTS.md` under "Per-task routine"; the owner approved them for every task.
-- Ask before anything else hard to undo or outward-facing (publishing, deleting, history rewrites, force pushes).
-- Explain choices plainly with a recommendation; keep answers short and action-first.
-- The game must stay original: never use the name *Scoundrel* (the published solitaire the room rules come from) except the one credit line, shown in How to play and About (and the README). Don't name it *Card Crawl* either (an existing game).
+The owner chose **native execution** for plans: one AI implements every task in its own session with the `superpowers:executing-plans` skill (test-first per task), then one fresh reviewer checks the whole change at the end.
 
 ## Machine and tools
 
@@ -38,21 +22,18 @@ The owner chose **native execution**: one AI implements every task in its own se
 - **Rendering SVG or HTML to PNG** (for checking visuals):
   `"/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --disable-gpu --hide-scrollbars --window-size=W,H --screenshot="D:/.../out.png" "file:///D:/.../page.html"` (add `--default-background-color=00000000` for transparency).
 - **Logo:** `node docs/brand/gen-logo.js docs/brand/logo` regenerates every logo SVG from one geometry. The logo-design skill's scripts (`svg_audit.py`, `preview_sheet.py`) run with `python3 -I`.
-- **Plan progress ledger:** `.superpowers/sdd/2026-12-21-torchdeck/progress.md` (git-ignored). Kept locally at the owner's request, with every ruling made during the build; the end-screen follow-up has its own in `.superpowers/sdd/2026-12-21-end-screen-stats/`.
+- **Plan progress ledgers:** `.superpowers/sdd/<plan name>/progress.md` (git-ignored). Kept locally at the owner's request, with every ruling made during that plan.
 
 ## Kept local only (git-ignored, at the owner's request)
 
 - `docs/source/rules-reel-transcript.txt` - transcript of the short video the room rules came from. The design doc's Rules section supersedes it.
 - `docs/brand/tests/` - logo test sheets; they embed third-party logos and a local path.
 
-Rewriting git history deletes ignored-but-previously-tracked files from disk; back them up first if history is ever rewritten again.
-
 ## Rulings already made (not all spelled out in the plan)
 
-- **Seeds are permanent.** The code format, hash, PRNG, date-to-hero and shuffle must never change (snapshot tests pin them); changing them breaks every past daily and shared seed.
-- **Dailies are proven winnable** (`docs/superpowers/specs/2026-12-22-winnable-dailies-design.md`). Each day's code and hero come from `src/rules/dailies.json`, made by `npm run dailies` (a solver in `src/rules/solver.ts`; winning lines in `tests/fixtures/daily-solutions.json`, replayed by `npm test`). Never edit an entry less than 3 days ahead; after a rules change, `npm run dailies -- --redo-from <date>`. CI fails when fewer than 60 days remain; a date missing from the table falls back to the original derivation.
+- **Seeds are permanent and dailies are proven winnable.** The rule is in [AGENTS.md](../AGENTS.md), the reasons in the [winnable-dailies design](superpowers/specs/2026-12-22-winnable-dailies-design.md). Snapshot tests pin the seed contract; the winning lines are in `tests/fixtures/daily-solutions.json`, replayed by `npm test`.
 - **Free Run with a daily's code never counts toward that daily's best.**
-- **`LAUNCH_DATE`** in `src/rules/daily.ts` is `2026-12-22` (owner's choice): Daily #1 is 22 December 2026. Changing it renumbers every daily.
+- **`LAUNCH_DATE`** in `src/rules/daily.ts` is `2026-12-22` (owner's choice): Daily #1 is 22 December 2026.
 
 ## Later features (not in this version)
 
@@ -60,6 +41,29 @@ Rewriting git history deletes ignored-but-previously-tracked files from disk; ba
 - Unused twist ideas: *Darkness* (one card per room face down) and *The current* (fleeing costs 2 health).
 
 ## Open items
+
+### Deferred fixes (from the final reviews; checked against the code 2026-12-22)
+
+Players could notice:
+- Offline: opening the page waits on the network with no timeout on a bad connection (`public/sw.js`).
+- Offline: old JS/CSS and logos stay cached until `CACHE` is bumped by hand (`public/sw.js`).
+- Copying the seed twice in the dungeon may not be announced again to screen readers (`src/ui/announce.ts` sets the same text).
+
+Code upkeep:
+- Hero blurbs and abilities repeat numbers from the fields beside them and can drift when tuned (`src/rules/heroes.ts`).
+- Old saved runs keep a stale `fledLastRoom` key (`src/storage.ts`).
+- `scripts/run-dailies.mjs` breaks on paths with spaces; `fileURLToPath` would fix it.
+- The Node types reference in `scripts/dailies.ts` leaks Node globals into `src` type checking.
+- Daily table lookups use `?.` instead of `Object.hasOwn` (`src/rules/daily.ts`; keys are always dates today).
+- `decodeMoves` accepts odd tokens like `u` or `-1u` (`src/rules/solver.ts`; replay still throws on illegal moves).
+- The Rogue's solve may use twice its budget (`src/rules/solver.ts`; generator only).
+
+Tests:
+- No Paladin test for a bare hit followed by a weapon hit.
+- The solver agreement test starts from fresh rooms only.
+- `addDays` is duplicated in `tests/rules/dailies.test.ts`.
+
+### Everything else
 
 - Trademark and app-store search for "Torchdeck" and the logo: not done.
 - Print colours (CMYK) are unproofed; no Pantone match.
@@ -71,4 +75,4 @@ Rewriting git history deletes ignored-but-previously-tracked files from disk; ba
 
 Paste:
 
-> Read `D:\Development\torchdeck\docs\HANDOVER.md` and the files it lists. Then continue the build plan from the first task not marked complete in the progress ledger, with the superpowers:executing-plans skill, on `main`, executing natively, following the per-task routine in `AGENTS.md`.
+> Work in `D:\Development\torchdeck`. Read `AGENTS.md`, then only the files its table lists for this task: [your task].

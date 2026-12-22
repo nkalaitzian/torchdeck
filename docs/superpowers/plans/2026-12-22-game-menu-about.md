@@ -1,5 +1,7 @@
 # In-game menu, About page and Ko-fi line - implementation plan
 
+**Status: done (2026-12-22).** History only: do not execute it. The code and specs win where they differ.
+
 > Executed natively (one task, test first), per the owner's per-task routine in `AGENTS.md`.
 
 **Goal:** Replace "Leave run" with a pause menu that keeps the run, add Continue run on Home, an About page, and a Ko-fi line after a win.

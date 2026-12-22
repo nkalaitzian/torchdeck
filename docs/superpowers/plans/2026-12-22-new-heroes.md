@@ -1,5 +1,7 @@
 # New heroes - implementation plan
 
+**Status: done (2026-12-22).** History only: do not execute it. The code and specs win where they differ.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:executing-plans (owner chose native execution). Branch `new-heroes`, PR to `main` at the end with screenshots (`gh pr create --attach`).
 
 **Goal:** Add Paladin, Rogue, Ranger and Warlock, and insert proven-winnable dailies for them, alternating with the existing days.

@@ -1,5 +1,7 @@
 # End screen stats Implementation Plan
 
+**Status: done (2026-12-22).** History only: do not execute it. The code and specs win where they differ.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** The end screen shows the killing card and run stats (damage taken, monsters beaten, weapon, healing), with no repeated wording.
