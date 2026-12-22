@@ -1,4 +1,4 @@
-import type { GameState, Mode } from '../rules/game';
+import { newGame, type GameState, type Mode } from '../rules/game';
 import { clearRun, loadRun, loadTheme, recordResult, saveRun, saveTheme, type ThemeId } from '../storage';
 import * as about from './about';
 import * as home from './home';
@@ -43,6 +43,13 @@ export function setState(s: GameState | null): void {
     recordResult(s);
     go({ name: 'end' });
   }
+}
+
+/** Deals the current run again from the start: same mode, deck, hero and date. */
+export function restartRun(): void {
+  const s = state!;
+  setState(newGame({ mode: s.mode, code: s.code, hero: s.hero, dateKey: s.dateKey ?? undefined }));
+  go({ name: 'dungeon' });
 }
 
 export function applyTheme(t: ThemeId): void {

@@ -1,11 +1,11 @@
 import { dailyNumber } from '../rules/daily';
-import { newGame, type GameState } from '../rules/game';
+import type { GameState } from '../rules/game';
 import { cardName } from '../rules/names';
 import { resultOf } from '../rules/score';
 import { formatCode } from '../rules/seed';
 import { shareLine } from '../rules/share';
 import { bestDaily, bestFree } from '../storage';
-import { getState, go, setState } from './app';
+import { getState, go, restartRun } from './app';
 import { cardFace, KIND_CLASS } from './cardface';
 import { h } from './dom';
 import { heroName } from './accent';
@@ -95,11 +95,6 @@ export function render(root: HTMLElement): void {
     }
   }
 
-  const playAgain = () => {
-    setState(newGame({ mode: s.mode, code: s.code, hero: s.hero, dateKey: s.dateKey ?? undefined }));
-    go({ name: 'dungeon' });
-  };
-
   root.append(h('main', { class: 'screen end' },
     h('header', { class: 'end-head' },
       h('p', { class: 'sub' }, `${daily ? `Daily #${dailyNumber(s.dateKey!)}` : 'Free Run'} · `, heroName(s.hero)),
@@ -126,7 +121,7 @@ export function render(root: HTMLElement): void {
     h('button', { class: 'btn', onclick: () => void share() }, 'Share'),
     status,
     fallback,
-    h('button', { class: 'btn primary', onclick: playAgain }, 'Play again'),
+    h('button', { class: 'btn primary', onclick: restartRun }, 'Play again'),
     h('div', { class: 'end-nav' },
       h('button', { class: 'btn', onclick: () => go(daily ? { name: 'home' } : { name: 'pick', mode: 'free' }) }, 'New run'),
       h('button', { class: 'btn', onclick: () => go({ name: 'home' }) }, 'Home'),

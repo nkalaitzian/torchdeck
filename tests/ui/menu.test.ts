@@ -118,6 +118,27 @@ test('the Ko-fi line shows after a win only', () => {
   go({ name: 'end' });
   expect(root().querySelector('.kofi')).toBeNull();
 });
+test.each([
+  { mode: 'free', code: '7K3Q92XM', hero: 'cleric' },
+  { mode: 'daily', code: '7K3Q92XM', hero: 'mage', dateKey: '2026-12-22' }, // a past daily stays that daily
+] as const)('Restart run asks first, then deals the same $mode run again', opts => {
+  const fresh = newGame(opts);
+  show({ ...fresh, health: 3 });
+  const s = getState();
+  menuBtn().click();
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+  button('Restart run')!.click();
+  expect(confirm).toHaveBeenCalledWith("Restart this run from the first room? This attempt won't count toward your bests.");
+  expect(getState()).toBe(s);
+  expect(root().querySelector('.menu-sheet')).toBeTruthy();
+  confirm.mockReturnValue(true);
+  button('Restart run')!.click();
+  expect(getState()).toEqual(fresh);
+  expect(loadRun()).toEqual(fresh);
+  expect(root().querySelector('.dungeon')).toBeTruthy();
+  expect(root().querySelector('.menu-sheet')).toBeNull();
+  expect(Object.keys(localStorage).filter(k => k.includes('best:'))).toEqual([]);
+});
 test('Abandon run asks first, then drops the run and goes Home', () => {
   show();
   const s = getState();
