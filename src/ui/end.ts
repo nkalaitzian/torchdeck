@@ -1,5 +1,6 @@
 import { dailyNumber, localDateKey } from '../rules/daily';
 import type { GameState } from '../rules/game';
+import { challengeHash } from '../rules/link';
 import { cardName } from '../rules/names';
 import { resultOf } from '../rules/score';
 import { formatCode } from '../rules/seed';
@@ -110,7 +111,10 @@ export function render(root: HTMLElement): void {
     ),
     r.won && h('p', { class: 'kofi' }, 'Enjoying Torchdeck? ',
       h('a', { href: 'https://ko-fi.com/pastouris', target: '_blank', rel: 'noopener' }, '☕ Buy me a coffee')),
-    h('button', { class: 'btn', onclick: () => void share() }, 'Share'),
+    h('div', { class: 'end-nav' },
+      h('button', { class: 'btn', onclick: () => void share() }, 'Share'),
+      h('button', { class: 'btn', onclick: () => void copy(new URL(import.meta.env.BASE_URL + challengeHash(s), location.origin).href) }, 'Copy link'),
+    ),
     status,
     fallback,
     h('button', { class: 'btn primary', onclick: restartRun }, 'Play again'),

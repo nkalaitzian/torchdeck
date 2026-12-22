@@ -13,9 +13,10 @@ import { resultText } from './home';
 export function render(root: HTMLElement): void {
   const screen = currentScreen();
   const daily = screen.name === 'pick' && screen.mode === 'daily';
+  const sent = screen.name === 'pick' && screen.seed ? screen : null; // from a challenge link
   const past = screen.name === 'pick' ? screen.dateKey : undefined;
   const key = past ?? localDateKey(new Date());
-  let chosen: HeroId = daily ? dailyHero(key) : 'knight';
+  let chosen: HeroId = daily ? dailyHero(key) : sent?.hero ?? 'knight';
 
   const bests = HERO_ORDER.map(() => h('span', { class: 'hero-best' }));
   const tiles = HERO_ORDER.map((id, at) => {
@@ -40,7 +41,7 @@ export function render(root: HTMLElement): void {
 
   const twists = TWIST_ORDER.map(id => {
     const btn = h('button', {
-      class: 'panel twist', 'aria-pressed': 'false',
+      class: 'panel twist', 'aria-pressed': String(sent?.twists?.includes(id) ?? false), disabled: id === 'current' && !HEROES[chosen].canFlee,
       onclick: () => {
         btn.setAttribute('aria-pressed', String(btn.getAttribute('aria-pressed') !== 'true'));
         showBests();
@@ -62,7 +63,7 @@ export function render(root: HTMLElement): void {
 
   const seed = daily ? null : h('input', {
     id: 'seed', type: 'text', inputmode: 'text', autocapitalize: 'characters', autocomplete: 'off',
-    autocorrect: 'off', spellcheck: 'false', maxlength: 64, placeholder: 'Seed (optional) · e.g. 7K3Q-92XM',
+    autocorrect: 'off', value: sent?.seed && formatCode(sent.seed), spellcheck: 'false', maxlength: 64, placeholder: 'Seed (optional) · e.g. 7K3Q-92XM',
   });
 
   const enter = () => {
@@ -80,7 +81,7 @@ export function render(root: HTMLElement): void {
     h('header', { class: 'pick-head' },
       h('h1', {}, daily ? `Daily #${dailyNumber(key)}` : 'Free Run'),
       h('p', { class: 'sub' }, past ? `${dateLabel(past)} · everyone plays the ${HEROES[chosen].name}`
-        : daily ? `Everyone plays this deck as the ${HEROES[chosen].name} today` : 'Pick your hero, and a twist if you like'),
+        : daily ? `Everyone plays this deck as the ${HEROES[chosen].name} today` : sent ? 'A friend sent you this deck. Play it as it is, or change it.' : 'Pick your hero, and a twist if you like'),
       !!past && h('p', { class: 'sub' }, 'Seed ', h('b', { class: 'code' }, formatCode(dailyCode(past))), ' · Your best: ', resultText(bestDaily(past))),
     ),
     h('div', { class: 'hero-grid' }, ...tiles),

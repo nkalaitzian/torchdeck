@@ -11,7 +11,7 @@ In suggested build order. Each feature keeps its number, so references stay vali
 - [x] [7. Hero bests](#7-hero-bests) (shipped 2026-12-22)
 - [x] [1. Daily streak and win record](#1-daily-streak-and-win-record) (shipped 2026-12-22)
 - [x] [2. Export and import progress](#2-export-and-import-progress) (shipped 2026-12-22; phone check open)
-- [ ] [3. Challenge link](#3-challenge-link)
+- [x] [3. Challenge link](#3-challenge-link) (shipped 2026-12-22, v1.12)
 - [ ] [8. Deck view](#8-deck-view)
 - [ ] [4. Guided first room](#4-guided-first-room)
 - [ ] [11. Keyboard play](#11-keyboard-play)
@@ -101,6 +101,8 @@ The game saves one best per day, not every attempt, so a day lost twice and then
 
 ## 3. Challenge link
 
+**Shipped 2026-12-22 (v1.12).** This section is its spec.
+
 **Why:** a friend can play your deck with one tap instead of typing the seed from your share image.
 
 **What the player sees:** a **Copy link** button on the end screen, with the same "Copied" message as Copy seed.
@@ -115,20 +117,20 @@ The game saves one best per day, not every attempt, so a day lost twice and then
 
 **Data and constraints**
 
-- Put the details after `#` so they never reach a server and the offline page still opens: `…/torchdeck/#seed=7K3Q92XM&hero=mage&twists=darkness` or `…/torchdeck/#daily=2026-12-24`.
-- Once links are out in chats the format is permanent, like seeds. Pin it with tests.
+- Put the details after `#` so they never reach a server and the offline page still opens: `…/torchdeck/#seed=7K3Q92XM&hero=mage&twists=darkness,current` or `…/torchdeck/#daily=2026-12-24`.
+- Once links are out in chats the format is permanent, like seeds. Pinned in `tests/rules/link.test.ts`.
 - Check the hero, twists and date against known values. A seed goes through the same parser as typed ones.
 - Today the game reopens a saved run at launch; a link must take priority without deleting that run. Clear the `#` part once read, so a reload doesn't repeat it, and handle a link opened while the game is already open.
 - On iPhone, links open in Safari, not the installed app, and the two keep separate progress.
 
-**Open decisions**
+**Decisions**
 
-- [ ] Keep Copy seed next to Copy link? Suggested: yes, it is still the way to use a seed with another hero.
+- Copy seed stays: it is still the way to use a seed with another hero. Copy link shares a row with Share, so the end screen is no taller.
 
 **Done when**
 
-- [ ] The same deck, hero and twists open on a second device, including offline once the game is installed.
-- [ ] The end screen still fits well at 360x740.
+- [x] The same deck, hero and twists open in a second browser, including offline once the game is installed.
+- [x] The end screen still fits well at 360x740.
 
 ---
 

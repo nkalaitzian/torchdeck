@@ -18,6 +18,16 @@ function utcDay(dateKey: string): number {
   return Date.UTC(y, m - 1, d) / 86_400_000; // UTC, so DST cannot shift it
 }
 
+/** A real calendar date as YYYY-MM-DD: 31 February is not one. */
+export function isDate(text: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+  const d = new Date(text + 'T00:00:00Z');
+  return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(text);
+}
+
+/** The date after this one. */
+export const addDay = (dateKey: string): string => new Date((utcDay(dateKey) + 1) * 86_400_000).toISOString().slice(0, 10);
+
 /** "Thu, 24 December 2026" for a date key, "December 2026" for a month (YYYY-MM). */
 export function dateLabel(key: string): string {
   const day = key.length > 7;

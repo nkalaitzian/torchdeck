@@ -2,7 +2,7 @@ import { dailyHero, dailyNumber, localDateKey } from '../rules/daily';
 import type { RunResult } from '../rules/score';
 import { bestDaily, dailyRecord, dailyStreak, loadTheme, type ThemeId } from '../storage';
 import { twistText } from '../rules/twists';
-import { getState, go, setTheme } from './app';
+import { currentScreen, getState, go, setTheme } from './app';
 import { cardsLeft, good, heroName } from './accent';
 import { h } from './dom';
 import { openSettings } from './settings';
@@ -56,6 +56,8 @@ export function render(root: HTMLElement): void {
   const news = unread(); // first: it tells a new player by nothing being saved yet
   const key = localDateKey(new Date());
   const theme = loadTheme();
+  const screen = currentScreen();
+  const message = screen.name === 'home' && screen.message;
   const hasPast = dailyNumber(key) > 1;
 
   const settings = h('button', { class: 'panel mode open-settings', onclick: () => openSettings(settings) },
@@ -68,6 +70,7 @@ export function render(root: HTMLElement): void {
       h('img', { class: 'logo', src: themeLogo(), alt: 'Torchdeck', width: 200, height: 129 }),
       h('p', { class: 'sub' }, 'a solo card dungeon'),
     ),
+    message ? h('p', { class: 'panel notice' }, message) : null, // spoken through announce()
     continueCard(),
     h('button', { class: 'panel mode', onclick: () => go({ name: 'pick', mode: 'daily' }) },
       h('b', {}, h('span', { 'aria-hidden': 'true' }, '☀ '), `Daily Dungeon #${dailyNumber(key)}`),

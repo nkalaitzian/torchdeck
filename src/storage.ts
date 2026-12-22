@@ -1,5 +1,5 @@
 // The only file that touches localStorage. Every call degrades to "nothing saved" if storage throws.
-import { LAUNCH_DATE, streak } from './rules/daily';
+import { isDate, LAUNCH_DATE, streak } from './rules/daily';
 import { emptyStats, type GameState } from './rules/game';
 import { HEROES, HERO_ORDER, type HeroId } from './rules/heroes';
 import { better, resultOf, type RunResult } from './rules/score';
@@ -177,9 +177,7 @@ export function exportProgress(): string {
 
 function isDailyKey(key: string, today: string): boolean {
   const date = key.slice('daily:'.length);
-  if (!key.startsWith('daily:') || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date < LAUNCH_DATE || date > today) return false;
-  const d = new Date(date + 'T00:00:00Z');
-  return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(date); // 31 February rolls over to March
+  return key.startsWith('daily:') && isDate(date) && date >= LAUNCH_DATE && date <= today;
 }
 
 /** A result the game could have saved, without any extra fields; null for anything else. */

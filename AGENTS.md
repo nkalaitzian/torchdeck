@@ -31,6 +31,7 @@ The design wins any disagreement with a plan. While a plan is under way, `.super
 - Follow the current plan task by task, test first; the design doc is the authority when the plan is unclear. Mark the plan `Status: done` under its title when it ships.
 - Keep the game original: never use the name *Scoundrel* except the one credit line, shown in How to play and About (and the README); don't call it *Card Crawl*.
 - Never redraw the logo or icons: copy them from `docs/brand/`.
+- Challenge links are permanent too: never change what an existing link opens (`src/rules/link.ts`).
 - Seeds are permanent: don't change the code format, hash, PRNG, date-to-hero or shuffle. Each daily's code and hero come from `src/rules/dailies.json` (proven winnable); never edit an entry less than 3 days ahead. Extend it with `npm run dailies` (about 15 minutes for a year); after a rules change, `npm run dailies -- --redo-from <date>`; CI fails when fewer than 60 days remain. A date missing from the table falls back to the original derivation. Changing `LAUNCH_DATE` renumbers every daily. Heroes: append to `HERO_ORDER` only; every hero rule lives in both `src/rules/game.ts` and `src/rules/solver.ts` (the solver agreement test checks them).
 - `docs/source/` and `docs/brand/tests/` are local-only and git-ignored; keep them out of commits.
 - On Windows here, use `python3`, not `python`.
