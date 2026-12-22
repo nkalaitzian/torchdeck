@@ -4,6 +4,10 @@ export interface Release { version: string; date: string; title: string; items: 
 
 export const RELEASES: Release[] = [
   {
+    version: '1.13', date: '2026-12-22', title: 'See the whole deck',
+    items: ['Tap "cards left" in the dungeon to see all 44 cards, with the ones you have played greyed out.'],
+  },
+  {
     version: '1.12', date: '2026-12-22', title: 'Challenge a friend',
     items: [
       'Copy link on the end screen: your friend opens the same deck, hero and twists with one tap.',

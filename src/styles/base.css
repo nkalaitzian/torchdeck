@@ -148,6 +148,7 @@ button:disabled { cursor: default; }
 @keyframes hurt { 0%, 100% { transform: none; } 20% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 80% { transform: translateX(-2px); } }
 @keyframes heal { 0%, 100% { filter: none; } 40% { filter: brightness(1.6); } }
 .meta { margin: -4px 0 0; font-size: 13px; text-align: center; opacity: 0.8; }
+.deck-open { margin: -14px 0; text-decoration-color: var(--left-start); } /* 44px to tap, in a line as low as before */
 .next { margin: -6px 0 0; font-size: 13px; text-align: center; color: var(--ranger); font-weight: 700; }
 
 .room { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-content: center; }
@@ -263,9 +264,10 @@ button:disabled { cursor: default; }
 .home .continue { border-color: var(--accent); box-shadow: var(--accent-glow); }
 
 /* Settings */
-.settings { max-height: calc(100dvh - 32px); overflow-y: auto; color-scheme: var(--scheme); }
-.settings:focus { outline: none; }
-.settings h2 { margin: 0; font-size: 18px; }
+.sheet { max-height: calc(100dvh - 32px); overflow-y: auto; }
+.sheet:focus { outline: none; }
+.sheet h2 { margin: 0; font-size: 18px; }
+.settings { color-scheme: var(--scheme); }
 .settings fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .settings legend { padding: 0; font-size: 13px; opacity: 0.8; }
 .settings input { accent-color: var(--accent); margin: 0; }
@@ -291,6 +293,21 @@ button:disabled { cursor: default; }
 .release-meta > :first-child { opacity: 0.75; }
 .new-tag { padding: 1px 8px; border-radius: 999px; background: var(--accent); color: var(--bg-solid); font-weight: 700; }
 .earlier { margin: 0; text-align: center; font-size: 13px; opacity: 0.75; }
+
+/* Deck view: nine in a row fits the potions and weapons exactly, and the monsters on two rows */
+.deck-note { margin: 0; font-size: 13px; opacity: 0.8; }
+.deck-suit { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; }
+.deck-card {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 42px; border: 1px solid currentColor; border-radius: 6px; line-height: 1.1;
+}
+.deck-card.mon { color: var(--mon); background: var(--mon-bg); }
+.deck-card.pot { color: var(--pot); background: var(--pot-bg); }
+.deck-card.wep { color: var(--wep); background: var(--wep-bg); }
+.deck-card .v { font-size: 15px; font-weight: 700; }
+.deck-card .g { font-size: 13px; }
+.deck-card.played { color: var(--text); background: none; border-style: dashed; opacity: 0.35; }
+.deck-card.played::after { content: ''; position: absolute; left: 3px; right: 3px; top: 50%; border-top: 2px solid; transform: rotate(-50deg); }
 
 /* About */
 .about p { line-height: 1.5; }

@@ -4,7 +4,7 @@ import { exportProgress, importProgress, readProgress, type MusicChoice, type Tr
 import { announce } from './announce';
 import { go, setTheme } from './app';
 import { h } from './dom';
-import { inputLocked, lockInput } from './inputlock';
+import { openSheet } from './sheet';
 
 const count = (n: number, what: string) => `${n} ${what}${n === 1 ? '' : 's'}`;
 
@@ -32,13 +32,6 @@ async function importFile(file: File): Promise<{ message: string; changed: boole
  * exports and imports progress; `message` is what the last import did. */
 export function openSettings(opener: HTMLElement, message = ''): void {
   const sound = getSound();
-  const under = opener.closest<HTMLElement>('.screen')!;
-  const close = () => {
-    layer.remove();
-    under.removeAttribute('inert');
-    opener.focus();
-    lockInput();
-  };
   const choice = (value: MusicChoice, label: string, detail?: string) => h('label', { class: 'opt' },
     h('input', { type: 'radio', name: 'music', value, checked: sound.music === value, onchange: () => setSound({ music: value }) }),
     h('span', {}, label, detail ? h('small', {}, ` · ${detail}`) : null));
@@ -72,35 +65,20 @@ export function openSettings(opener: HTMLElement, message = ''): void {
       announce(result.message);
     },
   });
-  const progress = under.classList.contains('home') && h('fieldset', { class: 'progress' },
+  const progress = opener.closest('.home') && h('fieldset', { class: 'progress' },
     h('legend', {}, 'Your progress'),
     h('button', { class: 'btn', onclick: () => { download(); say('Progress file created'); } }, 'Export'),
     h('button', { class: 'btn', onclick: () => picker.click() }, 'Import'),
     picker, status);
 
-  // Sliders move on press: without this, the second press of a double tap would change a volume.
-  const ignoreEarly = (e: Event) => { if (inputLocked()) e.preventDefault(); };
-  const layer = h('div', {
-    class: 'menu-layer', onmousedown: ignoreEarly, ontouchstart: ignoreEarly,
-    onkeydown: (e: KeyboardEvent) => { if (e.key === 'Escape') close(); },
-  },
-    h('div', { class: 'menu-backdrop', onclick: close }),
-    // tabindex: a tap on the sheet itself keeps focus inside, so Escape still works.
-    h('div', { class: 'panel menu-sheet settings', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Settings', tabindex: -1 },
-      h('h2', {}, 'Settings'),
-      h('fieldset', {},
-        h('legend', {}, 'Music'),
-        choice('match', 'Match theme', TRACK_NAMES[themeTrack()]),
-        ...(Object.keys(TRACK_NAMES) as TrackId[]).map(t => choice(t, TRACK_NAMES[t])),
-        choice('off', 'Off')),
-      volume('Music volume', sound.musicVolume, musicVolume => setSound({ musicVolume })),
-      volume('Effects volume', sound.effectsVolume, effectsVolume => setSound({ effectsVolume }), () => playEffect('slash')),
-      progress,
-      h('button', { class: 'btn primary', onclick: close }, 'Done'),
-    ),
-  );
-  under.setAttribute('inert', '');
-  under.after(layer);
-  layer.querySelector<HTMLInputElement>('input:checked')!.focus();
-  lockInput();
+  openSheet(opener, { name: 'Settings', className: 'settings', closeLabel: 'Done' }, [
+    h('fieldset', {},
+      h('legend', {}, 'Music'),
+      choice('match', 'Match theme', TRACK_NAMES[themeTrack()]),
+      ...(Object.keys(TRACK_NAMES) as TrackId[]).map(t => choice(t, TRACK_NAMES[t])),
+      choice('off', 'Off')),
+    volume('Music volume', sound.musicVolume, musicVolume => setSound({ musicVolume })),
+    volume('Effects volume', sound.effectsVolume, effectsVolume => setSound({ effectsVolume }), () => playEffect('slash')),
+    progress,
+  ], 'input:checked');
 }
