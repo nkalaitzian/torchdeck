@@ -2,18 +2,61 @@
 
 A solo card dungeon crawler for the browser and phones. Each room deals four cards: fight the monsters, drink one potion, pick up weapons that weaken as they kill, and choose which card to leave behind. Play today's Daily Dungeon with the hero everyone gets, or a Free Run with any hero and any seed.
 
-![Torchdeck themes](docs/mockups/themes.png)
+**[Play Torchdeck](https://nkalaitzian.github.io/torchdeck/)** - free, no ads, no accounts, no tracking. Add it to your home screen to install it; it works offline.
 
-## Status
+<p align="center">
+  <img src="docs/screenshots/home.png" width="250" alt="Home screen in the Torchlit theme: Daily Dungeon and Free Run">
+  <img src="docs/screenshots/dungeon.png" width="250" alt="A dungeon room in the Parchment theme: four cards, health, weapon and the Flee button">
+  <img src="docs/screenshots/end.png" width="250" alt="Victory screen in the Bold flat theme with the run's stats">
+</p>
 
-Designed, not built yet. The build follows `docs/superpowers/plans/2026-12-21-torchdeck.md`.
+## Features
+
+- **Daily Dungeon:** the same deck and hero for everyone each day, checked by a solver so it can always be won.
+- **Free Run:** any hero, with a random deck or a seed a friend sent you.
+- **Forgiving runs:** undo the first card of a room, restart the run, or leave and continue later.
+- **End screen:** run stats, your best score, and a Share button that copies the run as an image.
+- **Three themes:** Parchment, Torchlit and Bold flat.
+
+The full rules, including how to play with a real deck of cards, are in the game under How to play.
+
+## Heroes
+
+| Hero | Difficulty | Twist |
+|------|------------|-------|
+| Knight | Easy | A weapon may also hit a monster equal to its last kill |
+| Cleric | Hard | The second potion in a room heals half its value |
+| Mage | Medium | Two Fireballs per run, each destroys a monster of 7 or lower |
+| Barbarian | Medium | Starts with 26 health instead of 20, but can never flee |
+| Paladin | Medium | The first monster fought in each room deals 1 less damage |
+| Rogue | Hard | May flee after playing one card of a room, and two rooms in a row |
+| Ranger | Hard | Always sees the next card of the deck |
+| Warlock | Easy | Starts with 16 health; the first monster beaten in each room heals 1 |
+
+## Development
+
+TypeScript and Vite, plain DOM and CSS, no server.
+
+```sh
+npm install
+npm run dev      # then open the URL it prints
+npm run check    # lint, type check and tests
+npm run build    # static site in dist/
+```
+
+Every push to `main` is published to GitHub Pages once CI passes. Daily decks are generated ahead of time with `npm run dailies`; read the seed rules in [AGENTS.md](AGENTS.md) before touching them.
 
 ## Docs
 
 - [Handover](docs/HANDOVER.md) - status, rules for contributors and AI agents, open items
 - [Design](docs/superpowers/specs/2026-12-21-torchdeck-design.md) - rules, heroes, modes, screens, themes
-- [Build plan](docs/superpowers/plans/2026-12-21-torchdeck.md)
+- [Later designs](docs/superpowers/specs/) - end-screen stats, game menu, new heroes, winnable dailies
+- [Build plan](docs/superpowers/plans/2026-12-21-torchdeck.md) - the original 11 tasks, all done
 - [Brand kit](docs/brand/README.md) - logo, colours, icons
+
+## Support
+
+If you enjoy it, you can [buy me a coffee on Ko-fi](https://ko-fi.com/pastouris).
 
 ## Credits
 
