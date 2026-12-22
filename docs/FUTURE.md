@@ -15,7 +15,7 @@ In suggested build order. Each feature keeps its number, so references stay vali
 - [x] [8. Deck view](#8-deck-view) (shipped 2026-12-22, v1.13)
 - [x] [4. Guided first room](#4-guided-first-room) (shipped 2026-12-22, v1.14; tutorial and highlights v1.15)
 - [x] [12. Bold flat colours](#12-bold-flat-colours) (shipped 2026-12-22)
-- [ ] [13. Card gallery](#13-card-gallery)
+- [x] [13. Card gallery](#13-card-gallery) (shipped 2026-12-22, v1.16)
 - [ ] [11. Keyboard play](#11-keyboard-play)
 - [ ] [9. Feats](#9-feats)
 - [ ] [5. Could I have won?](#5-could-i-have-won)
@@ -438,25 +438,21 @@ First set, all visible from the start:
 
 ## 13. Card gallery
 
+**Shipped 2026-12-22 (v1.16).** This section is its spec.
+
 **Why:** players can look at every card, and what it does, without starting a run.
 
-**What the player sees** *(owner's request, 2026-12-22)*: the deck view opens from the main menu (Home) too. It shows all the cards, and selecting one shows a brief description of it.
+**What the player sees** *(chosen by the owner from mockups)*: a Cards button beside Settings on Home opens a page with all 44 cards. Selecting one shows its name, type, value, what it does and one line of flavour text in a panel at the bottom.
 
-**Before building:** show the owner mockups first and get one approved.
+**Behaviour**
 
-**Behaviour** *(proposal)*
-
-- All 44 cards, sorted by suit and value as in the [deck view](#8-deck-view), none greyed: no run is involved.
-- The description gives the card's name, type and value, and what it does in one or two lines, e.g. "Goblin, monster 9. Hits you for 9, less your weapon's value."
+- Cards are sorted by suit and value as in the [deck view](#8-deck-view), none greyed: no run is involved. The first card is selected when the page opens.
+- The rules text states the basic rules, not the heroes' exceptions.
+- Flavour text belongs to a name, so clubs and spades share theirs: 31 lines, in `src/ui/gallery.ts`.
 - The deck view inside a run stays as it is.
 
 **Data and constraints**
 
 - Nothing to save, and no rule changes.
-- Here the cards are buttons, so they need at least 44 px to tap; the deck view's are 30 px wide on a 360 px screen. The layout has to solve this.
-- The selected card is marked by more than colour, and its description is read out by screen readers.
-
-**Open decisions**
-
-- Where it goes on Home, which is already full at 360x740 for a new player.
-- Whether descriptions are only rules, or also a line of flavour text for each card.
+- Seven cards to a row, so each is at least 44 px on a 360 px screen. On a shorter screen the page scrolls under the panel.
+- The selected card has a ring and is marked as pressed; its description is spoken through `announce`.

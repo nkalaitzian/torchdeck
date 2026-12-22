@@ -62,7 +62,7 @@ export function render(root: HTMLElement): void {
 
   const settings = h('button', { class: 'panel mode open-settings', onclick: () => openSettings(settings) },
     h('b', {}, h('span', { 'aria-hidden': 'true' }, '⚙ '), 'Settings'),
-    h('span', {}, 'Sound · export or import your progress'),
+    h('span', {}, 'Sound · progress'),
   );
 
   root.append(h('main', { class: 'screen home' },
@@ -90,7 +90,13 @@ export function render(root: HTMLElement): void {
       h('b', {}, h('span', { 'aria-hidden': 'true' }, '📅 '), 'Past Dailies'),
       h('span', {}, hasPast ? 'Replay any earlier day' : 'Opens tomorrow: replay any earlier day'),
     ),
-    settings,
+    h('div', { class: 'mode-pair' },
+      h('button', { class: 'panel mode open-cards', onclick: () => go({ name: 'gallery' }) },
+        h('b', {}, h('span', { 'aria-hidden': 'true' }, '🃏 '), 'Cards'),
+        h('span', {}, 'See all 44'),
+      ),
+      settings,
+    ),
     h('div', { class: 'spacer' }),
     h('footer', { class: 'home-foot' },
       h('span', { class: 'foot-links' },
