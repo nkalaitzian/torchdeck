@@ -4,6 +4,14 @@ export interface Release { version: string; date: string; title: string; items: 
 
 export const RELEASES: Release[] = [
   {
+    version: '1.22', date: '2026-12-22', title: 'Endless',
+    items: [
+      'A new mode: play room after room until you fall. Find Endless on Home.',
+      'Every 5 rooms, pick an upgrade. The monsters grow stronger too.',
+      'A new feat, Bottomless: clear 30 rooms in one run.',
+    ],
+  },
+  {
     version: '1.21', date: '2026-12-22', title: "The Barbarian's Rage",
     items: [
       'Once per run, the Barbarian can use Rage to beat any monster without taking damage.',

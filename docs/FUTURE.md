@@ -19,7 +19,7 @@ In suggested build order. Each feature keeps its number, so references stay vali
 - [x] [11. Keyboard and controller play](#11-keyboard-and-controller-play) (shipped 2026-12-22, v1.18; real controller check open)
 - [x] [9. Feats](#9-feats) (shipped 2026-12-22, v1.19)
 - [x] [5. Could I have won?](#5-could-i-have-won) (shipped 2026-12-22, v1.20)
-- [ ] [14. Endless](#14-endless)
+- [x] [14. Endless](#14-endless) (shipped 2026-12-22, v1.22; upgrade sizes to be tuned by playtest)
 - [ ] [6. Weekly twisted daily](#6-weekly-twisted-daily)
 
 Parked: [10. Gauntlet](#10-gauntlet), replaced by Endless.
@@ -484,7 +484,7 @@ First set, all visible from the start:
 
 ## 14. Endless
 
-**In design since 2026-12-22:** see the [Endless design](superpowers/specs/2026-12-22-endless-design.md), which wins where the two differ.
+**Shipped 2026-12-22, v1.22:** see the [Endless design](superpowers/specs/2026-12-22-endless-design.md), which wins where the two differ.
 
 **Why:** one run that lasts as long as you do, and grows stronger along the way.
 

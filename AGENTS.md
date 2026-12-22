@@ -9,6 +9,7 @@ The original build and every plan so far are done. Open only the row you need; p
 | Task | Read |
 |------|------|
 | Change a rule or hero | [design](docs/superpowers/specs/2026-12-21-torchdeck-design.md) (Rules section; for a new hero also [new heroes](docs/superpowers/specs/2026-12-22-new-heroes-design.md)), [heroes.ts](src/rules/heroes.ts), [game.ts](src/rules/game.ts), [solver.ts](src/rules/solver.ts); for a Free Run twist [twists](docs/superpowers/specs/2026-12-22-twists-design.md) and [twists.ts](src/rules/twists.ts) (twist rules live in game.ts only, the solver refuses them) |
+| Endless mode | [endless](docs/superpowers/specs/2026-12-22-endless-design.md), [endless.ts](src/rules/endless.ts), [upgrade.ts](src/ui/upgrade.ts) (the solver refuses it) |
 | Seeds or daily decks | [winnable dailies](docs/superpowers/specs/2026-12-22-winnable-dailies-design.md), [showing a winning run](docs/superpowers/specs/2026-12-22-winning-run-design.md) and [watch.ts](src/ui/watch.ts), [seed.ts](src/rules/seed.ts), [daily.ts](src/rules/daily.ts), [the generator](scripts/dailies.ts) |
 | Change a screen | [design](docs/superpowers/specs/2026-12-21-torchdeck-design.md) (Screens), its file in [src/ui](src/ui/); also [end screen](docs/superpowers/specs/2026-12-21-end-screen-stats-design.md) or [menu and About](docs/superpowers/specs/2026-12-22-game-menu-about-design.md) |
 | The tutorial | [tutorial](docs/superpowers/specs/2026-12-22-tutorial-design.md), [tutorial.ts](src/ui/tutorial.ts) (its texts state exact numbers for its fixed deck) |

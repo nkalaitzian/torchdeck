@@ -56,6 +56,7 @@ test('the Feats screen lists all nine, marks the earned ones, and opens from Hom
   expect(open.textContent).toContain('1 of 9');
   open.click();
   expect(currentScreen().name).toBe('feats');
+  expect(root().querySelector('.sub')!.textContent).toBe('1 of 9 earned');
   const rows = [...root().querySelectorAll<HTMLElement>('[data-feat]')];
   expect(rows).toHaveLength(9);
   expect(rows.filter(r => r.classList.contains('earned')).map(r => r.dataset.feat)).toEqual(['giant-slayer']);

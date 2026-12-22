@@ -11,7 +11,7 @@ export function render(root: HTMLElement): void {
   const earned = earnedFeats();
   root.append(h('main', { class: 'screen feats' },
     h('h1', {}, 'Feats'),
-    h('p', { class: 'sub' }, `${featCount()} earned · dailies and Free Runs both count`),
+    h('p', { class: 'sub' }, `${featCount()} earned`),
     h('ul', {}, ...FEATS.map(f => {
       const has = earned.includes(f.id);
       return h('li', { class: has ? 'panel feat earned' : 'panel feat', 'data-feat': f.id },
