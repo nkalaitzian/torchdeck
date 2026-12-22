@@ -48,6 +48,11 @@ export function loadHints(): string[] | null {
   const seen = getJson('hints');
   return Array.isArray(seen) ? seen as string[] : null;
 }
+/** Offered on Home until the tutorial or any run has been finished. */
+export function offerTutorial(): boolean {
+  try { return !Object.keys(localStorage).some(k => k === P + 'tutorial' || k.startsWith(P + 'best:')); } catch { return true; }
+}
+export function finishTutorial(): void { set('tutorial', 'done'); }
 export function saveHints(seen: string[]): void { set('hints', JSON.stringify(seen)); }
 
 export type TrackId = 'torch' | 'lute' | 'deep';

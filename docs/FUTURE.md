@@ -13,7 +13,7 @@ In suggested build order. Each feature keeps its number, so references stay vali
 - [x] [2. Export and import progress](#2-export-and-import-progress) (shipped 2026-12-22; phone check open)
 - [x] [3. Challenge link](#3-challenge-link) (shipped 2026-12-22, v1.12)
 - [x] [8. Deck view](#8-deck-view) (shipped 2026-12-22, v1.13)
-- [x] [4. Guided first room](#4-guided-first-room) (shipped 2026-12-22, v1.14)
+- [x] [4. Guided first room](#4-guided-first-room) (shipped 2026-12-22, v1.14; tutorial and highlights v1.15)
 - [ ] [11. Keyboard play](#11-keyboard-play)
 - [ ] [9. Feats](#9-feats)
 - [ ] [5. Could I have won?](#5-could-i-have-won)
@@ -140,7 +140,7 @@ The game saves one best per day, not every attempt, so a day lost twice and then
 
 **Why:** the rules are one long page, and the weapon rule is hard to learn by reading.
 
-**What the player sees:** short hints, one at a time, in a small panel during their first run. They play a real run, not a separate tutorial.
+**What the player sees:** short hints, one at a time, in a small panel during their first run. They play a real run; since v1.15 there is a separate tutorial too.
 
 **Behaviour** *(proposal)*
 
@@ -156,7 +156,7 @@ Each hint appears once, the first time it is useful:
 | Second room | "Tap "cards left" to see the whole deck, and what you have already played." Show me opens the deck view. |
 | Third room | "Your run is saved: walk away and resume whenever you like. The menu has Settings too." Show me opens the menu. |
 
-- Hints never block a tap: playing on dismisses them, and so does **Got it**. **Skip hints** turns them all off. The part of the screen a hint is about is outlined.
+- Hints never block a tap: playing on dismisses them, and so does **Got it**. **Skip hints** turns them all off. The part of the screen a hint is about gets a glowing ring and an arrow (since v1.15; see the [tutorial](superpowers/specs/2026-12-22-tutorial-design.md)).
 - Wording follows the hero's own rule: the Knight's weapon also hits an equal monster, the Cleric's second potion heals half, the Rogue may flee twice.
 - Anyone with a saved run or any best is not a new player and sees none. Importing results counts too.
 - How to play gets a "Show hints again" button.

@@ -246,6 +246,7 @@ button:disabled { cursor: default; }
 .left { font-weight: 700; color: var(--left-start); color: color-mix(in srgb, var(--left-end) calc(var(--t, 0) * 100%), var(--left-start)); }
 
 /* Pause menu */
+.dungeon > .menu-layer { position: absolute; } /* out of the column, or its gap makes the page scroll */
 .menu-btn {
   margin-left: auto; width: 44px; height: 44px; padding: 0; display: grid; place-items: center;
   background: none; border: var(--panel-border); border-radius: var(--btn-radius);
@@ -300,10 +301,33 @@ button:disabled { cursor: default; }
 .hint-row { display: flex; align-items: center; gap: 8px; }
 .hint-row .link { margin-right: auto; }
 .hint-row .btn { padding: 0 14px; }
-.hint-target { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
-/* Its tap area is taller than its line, so the outline goes around the words. */
-.deck-open.hint-target:not(:focus-visible) { outline: none; }
-.deck-open.hint-target .left { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+/* What a hint or a tutorial step is about: a glowing ring (::before) and an arrow (::after). */
+.hint-target { position: relative; }
+.hint-target::before {
+  content: ''; position: absolute; inset: -5px; pointer-events: none;
+  border: 3px solid var(--accent); border-radius: 14px; box-shadow: 0 0 16px 3px var(--accent);
+}
+.hint-target::after {
+  content: '▼'; position: absolute; z-index: 1; left: 50%; bottom: calc(100% + 6px); translate: -50% 0; pointer-events: none;
+  color: var(--accent); font-size: 24px; line-height: 1; text-shadow: 0 0 3px var(--bg-solid), 0 0 6px var(--bg-solid);
+}
+.menu-btn.hint-target::after, .room > .hint-target:nth-child(-n + 2)::after { content: '▲'; top: calc(100% + 6px); bottom: auto; }
+/* Its tap area is taller than its line, so the ring goes around the words, and the arrow beside them. */
+.deck-open.hint-target::before { inset: 9px -4px; border-width: 2px; border-radius: 8px; }
+.deck-open.hint-target::after { content: '◀'; left: calc(100% + 8px); top: 50%; bottom: auto; translate: 0 -50%; font-size: 18px; }
+.room.hint-target::after { content: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .hint-target::before { outline: 2px solid var(--accent); animation: ring 1.4s ease-out infinite; }
+  .hint-target::after { animation: point 0.7s ease-in-out infinite alternate; }
+}
+@keyframes ring { from { outline-offset: 0; } to { outline-offset: 9px; outline-color: transparent; } }
+@keyframes point { to { opacity: 0.45; } }
+/* The tutorial darkens the rest: the ring's shadow covers the screen, and the panel stays above it. */
+.spot .hint-target, .spot .meta:has(.hint-target) { position: relative; z-index: 15; }
+.spot .hint-target::before { box-shadow: 0 0 16px 3px var(--accent), 0 0 0 200vmax rgba(0, 0, 0, 0.62); }
+.spot .hint { position: relative; z-index: 16; }
+.step { font-size: 13px; opacity: 0.75; }
+.home .learn { border-color: var(--accent); box-shadow: var(--accent-glow); }
 .dungeon.hinted .card, .dungeon.hinted .gap { max-height: min(32dvh, (100dvh - 354px) / 2); }
 
 /* Deck view: nine in a row fits the potions and weapons exactly, and the monsters on two rows */

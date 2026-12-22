@@ -16,11 +16,11 @@ const HINTS: { id: HintId; when: (s: GameState) => boolean; text: (s: GameState)
   },
   { id: 'weapon', target: '.wpn', when: s => !!s.weapon, text: () => "Your weapon takes its value off a monster's hit." },
   {
-    id: 'potion', when: s => [...s.deck, ...s.room].filter(c => c.kind === 'potion').length < 9,
+    id: 'potion', target: '.room .pot', when: s => [...s.deck, ...s.room].filter(c => c.kind === 'potion').length < 9,
     text: s => HEROES[s.hero].secondPotionHalf ? 'The second potion in a room heals only half, a third nothing.' : 'Only the first potion in a room heals.',
   },
   {
-    id: 'room', when: s => s.resolvedInRoom === 0 && !s.finalRoom,
+    id: 'room', target: '.room', when: s => s.resolvedInRoom === 0 && !s.finalRoom,
     text: () => 'Play 3 of these 4 cards. The last one stays for the next room.',
   },
   {

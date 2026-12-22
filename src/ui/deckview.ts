@@ -9,10 +9,10 @@ const SUITS: [Suit, string][] = [['C', 'Clubs, monsters'], ['S', 'Spades, monste
 
 /** The whole deck by suit and value, with the played cards greyed. Room cards get no mark of their own:
  * that would give away the face-down card in Darkness. */
-export function openDeckView(opener: HTMLElement, s: GameState): void {
+export function openDeckView(opener: HTMLElement, s: GameState, deck = buildDeck()): void {
   const left = new Set([...s.deck, ...s.room].map(c => c.id));
   const suits = SUITS.flatMap(([suit, name]) => {
-    const cards = buildDeck().filter(c => c.suit === suit);
+    const cards = deck.filter(c => c.suit === suit);
     const still = cards.filter(c => left.has(c.id));
     return [
       h('p', { class: 'sr-only' }, `${name}: ${still.length > 0 ? `${still.length} left: ${still.map(c => c.value).join(', ')}` : 'none left'}.`),
@@ -20,6 +20,6 @@ export function openDeckView(opener: HTMLElement, s: GameState): void {
         h('span', { class: `deck-card ${KIND_CLASS[c.kind]}${left.has(c.id) ? '' : ' played'}`, 'data-card': c.id }, ...cardFace(c).slice(0, 2)))),
     ];
   });
-  openSheet(opener, { name: 'Deck', title: cardsLeft(left.size), className: 'deck-view', closeLabel: 'Close' },
+  openSheet(opener, { name: 'Deck', title: cardsLeft(left.size, deck.length), className: 'deck-view', closeLabel: 'Close' },
     [h('p', { class: 'deck-note' }, 'Cards you have played are greyed out.'), ...suits]);
 }

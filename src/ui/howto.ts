@@ -1,5 +1,5 @@
 import { announce } from './announce';
-import { back } from './app';
+import { back, startTutorial } from './app';
 import { h } from './dom';
 import { resetHints } from './hints';
 
@@ -15,6 +15,7 @@ export function render(root: HTMLElement): void {
   root.append(h('main', { class: 'screen howto' },
     h('h1', {}, 'How to play'),
     p('Get through the whole deck alive. The deck has 44 cards: monsters, potions and weapons.'),
+    h('button', { class: 'btn', onclick: startTutorial }, 'Play the tutorial'),
     h('h2', {}, 'Rooms'),
     h('ul', {},
       li('Each room shows 4 cards. Tap them one at a time.'),
