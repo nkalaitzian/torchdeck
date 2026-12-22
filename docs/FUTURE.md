@@ -486,21 +486,22 @@ First set, all visible from the start:
 
 **What the player sees:** a new mode, chosen over the [Gauntlet](#10-gauntlet). The deck never runs out: cards you clear go back into it. The point is to get through as many rooms as possible. Every few rooms you pick an upgrade.
 
-**Behaviour** *(proposal, except the idea above and the three upgrades, which are the owner's, 2026-12-22)*
+**Behaviour** *(proposal, except the idea above, the three upgrades and the growing monsters, which are the owner's, 2026-12-22)*
 
 - Pick any hero and, if you like, a seed. Rooms work as usual, but there is no last room and no winning: the run ends at death.
 - **Cards come back:** a cleared card goes to a pile beside the deck. After every 5 cleared rooms the pile is shuffled into the deck. The weapon in hand stays out until it is replaced.
+- **Monsters grow:** at each shuffle every monster gets 1 stronger, for the rest of the run, including the one left in the room. Potions and weapons stay as they are.
 - **Fled rooms** go to the bottom of the deck as usual, so the next shuffle can bring them back early. They don't count as cleared.
 - **Upgrades:** at each shuffle, a short screen offers Continue or Save & Exit and lets you pick one upgrade. Each has a maximum, and a full one is no longer offered:
 
 | Upgrade | Each pick | Maximum |
 |---------|-----------|---------|
 | Health | +2 maximum health, and heal 2 | +10 |
-| Flee | One more room in a row may be fled | 3 in a row |
+| Flee | One more room in a row may be fled | 2 in a row |
 | Armor | 1 less damage from the first monster fought in each room | 3 less |
 
-- The hero's own rule counts toward the maximum: the Rogue starts at 2 flees, the Paladin at 1 armor. The Barbarian is never offered Flee.
-- The Mage's Fireballs refill at each shuffle.
+- The hero's own rule counts toward the maximum: the Paladin starts at 1 armor, and the Rogue already has 2 flees. The Rogue and the Barbarian are therefore never offered Flee.
+- The Mage's Fireballs refill at each shuffle. They still destroy only monsters of 7 or less, counted at their grown strength.
 - **Score:** rooms cleared, e.g. `37 rooms`. It has its own bests per hero, and never affects dailies, the streak or Free Run bests.
 - **Milestone:** each time another 44 cards are cleared, about every 15 rooms, the game says so: "2 decks' worth cleared". It changes nothing in the run or the score.
 - **Feat:** it gets one of its own (owner, 2026-12-22), e.g. clearing 2 decks' worth in one run. Of today's [feats](#9-feats) only Giant slayer can be earned here: the others need a win.
@@ -510,6 +511,7 @@ First set, all visible from the start:
 
 - Flee and Armor already exist as hero numbers (`maxFleeStreak`, `firstFightReduction`), but the engine reads them from the hero. In this mode it must read them from the run, which also has to save the pile, rooms cleared and upgrades.
 - The first deck is the seed's normal deck. Each later shuffle needs a fixed order derived from the seed and the shuffle's number. This adds to the seed contract without changing it, and is permanent once shipped: pin it with tests.
+- A monster's strength is no longer fixed by its card: the card face, the fight and the deck view must all show the grown number, which goes past 14.
 - Two players with the same seed start alike, but their decks differ after the first shuffle, because they cleared different cards.
 - The engine treats an empty deck as the last room, so the shuffle must come before the deck runs dry. After 5 rooms 15 cards are out, so there is room to spare.
 - The [deck view](#8-deck-view) greys the cards waiting for the next shuffle, and the dungeon shows how many rooms are left until then.
@@ -518,15 +520,33 @@ First set, all visible from the start:
 **Decisions**
 
 - Upgrades last for one run (owner, 2026-12-22), so every score starts equal.
+- Monsters get 1 stronger at each shuffle, and Flee stops at 2 in a row (owner, 2026-12-22, after the simulation below).
+- Shuffle, growth and upgrade share one rhythm: every 5 rooms.
 
 **Open decisions**
 
-- [ ] How often to shuffle, and how often to upgrade? Suggested: both every 5 rooms, one rhythm to learn. Simulate first.
-- [ ] The name and goal of its feat. Simulate first, so it is hard but reachable.
-- [ ] The size and maximum of each upgrade. The numbers above are guesses: a fully upgraded hero must still die in the end.
+- [ ] How to help the Barbarian, who can't flee: a typical run is 6 rooms, against 29 to 46 for the others (simulated with a flee maximum of 3). No fix has been tried yet.
+- [ ] Fine-tune by playtest: the size of each upgrade, and whether Flee is still the obvious first pick at a maximum of 2.
+
+**Simulation, 2026-12-22**
+
+Bots on the real rules engine, all eight heroes, 480 runs a row, stopped at 400 rooms, upgrades picked at random. "Careful" plays each room well; "sloppy" often misjudges.
+
+| Version | Sloppy, median rooms | Careful, median rooms | Longest |
+|---------|----------------------|-----------------------|---------|
+| No growth, flee maximum 3 (first draft) | 400+ | 400+ | 400+ |
+| No growth, no upgrades | 30 | 154 | 400+ |
+| No growth, fleeing costs 2 health | 16 | 400+ | 400+ |
+| Monsters +1 every 5 rooms, flee maximum 3 | 33 | 46 | 71 |
+| **Monsters +1 every 5 rooms, flee maximum 2 (chosen)** | 27 | 41 | 66 |
+
+- Without growth a player can dodge bad rooms forever, because fleeing is free and the deck never ends. A lower armor maximum didn't change that.
+- Flee was much the strongest upgrade at a maximum of 3: sloppy runs taking it first reached 45 rooms, against 17 for Health first and 20 for Armor first.
+- The bots ignore the Rogue's flee after one card and the Ranger's next card. They are no proof of what a clever player can reach.
 
 **Done when**
 
 - [ ] A run survives closing the game, both in the middle of a room and at an upgrade.
 - [ ] Tests cover: no card is ever lost or doubled, the weapon in hand at a shuffle, a flee just before a shuffle, every maximum, the Barbarian, Rogue and Paladin.
-- [ ] In simulated runs nobody survives forever, and most runs reach the first upgrade.
+- [ ] Tests cover monster growth: the card left in the room, the weapon rule, Fireball's limit, a strength past 14.
+- [ ] In simulated runs of the finished rules nobody survives forever, and most runs reach the first upgrade.
