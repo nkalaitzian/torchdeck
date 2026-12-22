@@ -4,6 +4,10 @@ export interface Release { version: string; date: string; title: string; items: 
 
 export const RELEASES: Release[] = [
   {
+    version: '1.14', date: '2026-12-22', title: 'Hints for your first run',
+    items: ['New players learn the rules as they play, one short hint at a time.', 'Played before? Turn the hints on from How to play.'],
+  },
+  {
     version: '1.13', date: '2026-12-22', title: 'See the whole deck',
     items: ['Tap "cards left" in the dungeon to see all 44 cards, with the ones you have played greyed out.'],
   },

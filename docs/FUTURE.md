@@ -13,7 +13,7 @@ In suggested build order. Each feature keeps its number, so references stay vali
 - [x] [2. Export and import progress](#2-export-and-import-progress) (shipped 2026-12-22; phone check open)
 - [x] [3. Challenge link](#3-challenge-link) (shipped 2026-12-22, v1.12)
 - [x] [8. Deck view](#8-deck-view) (shipped 2026-12-22, v1.13)
-- [ ] [4. Guided first room](#4-guided-first-room)
+- [x] [4. Guided first room](#4-guided-first-room) (shipped 2026-12-22, v1.14)
 - [ ] [11. Keyboard play](#11-keyboard-play)
 - [ ] [9. Feats](#9-feats)
 - [ ] [5. Could I have won?](#5-could-i-have-won)
@@ -136,6 +136,8 @@ The game saves one best per day, not every attempt, so a day lost twice and then
 
 ## 4. Guided first room
 
+**Shipped 2026-12-22 (v1.14).** This section is its spec.
+
 **Why:** the rules are one long page, and the weapon rule is hard to learn by reading.
 
 **What the player sees:** short hints, one at a time, in a small panel during their first run. They play a real run, not a separate tutorial.
@@ -144,17 +146,19 @@ The game saves one best per day, not every attempt, so a day lost twice and then
 
 Each hint appears once, the first time it is useful:
 
-| When | Hint (draft wording) |
+| When | Hint (wording approved by the owner) |
 |------|----------------------|
 | First room | "Play 3 of these 4 cards. The last one stays for the next room." |
 | First room, before a card is played, if the hero can flee | "Don't like this room? Flee, but not twice in a row." |
 | First weapon equipped | "Your weapon takes its value off a monster's hit." |
 | First weapon kill | "Now it only hits monsters below 9. Weaker with each kill!" |
 | First potion | "Only the first potion in a room heals." |
+| Second room | "Tap "cards left" to see the whole deck, and what you have already played." Show me opens the deck view. |
+| Third room | "Your run is saved: walk away and resume whenever you like. The menu has Settings too." Show me opens the menu. |
 
-- Hints never block a tap: playing on dismisses them. **Skip hints** turns them all off.
+- Hints never block a tap: playing on dismisses them, and so does **Got it**. **Skip hints** turns them all off. The part of the screen a hint is about is outlined.
 - Wording follows the hero's own rule: the Knight's weapon also hits an equal monster, the Cleric's second potion heals half, the Rogue may flee twice.
-- Anyone with a saved run or any best is not a new player and sees none.
+- Anyone with a saved run or any best is not a new player and sees none. Importing results counts too.
 - How to play gets a "Show hints again" button.
 
 **Data and constraints**
@@ -163,15 +167,15 @@ Each hint appears once, the first time it is useful:
 - Hints are read out by screen readers through the existing `announce`, never cover the cards or the Flee button at 360x740, and respect reduced motion.
 - Interface only: no rule changes in `src/rules/`.
 
-**Open decisions**
+**Decisions**
 
-- [ ] Approve the wording.
-- [ ] Suggest a hero for the first run? Suggested: no, let people play the daily straight away.
+- The deck view and menu hints were added by the owner (2026-12-22).
+- No hero is suggested for the first run: people can play the daily straight away.
 
 **Done when**
 
 - [ ] Someone who has never seen the game can explain the weapon rule after one run.
-- [ ] An existing player sees no hints after updating.
+- [x] An existing player sees no hints after updating.
 
 ---
 
