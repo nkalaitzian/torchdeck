@@ -85,7 +85,7 @@ test('each move is named with its result', () => {
   expect(text(room, 0, 'bare')).toBe('Fight the Goblin bare-handed: −9 health');
   expect(text(room, 0, 'weapon', { weapon: axe })).toBe('Fight the Goblin with the Axe: −3 health');
   expect(text(room, 3, 'weapon', { weapon: axe })).toBe('Fight the Slime with the Axe: no damage');
-  expect(text(room, 0, 'fireball', {}, 'mage')).toBe('Throw a Fireball at the Goblin');
+  expect(text(room, 3, 'fireball', {}, 'mage')).toBe('Throw a Fireball at the Slime');
   expect(text(room, 1, 'use')).toBe('Take the Axe');
   expect(text(room, 2, 'use', { health: 10 })).toBe('Drink the Draught: +5 health');
   expect(text(room, 2, 'use')).toBe('Drink the Draught: no effect');
