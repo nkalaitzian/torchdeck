@@ -90,11 +90,12 @@ function search(start: GameState, budget: number, fleeRules: { fleeAfterOne: boo
       if (how === 'fireball') fireballs -= 1;
       else if (how === 'weapon') { damage = Math.max(0, c.value - weapon); lastKill = c.value; }
       else damage = c.value;
-      if (!fought) damage = Math.max(0, damage - hero.firstFightReduction);
+      const first = !fought;
+      if (first) damage = Math.max(0, damage - hero.firstFightReduction);
       fought = true;
       health -= damage;
       if (health <= 0) return null;
-      health = Math.min(max, health + hero.healPerKill);
+      if (first) health = Math.min(max, health + hero.firstKillHeal);
     } else if (c.kind === 'weapon') { weapon = c.value; lastKill = 99; }
     else {
       const heal = potionUsed === 0 ? c.value : potionUsed === 1 && hero.secondPotionHalf ? Math.floor(c.value / 2) : 0;

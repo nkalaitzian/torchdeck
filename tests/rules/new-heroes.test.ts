@@ -15,28 +15,28 @@ const play = (s: GameState, id: string, how: How) => resolve(s, s.room.findIndex
 test('eight heroes in order, the new four appended', () => {
   expect(HERO_ORDER).toEqual(['knight', 'cleric', 'mage', 'barbarian', 'paladin', 'rogue', 'ranger', 'warlock']);
   expect(HERO_ORDER.map(id => HEROES[id].blurb).slice(4)).toEqual([
-    'First fight each room −2', 'Flee after a card, twice in a row', 'Sees the next card', '16 health; each kill heals 1',
+    'First fight each room −1', 'Flee after a card, twice in a row', 'Sees the next card', '16 health; first kill each room heals 1',
   ]);
 });
-test('Paladin: only the first monster fought in a room deals 2 less', () => {
+test('Paladin: only the first monster fought in a room deals 1 less', () => {
   let s = room('paladin', ['C9', 'C5', 'C2', 'H3']);
   s = play(s, 'C9', 'bare');
-  expect(s.health).toBe(13);
+  expect(s.health).toBe(12);
   s = play(s, 'C5', 'bare');
-  expect(s.health).toBe(8);
+  expect(s.health).toBe(7);
 });
 test('Paladin: the shield also works with a weapon and comes back each room', () => {
   let s = room('paladin', ['C9', 'C2', 'S3', 'H4'], { weapon: { card: byId.get('D5')!, lastKill: null, kills: 0 } });
   s = play(s, 'C9', 'weapon');
-  expect(s.health).toBe(18); // 9 − 5 − 2
+  expect(s.health).toBe(17); // 9 − 5 − 1
   s = play(s, 'C2', 'weapon');
-  expect(s.health).toBe(18);
+  expect(s.health).toBe(17);
   s = play(s, 'H4', 'use'); // room done
   expect(s.foughtInRoom).toBe(false);
   s = { ...s, room: cards(['C6', 'C7', 'H5', 'D6']) };
   expect(s.health).toBe(20); // the potion healed
   s = play(s, 'C6', 'bare');
-  expect(s.health).toBe(16); // 6 − 2
+  expect(s.health).toBe(15); // 6 − 1
 });
 test('Rogue: flees after one card, sending the 3 untouched cards under the deck in order', () => {
   let s = room('rogue', ['C2', 'C3', 'H4', 'D5']);
@@ -72,13 +72,18 @@ test('the other heroes keep the old flee rule', () => {
   s = flee(start('ranger'));
   expect(canFlee(s)).toEqual({ ok: false, reason: 'You fled! Clear this room to flee again' });
 });
-test('Warlock: 16 health, each kill heals 1 up to max, a fatal hit does not', () => {
+test('Warlock: 16 health, the first kill in each room heals 1 up to max, a fatal hit does not', () => {
   const w = start('warlock');
   expect([w.health, w.maxHealth]).toEqual([16, 16]);
   let s = room('warlock', ['C5', 'C2', 'S9', 'H2'], { health: 6 });
   s = play(s, 'C5', 'bare');
   expect(s.health).toBe(2);
   expect(s.stats.healed).toBe(1);
+  let t = room('warlock', ['C3', 'C2', 'S9', 'H2'], { health: 10 });
+  t = play(t, 'C3', 'bare');
+  expect(t.health).toBe(8); // 10 − 3 + 1
+  t = play(t, 'C2', 'bare');
+  expect(t.health).toBe(6); // second kill in the room: no heal
   expect(play(room('warlock', ['C2', 'C3', 'H2', 'D2']), 'C2', 'bare').health).toBe(15);
   expect(play(room('warlock', ['C2', 'C3', 'H2', 'D2'], { health: 16, weapon: { card: byId.get('D5')!, lastKill: null, kills: 0 } }), 'C2', 'weapon').health).toBe(16);
   const dead = play(room('warlock', ['C9', 'C3', 'H2', 'D2'], { health: 9 }), 'C9', 'bare');

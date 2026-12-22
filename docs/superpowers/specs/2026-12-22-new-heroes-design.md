@@ -12,10 +12,10 @@ More variety: four new heroes, each bending one rule that no other hero touches.
 
 | Hero | Rule it bends | Rule | Pick-screen blurb |
 |---|---|---|---|
-| Paladin | Damage | The first monster fought in each room deals 2 less (not below 0), whatever it's fought with | "First fight each room −2" |
+| Paladin | Damage | The first monster fought in each room deals 1 less (not below 0), whatever it's fought with | "First fight each room −1" |
 | Rogue | Fleeing | May flee after playing one card of a room (not only an untouched room), and may flee two rooms in a row (not three) | "Flee after a card, twice in a row" |
 | Ranger | What you can see | Always sees the next card of the deck | "Sees the next card" |
-| Warlock | Healing | Starts with 16 health (max 16); every monster beaten heals 1, up to max | "16 health; each kill heals 1" |
+| Warlock | Healing | Starts with 16 health (max 16); the first monster beaten in each room heals 1, up to max | "16 health; first kill each room heals 1" |
 
 - New-hero dailies inserted into the existing table, alternating with current days, without removing any current entry.
 - Every new daily proven winnable, like the current ones.
@@ -108,3 +108,7 @@ Before the dailies are generated, measure with the solver what share of random d
 - Exact colours (within the constraints above).
 - Wording of abilities, blurbs and flee reasons.
 - The balance measurement's sample size, and whether a number needs tuning (reported in the PR).
+
+## Balance outcome (owner's decision, 2026-12-22)
+
+Measured on 150 random decks each (share the solver proved winnable, budget 1M): Knight 45%, Barbarian 39%, Mage 29%, Cleric 17%. As first designed, Paladin (−2) and Warlock (heal every kill) were both 65%, past the stop line. The owner chose Paladin −1 (37%) and a Warlock that heals only for the first monster beaten in each room (43%). Rogue and Ranger 19%. These are lower bounds: a deck the solver can't prove in time counts as a loss.
